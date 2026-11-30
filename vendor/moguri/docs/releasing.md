@@ -20,13 +20,13 @@ scripts/release.sh --dry-run 0.33.0
 
 | Item | Decision |
 | --- | --- |
-| Destination | GitHub Releases of `mbianchidev/moguri`, which the in-app updater reads |
+| Destination | GitHub Releases of `moguri-dev/moguri` (formerly `mbianchidev/moguri`), which the in-app updater reads; see [Repository move](#repository-move) |
 | Platform | macOS on Apple silicon (arm64) only |
 | Signing | Ad-hoc signed; not Developer ID signed or notarized |
 | Tags | Annotated `v<version>` on the squash-merged `release: <version>` commit on `main` |
 | Versions | [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html). Prerelease versions publish GitHub prereleases, which stable installs ignore. Build metadata (`+...`) is rejected because npm and the updater drop it |
 | Build model | Hybrid: the maintainer's Mac builds; CI verifies and publishes (decided 2026-11-19) |
-| Homebrew | Publish a cask to `mbianchidev/homebrew-tap` (decided 2026-11-19). The cask can only install once the repository and its release downloads are public |
+| Homebrew | The `moguri` cask and `moguri-tui` formula in `mbianchidev/homebrew-tap` (decided 2026-11-19), updated by the tap's own verified updater; see [Homebrew packages](#homebrew-packages) |
 
 ### Why releases build locally
 
@@ -53,8 +53,16 @@ workflow checks again immediately before undrafting.
   Python 3.10+, Apple `container`, and the system `hdiutil`, `codesign`,
   `ditto` and `shasum`.
 - `gh` logged in to github.com with push access: `gh auth login --hostname github.com`.
-- The `origin` remote fetching and pushing `github.com/mbianchidev/moguri`
-  (SSH or HTTPS), with exactly one push URL.
+- A classic token with `read:packages` in your user `~/.npmrc`
+  (`//npm.pkg.github.com/:_authToken=...`), so `npm ci` can install
+  `@moguri-dev/sdk` and `@moguri-dev/tui`: GitHub Packages needs a token even
+  for public packages.
+  The Release workflow reads it with its own `GITHUB_TOKEN`.
+- The `origin` remote fetching and pushing `github.com/moguri-dev/moguri`, or
+  the pre-transfer `github.com/mbianchidev/moguri` (SSH or HTTPS), with
+  exactly one push URL. The verified origin selects the release repository and
+  is passed to the Node helpers as `MOGURI_RELEASE_REPOSITORY`; the Release
+  workflow uses `GITHUB_REPOSITORY`. Any other origin is refused.
 - Working GitHub Actions. The script waits for main CI, and only the Release
   workflow can publish.
 - Time and disk: the run executes the full CI-equivalent suite and builds a
@@ -73,12 +81,14 @@ workflow checks again immediately before undrafting.
    and `package-lock.json`, and commits `release: <version>` without signing
    or hooks. Your own checkout is never modified.
 4. **Validate and package.** Runs `npm ci`, `npm audit --audit-level=moderate`,
-   `npm run typecheck`, `npm run build`, `npm test`, `npm run verify:sdk`,
+   `npm run typecheck`, `npm run build`, `npm test`,
    hidden `npm run test:e2e`, `node scripts/package.mjs` and
    `npm run verify:update`. Validation must leave the tree clean. This mirrors
-   [CI](../.github/workflows/ci.yml), which runs only on `main`.
+   [CI](../.github/workflows/ci.yml), which skips `release/**` branches, but
+   always enforces the product latency budgets that CI only reports
+   (`MOGURI_SKIP_LATENCY_BUDGETS` is cleared for these runs).
 5. **Pull request.** Pushes `release/v<version>` and opens a ready PR. It
-   watches any PR checks; this repository has none by design. It then merges
+   watches any PR checks; release branches have none by design. It then merges
    with `gh pr merge --squash --auto --match-head-commit`. GitHub merges
    immediately when nothing blocks. Rejection leaves the PR open; there is no
    admin merge or direct push to `main`.
@@ -160,37 +170,64 @@ fake `gh`, generated stand-ins for the slow npm checks and packaging, and a
 disposable `HOME`. Lint the entrypoint and workflow with
 `shellcheck scripts/release.sh` and `actionlint`.
 
-## Current blockers
+## Repository move
 
-- **GitHub Actions does not start jobs:** account billing or the spending
-  limit blocks them, as it has for `main` CI since before Milestone 1. Until
-  it is fixed, the main CI gate and the Release workflow fail, so nothing can
-  publish.
-- **The repository is private:** the in-app updater needs an optional
-  read-only token until it is public; after that it updates from public
-  releases with no token. The Homebrew cask cannot download releases yet.
+[#93](https://github.com/moguri-dev/moguri/issues/93) transferred this
+repository to the moguri-dev organization. The owner kept the name
+`moguri-dev/moguri` rather than the planned `moguri-dev/moguri-desktop`
+([D75](architecture/decisions.md#d75-sdk-and-tui-split-repository-moves-and-homebrew-prerequisites)
+revision, protocol 123). SendBox later moved to `sendbox-dev/sendbox`; packaging and
+the SendBox updater read it there directly, while the pinned identity stays
+`mbianchidev/sendbox` ([D80](architecture/decisions.md#d80-sendboxs-repository-move),
+[D81](architecture/decisions.md#d81-reading-sendbox-at-its-new-name)).
 
-## Homebrew cask
+- `scripts/release.sh` and its helpers accept only `moguri-dev/moguri` and
+  the pre-transfer `mbianchidev/moguri`, and stamp the verified one into the
+  update manifest. `moguri-dev/moguri-desktop` is refused.
+- The in-app updater (protocol 123 and later) starts at
+  `api.github.com/repos/moguri-dev/moguri`. It follows at most one same-origin
+  301 to `api.github.com/repositories/<id>`, accepts either repository name
+  and reads releases and assets through the ID path.
+- Installs with protocol 121 or 122 start at `mbianchidev/moguri`, follow
+  GitHub's redirect and then reject the `moguri-dev/moguri` name, so they stop
+  updating and must be reinstalled by hand (accepted gap).
+- Never create a new repository at `mbianchidev/moguri`; it would replace
+  GitHub's redirect.
 
-The owner chose on 2026-11-19 to publish a cask to `mbianchidev/homebrew-tap`
-(tracked in [#26](https://github.com/mbianchidev/moguri/issues/26)). The tap
-accepts only immutable, published `vX.Y.Z` release assets whose `sha256`
-matches the GitHub digest and `SHA256SUMS`. It never accepts a placeholder or
-locally rebuilt checksum, so the cask PR can only be opened after the first
-release is published **and** the repository is public.
+<a id="homebrew-cask"></a>
 
-At that point, open a draft PR in the tap that follows its `AGENTS.md`:
+## Homebrew packages
 
-- `Casks/moguri.rb` with the release DMG URL and digest, `depends_on arch:
-  :arm64`, `app "Moguri.app"`, a `moguri` command, caveats for the
-  unnotarized first launch, and a `zap` limited to Moguri's own state.
-- An updater registration in `scripts/ci/package_updates.py` (asset templates
-  and `SHA256SUMS`, with prerelease handling for alpha versions), with tests,
-  docs and the README rows.
+The owner chose on 2026-11-19 to publish Moguri through `mbianchidev/homebrew-tap`
+(first [#26](https://github.com/mbianchidev/moguri/issues/26), then part of
+[#93](https://github.com/moguri-dev/moguri/issues/93)).
+[mbianchidev/homebrew-tap#64](https://github.com/mbianchidev/homebrew-tap/pull/64)
+(merged 2026-11-29) added two packages, with their guides in the tap's `docs/moguri.md` and
+`docs/moguri-tui.md`:
 
-Before then, #26 also needs two Moguri changes. The bundled launcher
-(`Moguri.app/Contents/Resources/app/dist/moguri`) derives the app from
-`dirname "$0"`, so a plain cask `binary` symlink would resolve Homebrew's
-prefix instead of the app; the command needs a wrapper or a launcher that
-follows its own symlink. And the in-app updater must not replace a
-Homebrew-managed installation.
+- **`moguri` cask:** the release DMG, Apple silicon and macOS 13 or newer,
+  `Moguri.app` and a `moguri` link to the bundled launcher, quarantine-preserving
+  first-launch caveats, and a `zap` limited to
+  `~/Library/Application Support/Moguri`.
+- **`moguri-tui` formula:** the `@moguri-dev/tui` release tarball from
+  `moguri-dev/moguri-tui` on Homebrew's Node.js, for terminal-only users.
+  GitHub Packages needs a token even for public packages, so the formula
+  installs the exact `@moguri-dev/sdk` tarball the TUI pins from the
+  `moguri-dev/moguri-sdk` release instead.
+
+Releases need no tap step. The tap's hourly updater picks up each published
+prerelease, checks the DMG against its GitHub digest and `SHA256SUMS` (and the
+npm tarballs against their digests and `SHA512SUMS`), and merges the version
+bump after its own CI. Keep publishing the DMG as
+`Moguri-<version>-macos-arm64.dmg` listed in `SHA256SUMS`; renaming it, or
+publishing a stable (non-prerelease) version, needs a matching tap change.
+
+The Moguri-side prerequisites are on `main` (protocol 121):
+
+- The bundled launcher (`Moguri.app/Contents/Resources/app/dist/moguri`)
+  follows its own symlink chain before locating the app, so a cask `binary`
+  symlink works.
+- The in-app updater detects a Homebrew-managed app (a `Caskroom/moguri`
+  directory under `HOMEBREW_PREFIX`, `/opt/homebrew` or `/usr/local`). It still
+  reports newer releases but downloads nothing, never replaces the app and
+  points to `brew upgrade --cask moguri`.

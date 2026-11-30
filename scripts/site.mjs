@@ -103,10 +103,23 @@ export function screenshotFigure(name, { root, record, version, eager = false })
 }
 
 const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?$/;
+const repositoryName = /^[\w.-]+\/[\w.-]+$/;
+
+function checkPublicRepository(repository) {
+  if (isPrivateRepository(repository)) {
+    throw new Error(`${repository} is private, so its release assets return 404 to visitors. Remove it from privateRepositories in scripts/catalogue.mjs once the repository is public.`);
+  }
+}
+
+function checkRelease(release, label) {
+  if (!semver.test(release.version ?? "")) throw new Error(`${label} has an invalid SemVer version: ${release.version}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(release.date ?? "")) throw new Error(`${label} ${release.version} needs a YYYY-MM-DD date.`);
+  if (release.prerelease !== release.version.includes("-")) throw new Error(`${label} ${release.version} has the wrong prerelease flag.`);
+}
 
 // Download links only render for published releases in a public repository.
 export function renderDownloads(data) {
-  if (!data || typeof data.repository !== "string" || !/^[\w.-]+\/[\w.-]+$/.test(data.repository) || !Array.isArray(data.releases)) {
+  if (!data || typeof data.repository !== "string" || !repositoryName.test(data.repository) || !Array.isArray(data.releases)) {
     throw new Error("data/releases.json needs a repository (owner/name) and a releases array.");
   }
   if (data.releases.length === 0) {
@@ -117,14 +130,8 @@ export function renderDownloads(data) {
         <p>Follow <a href="https://github.com/moguri-dev">Moguri on GitHub</a> for the release. Until then, read the <a href="../docs/installation">installation guide</a> to see exactly what installing will involve.</p>
       </div>`;
   }
-  if (isPrivateRepository(data.repository)) {
-    throw new Error(`${data.repository} is private, so its release assets return 404 to visitors. Remove it from privateRepositories in scripts/catalogue.mjs once the repository is public.`);
-  }
-  data.releases.forEach((release, index) => {
-    if (!semver.test(release.version ?? "")) throw new Error(`Release ${index} has an invalid SemVer version: ${release.version}`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(release.date ?? "")) throw new Error(`Release ${release.version} needs a YYYY-MM-DD date.`);
-    if (release.prerelease !== release.version.includes("-")) throw new Error(`Release ${release.version} has the wrong prerelease flag.`);
-  });
+  checkPublicRepository(data.repository);
+  data.releases.forEach((release, index) => checkRelease(release, `Release ${index}`));
   const [latest] = data.releases;
   const base = `https://github.com/${data.repository}/releases`;
   const assets = releaseAssets(latest.version).map((asset) => `<tr><td><a href="${base}/download/v${latest.version}/${asset.file}">${escapeHtml(asset.file)}</a></td><td>${escapeHtml(asset.purpose)}</td></tr>`).join("");
@@ -132,9 +139,33 @@ export function renderDownloads(data) {
         <p class="section-label">Latest release</p>
         <h2 id="release-title">Moguri ${escapeHtml(latest.version)}</h2>
         <p>Published ${escapeHtml(latest.date)}${latest.prerelease ? ". This is a prerelease." : "."} macOS on Apple silicon only. Ad-hoc signed, not notarized.</p>
-        <div class="hero-actions"><a class="button button-primary" href="${base}/download/v${latest.version}/Moguri-${latest.version}-macos-arm64.dmg">Download the DMG <span aria-hidden="true">&darr;</span></a><a class="text-link" href="${base}/tag/v${latest.version}">Release notes ${external}</a></div>
+        <div class="hero-actions"><a class="button button-primary" href="${base}/download/v${latest.version}/Moguri-${latest.version}-macos-arm64.dmg">Download the DMG <span aria-hidden="true">&darr;</span></a><a class="text-link" href="${base}/tag/v${latest.version}">Release notes ${external}</a><a class="text-link" href="${base}">All releases ${external}</a></div>
         <div class="docs-table"><table><thead><tr><th>Asset</th><th>Purpose</th></tr></thead><tbody>${assets}</tbody></table></div>
       </div>`;
+}
+
+// The published npm packages (terminal UI, SDK) from data/releases.json, each checked like a desktop release.
+export function packageReleases(data) {
+  if (!Array.isArray(data?.packages)) throw new Error("data/releases.json needs a packages array.");
+  for (const entry of data.packages) {
+    if (!/^@[\w.-]+\/[\w.-]+$/.test(entry.name ?? "")) throw new Error(`Package ${entry.name} needs a scoped npm name.`);
+    if (typeof entry.repository !== "string" || !repositoryName.test(entry.repository)) throw new Error(`Package ${entry.name} needs a repository (owner/name).`);
+    checkPublicRepository(entry.repository);
+    checkRelease(entry, `Package ${entry.name}`);
+  }
+  return data.packages;
+}
+
+export function renderPackages(data) {
+  const rows = packageReleases(data).map((entry) => `<tr><td><a href="https://github.com/${entry.repository}"><code>${escapeHtml(entry.name)}</code></a></td><td><a href="https://github.com/${entry.repository}/releases/tag/v${entry.version}">${escapeHtml(entry.version)}</a>${entry.prerelease ? " (prerelease)" : ""}</td><td>${escapeHtml(entry.date)}</td></tr>`).join("");
+  return `<div class="docs-table"><table><thead><tr><th>Package</th><th>Latest release</th><th>Published</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// The latest version of one package, for install commands such as {{PACKAGE:@moguri-dev/tui}}.
+export function packageVersion(data, name) {
+  const entry = packageReleases(data).find((item) => item.name === name);
+  if (!entry) throw new Error(`data/releases.json has no package named ${name}.`);
+  return escapeHtml(entry.version);
 }
 
 // The absolute clean URL GitHub Pages serves a route at: "docs/models.html" is /docs/models, "docs/index.html" is /docs/.

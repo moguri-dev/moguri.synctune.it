@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { canonicalPages, guidePages, templatePages as templates } from "./catalogue.mjs";
 import { checkLocalLinks } from "./links.mjs";
 import { escapeHtml, renderMarkdown, routeHref } from "./markdown.mjs";
-import { canonicalUrl, cards, docsNavigation, fill, renderDownloads, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
+import { canonicalUrl, cards, docsNavigation, fill, packageVersion, renderDownloads, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
 import { readVendor } from "./vendor.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -15,7 +15,7 @@ const read = (path) => readFile(join(root, path), "utf8");
 let staging;
 let previous;
 
-function markdownPages() {
+function markdownPages(record) {
   const all = [...guidePages, ...canonicalPages];
   const routes = new Map([...templates.map((route) => [route, route]), ...all.map((page) => [page.source, page.route])]);
   return Promise.all(all.map(async (page) => {
@@ -25,6 +25,7 @@ function markdownPages() {
       route: page.route,
       routes,
       upstreamRoot: canonical ? "vendor/moguri/" : null,
+      upstream: canonical ? { repository: record.repository, commit: record.commit } : null,
       fallbackTitle: page.title,
     });
     if (!canonical && rendered.title !== page.title) throw new Error(`${page.source} needs the top-level title "${page.title}".`);
@@ -38,15 +39,17 @@ function sourceNote(page, record) {
     return `<div class="docs-source"><p>A task guide written for this website. Where it summarizes a setting or an API, the <a href="${routeHref(page.route, route)}">${name}</a> is authoritative.</p></div>`;
   }
   const notice = page.notice ? `<p class="docs-notice"><strong>Not a feature list.</strong> ${escapeHtml(page.notice)}</p>` : "";
-  const hidden = page.privateLinks > 0 ? " That repository isn't public yet, so references to files that only exist there appear as plain text with a dotted underline." : "";
-  return `<div class="docs-source">${notice}<p>Published unchanged from <code>${escapeHtml(page.upstream)}</code> in Moguri's source repository at commit <code>${record.commit.slice(0, 7)}</code> (${escapeHtml(record.version)}).${hidden}</p></div>`;
+  const source = `https://github.com/${record.repository}/blob/${record.commit}/${page.upstream}`;
+  const linked = page.sourceLinks > 0 ? " Links to files that aren't on this site open them on GitHub at the same commit." : "";
+  const hidden = page.privateLinks > 0 ? " References to private repositories appear as plain text with a dotted underline." : "";
+  return `<div class="docs-source">${notice}<p>Published unchanged from <code>${escapeHtml(page.upstream)}</code> in Moguri's source repository at commit <code>${record.commit.slice(0, 7)}</code> (${escapeHtml(record.version)}). <a href="${source}">View it on GitHub</a>.${linked}${hidden}</p></div>`;
 }
 
 try {
   const record = await readVendor(root);
   const releases = JSON.parse(await read("data/releases.json"));
   const layout = await read("docs/layout.html");
-  const pages = await markdownPages();
+  const pages = await markdownPages(record);
   const titles = new Map(pages.map((page) => [page.route, page.navTitle]));
   const shared = (route) => {
     const base = route === "404.html" ? "/" : rootFor(route);
@@ -61,6 +64,8 @@ try {
       CARDS: (argument) => cards(route, titles, ...argument.split(":")),
       SCREENSHOT: (argument) => screenshotFigure(argument.split(":")[0], { root: base, record, version: record.version, eager: argument.endsWith(":eager") }),
       DOWNLOADS: renderDownloads(releases),
+      PACKAGES: renderPackages(releases),
+      PACKAGE: (name) => packageVersion(releases, name),
     };
   };
 

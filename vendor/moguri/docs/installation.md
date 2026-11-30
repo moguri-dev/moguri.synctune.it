@@ -14,6 +14,20 @@ releases. To build from source instead, see [development](development.md).
   **Remote** environment needs an SSH machine you configure; see
   [Remote SSH](settings/remote-ssh.md).
 
+## Install with Homebrew
+
+```sh
+brew install --cask mbianchidev/tap/moguri
+```
+
+The cask installs the same release DMG after checking its checksum, links the
+`moguri` command, and keeps macOS quarantine, so the first launch still needs
+**Open Anyway** as in step 4 below. Homebrew then owns upgrades: the app
+reports new releases but never replaces itself. For the terminal UI and CLI
+without the app, use `brew install mbianchidev/tap/moguri-tui` instead; both
+install the `moguri` command, so choose one. See the tap's
+[Moguri guide](https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md).
+
 ## Install from a release
 
 1. Open the repository's GitHub **Releases** page and download
@@ -85,14 +99,17 @@ Open the app and choose **Settings > General > Command line > Install
 - **In the app:** by default Moguri checks the upstream GitHub releases at
   startup and every four hours, verifies the ZIP against the release's
   integrity manifest and stages it. You review and confirm the install and
-  restart. Public releases need no token. While the repository is private, or
-  to raise GitHub's rate limit, save a read-only token under **Settings >
+  restart. Public releases need no token. To raise GitHub's rate limit, save a
+  read-only token under **Settings >
   General > GitHub updates**; see
   [General settings](settings/general.md#github-updates). Turn off
   **Check for and download updates automatically** in the same page to check
   only on demand.
 - **Manually:** quit Moguri, verify and open the new DMG, and drag Moguri onto
   Applications to replace the old app.
+- **With Homebrew:** quit Moguri and run
+  `brew upgrade --cask mbianchidev/tap/moguri`. The app reports new releases
+  but does not download or install them itself.
 
 Moguri migrates its local state forward on first start. Migrations are
 one-way: an older Moguri refuses newer state rather than deleting it, so you
@@ -109,7 +126,9 @@ See [state, policy and diagnostics](setup.md#state-policy-and-diagnostics).
 1. If you installed the command line tool, use **Settings > General > Command
    line > Remove `moguri` command** first. It removes only the unchanged
    launcher it created, not the PATH line in your shell startup file.
-2. Quit Moguri and move `Moguri.app` from Applications to the Trash.
+2. Quit Moguri and move `Moguri.app` from Applications to the Trash, or run
+   `brew uninstall --cask mbianchidev/tap/moguri` if you installed it with
+   Homebrew.
 
 Removing the app keeps your state directory and Keychain entries, so a later
 reinstall picks up where you left off. Delete them only if you intend to

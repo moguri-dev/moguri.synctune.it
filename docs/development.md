@@ -14,7 +14,7 @@ checks. Marked is a build-time dev dependency that renders Markdown.
 | `vendor/moguri/` | Moguri's own documents, synced unchanged. Never edit these by hand |
 | `vendor/moguri/SOURCE.json` | The source repository, commit, version and SHA-256 of every synced file and screenshot |
 | `assets/screenshots/` | Real desktop captures from Moguri's design-capture test |
-| `data/releases.json` | Published releases. Download links come only from here |
+| `data/releases.json` | Published desktop releases and npm packages. Download links and package versions come only from here |
 | `scripts/catalogue.mjs` | The single list of pages, routes, synced documents, screenshots and private repositories |
 | `scripts/build.mjs` | Builds `dist/` and fails on any broken local link or anchor |
 
@@ -64,8 +64,8 @@ npm run check:links
 `npm test` checks JavaScript syntax, builds the site and runs the Node tests:
 page structure and metadata, every local link and anchor (using clean URLs),
 the sitemap, the alpha status line, source notes on synced pages, the download
-page, the Markdown renderer, release rendering, and the integrity of
-`vendor/moguri/` against `SOURCE.json`.
+page's release assets and install commands, the Markdown renderer, release and
+package rendering, and the integrity of `vendor/moguri/` against `SOURCE.json`.
 
 `npm run test:browser` starts its own loopback preview on port 4187. It checks
 keyboard navigation, the interface tabs, the docs sidebars, layouts from 320px
@@ -87,8 +87,11 @@ doesn't run it.
 ## Sync Moguri's documents and screenshots
 
 The user guide's reference pages and most developer pages are Moguri's own
-documents. To update them, change them in the Moguri repository first, then
-sync from a clean checkout of the commit you want to publish:
+documents from [moguri-dev/moguri](https://github.com/moguri-dev/moguri). To
+update them, change them in the Moguri repository first, then sync from a clean
+checkout of the commit you want to publish, normally `main` after a release.
+Building Moguri installs `@moguri-dev/sdk` and `@moguri-dev/tui` from GitHub
+Packages, so `~/.npmrc` needs a classic GitHub token with `read:packages`:
 
 ```sh
 # In the Moguri checkout: build once, then capture the desktop app with generated fixtures.
@@ -113,32 +116,43 @@ To publish another Moguri document, add it to `canonicalPages` in
 `screenshots` with descriptive alt text and sync again.
 
 Links in synced documents are rewritten to their published pages. A link to a
-file that isn't published, or to a repository listed in `privateRepositories`,
-renders as plain text with a dotted underline and a screen-reader note, because
-those URLs return 404 to visitors. Remove a repository from that list when it
-becomes public. Fix dead external links that `npm run check:links` finds in a
-synced document upstream, then sync again.
+Moguri file that this site doesn't publish opens that file on GitHub at the
+synced commit. A link to a repository listed in `privateRepositories` renders
+as plain text with a dotted underline and a screen-reader note, because those
+URLs return 404 to visitors. Remove a repository from that list when it
+becomes public. Links into a repository listed in `movedRepositories` point at
+its new owner, because GitHub redirects a transferred repository's pages but
+answers its issue URLs with 404 for visitors. Fix dead external links that
+`npm run check:links` finds in a synced document upstream, then sync again.
 
 ## Releases and download links
 
-The download page shows "No public release yet" until `data/releases.json`
-lists a release. After a release is published on GitHub **and** the
-repository is public, add it newest first:
+`data/releases.json` lists the desktop releases of `repository`, newest first,
+and the npm packages released separately. When a new release is published on
+GitHub, add it at the top of `releases`, or update the package's `version` and
+`date`:
 
 ```json
 {
-  "repository": "mbianchidev/moguri",
+  "repository": "moguri-dev/moguri",
   "releases": [
-    { "version": "0.33.0-alpha.1", "date": "2026-12-01", "prerelease": true }
+    { "version": "0.33.0-beta.1", "date": "2026-12-01", "prerelease": true }
+  ],
+  "packages": [
+    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.33.0-alpha.1", "date": "2026-12-01", "prerelease": true }
   ]
 }
 ```
 
-Then remove `mbianchidev/moguri` from `privateRepositories`, sync the docs from
-that release's commit, and run `npm test` and `npm run check:links`. The build
+Use the date GitHub shows for the published release (UTC) and skip draft
+releases. For a desktop release, also sync the docs from that release's commit
+or a later `main`, then run `npm test` and `npm run check:links`. The build
 refuses release links for a private repository, invalid SemVer, a wrong
-prerelease flag or a missing date. Asset names come from the release contract
-in `scripts/catalogue.mjs` (`releaseAssets`).
+prerelease flag or a missing date. Desktop asset names come from the release
+contract in `scripts/catalogue.mjs` (`releaseAssets`). Templates show a
+package's version with `{{PACKAGE:@moguri-dev/tui}}`, so install commands never
+hard-code one. With an empty `releases` array, the download page shows "No
+public release yet" instead of download links.
 
 ## Writing guides
 

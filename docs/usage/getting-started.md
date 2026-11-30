@@ -2,7 +2,7 @@
 
 Moguri has a desktop app, an OpenTUI terminal client, a CLI, and an importable SDK. They connect to the same local service, which stores sessions and handles approvals.
 
-This guide starts after installation. To install Moguri, follow [Installation](../../vendor/moguri/docs/installation.md). No public release has been published yet; the [download page](../../download/index.html) shows the current status. Mobile clients and IDE tools are not available.
+This guide starts after installation. To install Moguri, follow [Installation](../../vendor/moguri/docs/installation.md): download the latest prerelease DMG or run `brew install --cask mbianchidev/tap/moguri`. The [download page](../../download/index.html) links the current release. Mobile clients and IDE tools are not available.
 
 ## Requirements
 
@@ -18,11 +18,11 @@ This guide starts after installation. To install Moguri, follow [Installation](.
 
 Installing the app does not select a model, sign you in, download model weights, or grant tools permission.
 
-Contributors with access to the source repository build from source instead; see [Development setup](../../vendor/moguri/docs/development.md).
+To build from source instead, see [Development setup](../../vendor/moguri/docs/development.md). The source is public, and building it needs a GitHub token with `read:packages` for the SDK and TUI packages.
 
 ## Install the terminal command
 
-A packaged macOS app includes the CLI, TUI, and pinned Node runtime. It does not add `moguri` to your shell automatically.
+A packaged macOS app includes the CLI, TUI, and pinned Node runtime. The Homebrew cask links `moguri` for you, so skip these steps if you installed with Homebrew. For the TUI and CLI without the app, `brew install mbianchidev/tap/moguri-tui` installs the same command; install only one of the two. A DMG install does not add `moguri` to your shell automatically.
 
 1. Open the installed app.
 2. Choose **Settings / General / Command line / Install moguri command**.

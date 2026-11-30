@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Download status, supported platforms, checksum verification and first-launch steps for the Moguri macOS alpha.">
+  <meta name="description" content="Download the Moguri macOS prerelease or install it with Homebrew, verify the checksum, open it the first time and install the terminal UI or SDK.">
   <meta name="theme-color" content="#F4EFE9">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Download Moguri">
-  <meta property="og:description" content="Moguri is an alpha for macOS on Apple silicon. See the release status, verify your download and open it the first time.">
+  <meta property="og:description" content="Moguri is an alpha for macOS on Apple silicon. Download the latest prerelease or install it with Homebrew, verify it and open it the first time.">
   <meta property="og:url" content="{{CANONICAL}}">
   <meta property="og:image" content="https://moguri.synctune.it/assets/social-card.png">
   <meta property="og:image:alt" content="Moguri's mascot and wordmark: Power on your terms.">
@@ -29,7 +29,7 @@
     <aside class="docs-nav">
       {{NAVIGATION}}
       <p class="docs-nav-label">On this page</p>
-      <nav aria-label="On this page"><a href="#release-title">Release status</a><a href="#platforms">Supported platforms</a><a href="#assets">Release files</a><a href="#verify">Verify the download</a><a href="#first-launch">Open it the first time</a><a href="#updates">Updates</a><a href="#source">Build from source</a></nav>
+      <nav aria-label="On this page"><a href="#release-title">Latest release</a><a href="#homebrew">Install with Homebrew</a><a href="#platforms">Supported platforms</a><a href="#assets">Release files</a><a href="#verify">Verify the download</a><a href="#first-launch">Open it the first time</a><a href="#updates">Updates</a><a href="#packages">Terminal UI and SDK</a><a href="#source">Build from source</a></nav>
     </aside>
     <article class="docs-article">
       <span class="status"><span class="beacon" aria-hidden="true"></span>macOS alpha, {{VERSION}}</span>
@@ -38,6 +38,13 @@
 
       <section class="docs-section" aria-labelledby="release-title">
         {{DOWNLOADS}}
+      </section>
+
+      <section class="docs-section" aria-labelledby="homebrew">
+        <h2 id="homebrew">Install with Homebrew</h2>
+        <p>The Moguri cask installs the latest release DMG after checking its checksum, and links the <code>moguri</code> command. It needs macOS 13 Ventura or newer.</p>
+        <div class="docs-content"><pre><code>brew install --cask mbianchidev/tap/moguri</code></pre></div>
+        <p>The cask keeps macOS quarantine, so the <a href="#first-launch">first launch</a> still needs <strong>Open Anyway</strong>. Homebrew then owns upgrades: the app reports new releases but never replaces itself. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md">Moguri guide</a> covers upgrades and removal.</p>
       </section>
 
       <section class="docs-section" aria-labelledby="platforms">
@@ -95,12 +102,28 @@
       <section class="docs-section" aria-labelledby="updates">
         <h2 id="updates">Updates</h2>
         <p>By default, Moguri checks GitHub Releases at startup and every four hours. It verifies the updater ZIP against the release's manifest and stages it, and you confirm the install and restart. Public releases need no token. You can also update by hand: quit Moguri, verify the new DMG and replace the app in Applications.</p>
+        <p>If you installed with Homebrew, the app only reports new releases. Quit Moguri, then run <code>brew upgrade --cask mbianchidev/tap/moguri</code>.</p>
         <p>Upgrades migrate local data forward on first start, and you can't go back to an older version afterward.</p>
+      </section>
+
+      <section class="docs-section" aria-labelledby="packages">
+        <h2 id="packages">Terminal UI and SDK</h2>
+        <p>The terminal UI and CLI (<code>@moguri-dev/tui</code>) and the SDK (<code>@moguri-dev/sdk</code>) are released separately from the app. They're also prereleases for macOS on Apple silicon.</p>
+        <div class="docs-content">{{PACKAGES}}</div>
+        <p>To use the terminal UI and the <code>moguri</code> command without the desktop app, install the Homebrew formula. It runs on Homebrew's Node.js, needs no token and takes about 550 MB:</p>
+        <div class="docs-content"><pre><code>brew install mbianchidev/tap/moguri-tui
+moguri tui --project /absolute/path/to/project</code></pre></div>
+        <div class="docs-callout">The cask and the formula both install the <code>moguri</code> command, so install only one of them. The app's cask already includes the command. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri-tui.md">Moguri TUI guide</a> covers upgrades and removal.</div>
+        <p>Both packages are also on the GitHub Packages npm registry. Nothing is published to npmjs. GitHub Packages needs a classic token with <code>read:packages</code> even for public packages: put it in your user <code>~/.npmrc</code> as <code>//npm.pkg.github.com/:_authToken=...</code>, never in a committed file. The npm packages need Node.js 26.</p>
+        <div class="docs-content"><pre><code>npm config set @moguri-dev:registry https://npm.pkg.github.com
+npm install -g @moguri-dev/tui@{{PACKAGE:@moguri-dev/tui}}</code></pre></div>
+        <p>To build your own client, add the SDK to a Node.js 26 project, then follow the <a href="../developers/sdk">SDK quickstart</a>:</p>
+        <div class="docs-content"><pre><code>npm install --save-exact @moguri-dev/sdk@{{PACKAGE:@moguri-dev/sdk}}</code></pre></div>
       </section>
 
       <section class="docs-section" aria-labelledby="source">
         <h2 id="source">Build from source</h2>
-        <p>Moguri's source repository isn't public yet, so there's no public way to build it. When it opens, the <a href="../developers/development">development setup</a> describes the toolchain and commands. Moguri is licensed under the <a href="../developers/license">MIT License</a>.</p>
+        <p>Moguri's source is public at <a href="https://github.com/moguri-dev/moguri">moguri-dev/moguri</a> under the <a href="../developers/license">MIT License</a>. Building it needs a Mac with Apple silicon, Node.js 26 and the same <code>read:packages</code> token, because the app installs <code>@moguri-dev/sdk</code> and <code>@moguri-dev/tui</code> from GitHub Packages. The <a href="../developers/development">development setup</a> describes the toolchain and commands.</p>
       </section>
     </article>
   </main>

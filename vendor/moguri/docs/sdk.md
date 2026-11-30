@@ -5,6 +5,16 @@ service is the only durable writer; the SDK exposes its typed commands,
 queries, sequenced events, optimistic revisions and cancellation. Electron does
 not own a second agent loop, settings store or provider connection.
 
+The SDK ships as the public `@moguri-dev/sdk` package on GitHub Packages from
+[moguri-sdk](https://github.com/moguri-dev/moguri-sdk), its source of truth
+([D75](architecture/decisions.md#d75-sdk-and-tui-split-repository-moves-and-homebrew-prerequisites)).
+Clients reach it only through its supported entrypoints: the browser-safe root
+(`@moguri-dev/sdk`), `@moguri-dev/sdk/node`, `@moguri-dev/sdk/react`,
+`@moguri-dev/sdk/mcp` and `@moguri-dev/sdk/remote-bridge`
+(`tests/client-sdk-boundary.test.ts`). This page documents the SDK from the
+clients' side together with the `moguri` CLI. Protocol **121** accepts update manifests from either release
+repository and reports a Homebrew update manager in `UpdateStatus.manager`.
+
 Current source uses protocol **103** for
 [owned reviewed-script Sandbox execution](architecture/content-review.md#reviewed-sandbox-script-change-contract),
 preserving protocol102's exact native candidate/private-root identities and
@@ -375,6 +385,36 @@ DST, missed and overlapping occurrences, script steps, project-free runs, Inbox
 entries and restart are in the [automations contract](architecture/automations.md)
 and [D58](architecture/decisions.md#d58-project-free-automations-and-automation-runs-in-inbox).
 
+### Dependency roundups (protocol 119)
+
+| Surface | Contract |
+|---|---|
+| `roundups.settings()` / `runs()` | Read `Snapshot.dependencyRoundup` (null until configured) and recent `dependencyRoundupRuns` (latest 50 plus every active run). |
+| `roundups.configure({ sourceIds, bots?, schedule?, scheduleEnabled? }, revision?)` | Explicit My Work sources and update-bot logins (default `dependabot[bot]`, `renovate[bot]`), with an optional #6 schedule. Missing or disabled sources are refused. |
+| `roundups.setSchedule(enabled)` | The schedule switch; timers only advance `nextAt`. |
+| `roundups.refresh()` / `wait(runId)` / `cancel(runId)` | A run admitted with its own new My Work refresh (refused while any refresh is running); cancelling stops only that refresh's readers. |
+| `roundups.query(filters?)` | The retained, model-free roundup: `updates` (one per canonical PR with every source association), `groups`, `sources` with structured problems and verbatim diagnostics, `complete`, and `interpretation: "none"`. |
+
+`parseDependencyUpdate`, `roundupGroups`, `roundupSummary` and `roundupsSlash`
+are exported. Security fields are only what the PR reports; `security: null`
+means none was reported, not that a package is secure. See the
+[roundups contract](architecture/dependency-roundups.md) and
+[D66](architecture/decisions.md#d66-dependency-update-roundups-over-my-work).
+
+### Personas (protocol 119)
+
+| Surface | Contract |
+|---|---|
+| `personas.list()` / `runs(personaId?)` / `get(idOrHandle)` | Read `Snapshot.personas` (deleted ones omitted) and recent `personaRuns` (latest 100 plus every active run, also after deletion). |
+| `personas.create(definition, preset?)` / `createPreset(preset, changes?)` | Always created `disabled`. Presets: `product-manager`, `maintenance`, `docs` (`personaPresets`). |
+| `personas.update(id, definition)` / `enable(id)` / `pause(id)` | Actual-user changes; pausing stops new runs only. |
+| `personas.delete(id, { stopRunning? })` / `stopRun(runId)` | Deletion refuses active runs unless `stopRunning`; a stop is recorded as requested and the run keeps the task's actual outcome. |
+
+Tag an enabled persona with `@handle` in a message (`personaMentions` shows
+which tokens count). `personaTask`, `stricterBudget`, `personasSummary` and
+`personasSlash` are exported. See the [personas contract](architecture/personas.md)
+and [D67](architecture/decisions.md#d67-taggable-personas-under-an-implicit-orchestrator).
+
 `ScheduledTiming` is `{kind:"delay",minutes,timeZone}` or
 `{kind:"at",at,timeZone,localTime,offsetMinutes}`. Use
 `scheduleLocalChoices("2030-10-27T02:30","Europe/Rome")` to review both DST
@@ -512,7 +552,7 @@ browser. Only Local is qualified for this capability.
 
 `sessions.progress(sessionId)` reads the explicit current model plan when present,
 otherwise the separately bound workspace-file checklist, and compares it with
-optional owning-model advice. `useTaskProgress` in `moguri/react` refreshes
+optional owning-model advice. `useTaskProgress` in `@moguri-dev/sdk/react` refreshes
 every 15 seconds without overlapping polls or model calls. CLI
 `moguri progress --session ID` and `/progress` expose the same typed observation.
 Unknown, stale and disagreeing estimates never change actual lifecycle outcomes.
@@ -796,7 +836,10 @@ counts, check start times, app and Actions run IDs) and the `github.pr.draft`
 `github.review.comment` action for one inline review comment on the reviewed
 PR head. Once a session has `prAssociations`, `sessions.organize` refuses any
 `prUrl` change with `session_pr_locked`; each association's `pullRequest`
-holds that PR's latest observed state.
+holds that PR's latest observed state. Protocol 120 (D71) adds the user-only
+`github.branch.delete {number, branch}`, for a merged PR's head branch still at
+the merged SHA, and `github.pr.revert {number, draft}`, which opens GitHub's
+revert pull request.
 
 `capabilities.propose(projectId | null, kind, name, content)` accepts `null`
 (protocol 116) for skills and scripts that apply to every chat;
@@ -1022,7 +1065,7 @@ The optional session binds actual profile/project/Local scope; omitting it is
 an explicit user control-plane preview, not an inherited project. Configured
 source discovery on Remote/Sandbox agents remains unqualified.
 
-The `moguri/mcp` entrypoint adds `moguri_find_skills` and `moguri_read_skill` to
+The `@moguri-dev/sdk/mcp` entrypoint adds `moguri_find_skills` and `moguri_read_skill` to
 the existing single stdio gateway. It binds its own session, rejects foreign
 authority fields and exposes no source-configuration or self-approval tools.
 SDK/MCP cancellation propagates through the authenticated request into the
@@ -1230,7 +1273,7 @@ counts preserve partial totals without treating missing reports as zero.
 Explicit zero needs presence evidence; positive normalized counts do not depend
 on transport presence flags. No private role prompts or reasoning are exposed.
 
-`useSessionActivity` in `moguri/react` provides scoped, non-overlapping refresh,
+`useSessionActivity` in `@moguri-dev/sdk/react` provides scoped, non-overlapping refresh,
 earlier-page loading and stale-response isolation. No refresh runs a model,
 tool, provider metadata lookup or terminal. Thought sources are already-public
 provider reasoning only; request time is not separate thinking time.
@@ -1385,7 +1428,7 @@ dependencies, the embedding application's root manifest can use:
 ```json
 {
   "overrides": {
-    "moguri": {
+    "@moguri-dev/sdk": {
       "encoding-sniffer": "1.0.2",
       "node-fetch": "npm:node-fetch-native@1.6.7"
     }
@@ -1807,7 +1850,7 @@ Current state migrations preserve schema-1 through schema-33 history, sessions, 
 receipts, blobs, indexes and retention compartments. Migration 5 adds optional
 model controls without resetting prior defaults. Migration 6 adds nullable project
 scope, reviewed configuration and OAuth/attention state. Restart a previously running alpha service explicitly with
-`node bin/moguri.mjs service restart`; do not delete its state.
+`npx moguri service restart`; do not delete its state.
 
 The issue-17 source uses protocol/database **36** for scoped pasted-text file
 descriptors and optional queue-edit attachments. Schema 35 upgrades without
@@ -1861,18 +1904,19 @@ steps. A file-tarball dependency is approved by package name rather than a
 registry-version selector. Do not approve unused provider lifecycle scripts.
 
 For an installed file tarball, complete its reviewed native-helper setup with
-`npm install-scripts approve moguri` then `npm rebuild moguri`.
+`npm install-scripts approve @moguri-dev/sdk` then `npm rebuild @moguri-dev/sdk`.
 The approval command resolves the package name to that exact file dependency;
 an unapproved install notice is not proof that its postinstall ran.
 
 | Import | Surface |
 | --- | --- |
-| `moguri` | Browser-safe `MoguriSdk`, typed protocol, defaults, `DraftEditor`, ASCII identity |
-| `moguri/node` | `connectMoguri`, `createRuntime`, private service discovery and explicit owned-service shutdown |
-| `moguri/react` | Renderer-independent `useMoguri` subscription hook |
-| `moguri/mcp` | The single outward native MCP server, bound to one session |
+| `@moguri-dev/sdk` | Browser-safe `MoguriSdk`, typed protocol, defaults, `DraftEditor`, ASCII identity |
+| `@moguri-dev/sdk/node` | `connectMoguri`, `createRuntime`, private service discovery and explicit owned-service shutdown |
+| `@moguri-dev/sdk/react` | Renderer-independent `useMoguri` subscription hook |
+| `@moguri-dev/sdk/mcp` | The single outward native MCP server, bound to one session |
 
-`npm run verify:sdk` packs and installs into a separate temporary consumer,
+In [moguri-sdk](https://github.com/moguri-dev/moguri-sdk), `npm run verify:sdk`
+packs and installs into a separate temporary consumer,
 type-checks all four entrypoints without the repository's tsconfig, and runs an
 embedded service with real vector retrieval and native MCP discovery. It also
 exercises the packed package's actual PTY transport on macOS after explicit
@@ -1890,7 +1934,7 @@ reattaching or continuing an old worker.
 ## Connect to the shared service
 
 ```ts
-import { connectMoguri } from "moguri/node";
+import { connectMoguri } from "@moguri-dev/sdk/node";
 
 const sdk = await connectMoguri();
 try {
@@ -1912,7 +1956,7 @@ response does not authorize an automatic resend.
 Embedding is explicit:
 
 ```ts
-import { createRuntime, connectMoguri } from "moguri/node";
+import { createRuntime, connectMoguri } from "@moguri-dev/sdk/node";
 
 const stateDir = "/absolute/private/moguri-state";
 const runtime = await createRuntime({ stateDir });
@@ -2758,7 +2802,7 @@ Navigation attachment alone never grants another parent's context.
 ### Held prompts, modes and retained plans
 
 ```ts
-import { DraftEditor } from "moguri";
+import { DraftEditor } from "@moguri-dev/sdk";
 
 const session = sdk.getState().snapshot?.sessions.find((item) => item.id === sessionId);
 if (!session) throw new Error("Choose a session.");
@@ -3157,7 +3201,7 @@ diagnostic without creating a job, artifact or model call. It never borrows a
 previous project. Direct manual/generated/compound commands enforce this too.
 
 ```ts
-import type { CandidatePatch } from "moguri";
+import type { CandidatePatch } from "@moguri-dev/sdk";
 
 const base = await sdk.workspaces.file(sourceSessionId, "src/example.ts");
 const patch: CandidatePatch = {
@@ -3488,7 +3532,7 @@ fingerprint; an old approval cannot silently execute changed content.
 ## One native MCP
 
 ```bash
-node bin/moguri.mjs mcp --session SESSION_ID
+npx moguri mcp --session SESSION_ID
 ```
 
 Configure that command as a stdio MCP in another client. It exposes only
@@ -3681,7 +3725,7 @@ shell arguments; TUI `/linear token` uses a dedicated masked editor.
 
 ### Client lifecycle
 
-`node bin/moguri.mjs --help` lists supported commands. A normally installed
+`npx moguri --help` lists supported commands. A normally installed
 package also supplies the `moguri` executable. `moguri status` exposes project
 and session IDs without printing transcripts or connection credentials.
 `config`, `prompt`, `memory`, `skills`, `plugins`, `mcp`, `agents`, `dictate`

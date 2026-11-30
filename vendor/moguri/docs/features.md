@@ -3,8 +3,8 @@
 This page records what the current Moguri alpha actually implements, release by
 release. It moved here from the README so the README stays a short landing page.
 For the broader product vision, which is not a list of implemented features, see
-[product vision](vision.md). Remaining work is tracked in
-[remaining milestone gaps](remaining-milestone-gaps.md).
+[product vision](vision.md). Milestone 1 acceptance, the roadmap closure and
+unavailable capabilities are in [remaining milestone gaps](remaining-milestone-gaps.md).
 
 The first executable checkpoint includes an **OpenTUI terminal client** and an
 **Electron desktop app** sharing one local service. It supports GitHub Copilot
@@ -25,12 +25,13 @@ commits, publishes the draft PR and follows CI and reviews. Optional
 [pull request automation](architecture/pr-automation.md), off by default with
 per-repository overrides, reruns CI jobs that failed for transient reasons after
 checking GitHub Status, and resolves base conflicts while keeping both sides' features.
-Optional [Claude Agent and Codex Agent](architecture/agent-harnesses.md)
-sessions run your own installed Claude Code or Codex with your own sign-in, while
-Moguri approves their tool calls and keeps the transcript. Both are off by
-default; see [setup](setup.md#claude-agent). Besides GitHub Copilot and custom
-OpenAI-compatible endpoints (with custom headers), Moguri connects
-[OpenRouter, the Anthropic API, the OpenAI API and a ChatGPT account](architecture/hosted-providers.md).
+Optional [Claude Agent, Codex Agent, Antigravity Agent and Gemini CLI Agent](architecture/agent-harnesses.md)
+sessions run your own installed Claude Code, Codex, Antigravity CLI or Gemini CLI
+with your own sign-in, while Moguri approves their tool calls and keeps the
+transcript. All are off by default; see [setup](setup.md#claude-agent). Besides
+GitHub Copilot and custom OpenAI-compatible endpoints (with custom headers), Moguri
+connects [OpenRouter, the Anthropic API, the OpenAI API, a ChatGPT account, the
+Gemini API, Vertex AI, Amazon Bedrock, Azure OpenAI, xAI, Mistral, Groq and DeepSeek](architecture/hosted-providers.md).
 
 The TUI uses Enter to send and Shift+Enter for newlines; Cmd/Ctrl+Enter holds
 active-turn prompts, which start one at a time after each completed turn by
@@ -136,6 +137,23 @@ every run's start and outcome, linked to its chat; reading an entry never
 answers or approves anything.
 Desktop, TUI (`/automations`, F9) and CLI (`moguri automations`, YAML/JSON
 workflow files) share the same state.
+
+[Dependency roundups](architecture/dependency-roundups.md) (protocol 119) group
+open Dependabot, Renovate and other update-bot PRs from the My Work sources you
+choose, by package, keeping every PR's identity, sources and CI/review state.
+Security notes come only from each PR's labels, title and advisory links, and
+"likely breaking" is a labelled heuristic; no model is called and nothing is
+installed, pushed or merged. Roundups refresh manually or on a #6 schedule;
+each run owns one My Work refresh and stopping it stops only that read. Desktop
+**Dashboard > Dependencies**, `/roundups` and `moguri roundups`.
+
+[Personas](architecture/personas.md) (protocol 119) are named `@handle`
+definitions (instructions, scope, model, read-only or writable tools, skills,
+budget, time limit, output) that start off. Tagging an enabled persona in a
+message starts it in a linked subsession under Manual autonomy; the tagging
+chat orchestrates and receives its reply. Presets: Product Manager,
+Maintenance and Docs. An automation that tags a persona runs it on a schedule.
+Desktop **Capabilities > Custom agents**, `/personas` and `moguri personas`.
 
 The owner-requested [protocol-41 platform extension](architecture/platform-workflows.md)
 adds **Sky/Terra/Glacier knowledge**, reviewed lifecycle hooks and immutable
@@ -265,10 +283,16 @@ re-enabling. [Provider/model controls](setup.md#provider-and-model-availability)
 
 Isolated **profiles** use immutable SDK clients over the same local authority.
 Desktop's profile selector, TUI **F8** and CLI `--profile ID` preserve separate
-accounts, projects, drafts, memory and artifacts. Creating a profile neither
-copies data nor selects it. Global environment policy, shared startup
-preferences and optional global hard budgets cannot be escaped by switching.
-Old owned work stays in its original profile.
+accounts, projects, drafts, memory and artifacts. Global environment policy,
+shared startup preferences and optional global hard budgets cannot be escaped
+by switching. Old owned work stays in its original profile. The desktop sidebar
+profile switches profiles or creates one (swatch or custom accent), which then
+opens its own Getting started. There, or with `/profile import` and
+`moguri profile import`, a new profile can copy reviewed items from another:
+API keys (into its own keychain slots), model endpoints and choices, skill
+sources and repositories at the same folders. Sign-ins are never copied and the
+source profile is never changed
+([D76](architecture/decisions.md#d76-reviewed-profile-imports-and-live-disk-usage)).
 Remote writers sharing a pinned peer and canonical workspace serialize across
 profile/target aliases and Local mappings; failed-root quarantine survives restart.
 Guided questions can include an explicitly labeled current-solver recommendation
@@ -289,7 +313,7 @@ Dragging a child out asks before detaching, with a saved opt-out in Settings /
 Confirmations. Unpin has a crossed-out
 pin. Global views live on the left; the right rail contains the session tools
 and per-session **Code change** and **Work item** links.
-Their PR and issue lists, and the project's From PR and From work item dialogs,
+Their PR and issue lists, and the project's From code change and From work item dialogs,
 show open items first with GitHub's colored state marks; **Show closed** adds
 closed and merged ones. Code change's **New branch** pushes the session's work
 to a reviewed remote branch that the agent keeps using. The Files view
@@ -300,6 +324,10 @@ you and for the agent ([D64](architecture/decisions.md#d64-pull-request-view-dra
 Diff lines take inline review comments that post to GitHub and show under Reviews. A session's pull requests stay linked once
 associated; switch between them with the PR tabs, and the sidebar mark is green, grey or purple for all of them together
 ([D65](architecture/decisions.md#d65-inline-review-comments-fixed-pr-associations-and-one-session-pr-mark)).
+Its header merges the PR, deletes the merged remote branch on request and opens a revert pull request, each after a review
+([D71](architecture/decisions.md#d71-merge-delete-the-merged-branch-and-revert-from-the-pr-view)).
+**Delete branch** appears only while that branch still exists on GitHub, so a branch GitHub already removed on merge offers nothing
+to delete ([D76](architecture/decisions.md#d76-reviewed-profile-imports-and-live-disk-usage)).
 Click an active right-rail icon again to collapse its pane back to the rail.
 Terminal belongs to a session: project-free consoles start in configured HOME,
 and project consoles keep their bound worktree. There is no global-terminal UI.
@@ -376,7 +404,7 @@ failed/conflicting unsent pastes; approved bounded file reads work through Local
 and pinned SSH workers without modifying a source checkout. See
 [usage](setup.md) and the [context boundary](architecture/context-inputs.md).
 These context features are implemented. Final native and integrated acceptance
-remain separate in the [current roadmap](remaining-milestone-gaps.md).
+is in the [acceptance record](remaining-milestone-gaps.md#milestone-1-accepted-2026-11-15).
 
 Core **Remote SSH** execution (the **Remote host** Env; `/ssh` inspects or
 probes it) uses an explicitly pinned host and approved remote workspace. The existing worker runs inference and file/command tools
@@ -480,8 +508,8 @@ source, hidden desktop, SDK and package runs pass. Regression runs now use a
 ([D38](architecture/decisions.md#d38-covering-array-milestone-regression)). The
 [acceptance record and roadmap](remaining-milestone-gaps.md) maps every
 milestone criterion to its evidence, records the user-directed replacement of
-account-blocked hosted CI with local evidence, and lists the remaining roadmap
-owned by [#39](https://github.com/mbianchidev/moguri/issues/39). It is still a
+account-blocked hosted CI with local evidence, and records how every issue of
+the closed [#39](https://github.com/mbianchidev/moguri/issues/39) roadmap ended. It is still a
 development alpha: not signed, notarized or publicly distributed.
 
 The earlier issue-17 checkpoint used **protocol 37** for shared model windows, scoped
@@ -508,7 +536,9 @@ autonomy, unlimited-budget/usage, microphone and paper-plane Send. Holding
 Cmd/Ctrl turns idle Send into a queue clock; active turns show a red Stop icon
 in that same slot. A blocked session uses a Resume/play control there instead,
 preserving the unsent draft; inspect effects before continuing. Enter uses the
-current action; Shift+Enter adds a line.
+current action; Shift+Enter adds a line. The message box grows with longer
+text up to a few more lines; **Enlarge** (top-right corner) switches to a
+taller, drag-resizable box and toggles back to normal.
 Both sidebars resize, and message copy appears on hover or keyboard focus.
 Toggle/dropdown preferences, model context and supported thinking effort save
 automatically through shared SDK controls; text settings retain explicit saves.
@@ -585,6 +615,8 @@ Real structured clarifications record actual user answers and retain them by
 default, with an explicit opt-out. Answers never grant tool/Git permissions.
 Desktop [answer controls](architecture/session-interactions.md#direct-question-answers)
 use a scrollable choice list and a blank Other field that sends on Enter.
+Related questions arrive together: the desktop and TUI step through them, keep
+unsent answers for every client, and send every answer at once after a review.
 Documents can associate with profile folders and project work items. Explicit
 reviewed repository copies preserve complete history under `artifacts/`, with an
 optional new local Git branch. No checkout, push or unrelated staging changes;
@@ -737,11 +769,14 @@ start the TUI or add a shell command. Use **Settings > General > Command line >
 Install `moguri` command**, then follow the [PATH setup instructions](setup.md#macos-command-line-installation).
 That guide also documents removal, moved-app recovery and the manual workaround
 for older builds.
-CI runs only on pushes to `main`, not pull requests or feature branches.
+CI runs on pushes to `main` and every working branch except `release/**`, not
+on pull request events or tags.
 The explicit 30-minute cap is removed; GitHub-hosted jobs still have the
 [platform's six-hour limit](https://docs.github.com/en/actions/reference/limits).
 
-The in-app updater follows the upstream `mbianchidev/moguri` GitHub Releases.
+The in-app updater follows the upstream `moguri-dev/moguri` GitHub Releases
+(formerly `mbianchidev/moguri`).
+A Homebrew-managed app is updated with `brew upgrade --cask moguri` instead.
 Public releases are checked, verified and staged without a token, so once the
 repository is public, packaged apps update automatically, and installs still
 wait for your confirmation. An optional read-only token covers the private

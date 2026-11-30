@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 
 test("synced Moguri documents and screenshots match their recorded source", async () => {
   const record = await readVendor(root);
-  assert.equal(record.repository, "mbianchidev/moguri");
+  assert.equal(record.repository, "moguri-dev/moguri");
   assert.match(record.commit, /^[0-9a-f]{40}$/);
   assert.deepEqual(Object.keys(record.documents).sort(), canonicalPages.map((page) => page.upstream).sort());
   assert.equal(record.screenshots.fixtures, "generated");

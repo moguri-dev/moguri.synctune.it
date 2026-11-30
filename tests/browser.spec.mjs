@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { canonicalPages, guidePages, templatePages } from "../scripts/catalogue.mjs";
+
+const releases = JSON.parse(readFileSync(new URL("../data/releases.json", import.meta.url), "utf8"));
+const source = JSON.parse(readFileSync(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
 
 const url = (route) => `/${route.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")}`;
 const pages = [...templatePages.filter((route) => route !== "404.html"), ...guidePages.map((page) => page.route), ...canonicalPages.map((page) => page.route)].map(url);
@@ -135,10 +139,12 @@ test("the user guide's in-page navigation and questions work with a keyboard", a
   await expect(question.locator("..")).toHaveAttribute("open", "");
 });
 
-test("the download page is honest about availability and first launch", async ({ page }) => {
+test("the download page offers the latest release and is honest about first launch", async ({ page }) => {
+  const [latest] = releases.releases;
   await page.goto("/download/");
-  await expect(page.getByRole("heading", { name: "No public release yet" })).toBeVisible();
-  await expect(page.locator("a[href*='/releases/download/']")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: `Moguri ${latest.version}` })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download the DMG" })).toHaveAttribute("href", `https://github.com/${releases.repository}/releases/download/v${latest.version}/Moguri-${latest.version}-macos-arm64.dmg`);
+  await expect(page.getByText("brew install --cask mbianchidev/tap/moguri", { exact: true })).toBeVisible();
   await expect(page.getByText("shasum -a 256 --check --ignore-missing SHA256SUMS")).toBeVisible();
   await expect(page.getByRole("link", { name: "Apple's guidance for opening apps that aren't notarized" })).toHaveAttribute("href", "https://support.apple.com/en-us/102445");
   await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Open it the first time" }).click();
@@ -148,17 +154,16 @@ test("the download page is honest about availability and first launch", async ({
   await expect(page.getByRole("heading", { name: "macOS launch troubleshooting" })).toBeInViewport();
 });
 
-test("references to the private source repository are marked, not linked", async ({ page }) => {
+test("synced documents link their source and unpublished upstream files on GitHub", async ({ page }) => {
   await page.goto("/docs/installation");
-  const reference = page.locator(".doc-private").first();
-  await expect(reference).toContainText("(not public yet)");
-  await expect(reference.locator("a")).toHaveCount(0);
-  await expect(page.getByText(/That repository isn't public yet/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "View it on GitHub" })).toHaveAttribute("href", `https://github.com/${source.repository}/blob/${source.commit}/docs/installation.md`);
+  await expect(page.getByText(/open them on GitHub at the same commit/)).toBeVisible();
+  await expect(page.locator(`.docs-content a[href^="https://github.com/${source.repository}/blob/${source.commit}/"]`).first()).toBeVisible();
   await page.goto("/");
   await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Source code" }).click();
   await expect(page).toHaveURL(/\/developers\/#source$/);
   await expect(page.getByRole("heading", { name: "Source code" })).toBeInViewport();
-  await expect(page.locator("#source")).toContainText("isn't public yet");
+  await expect(page.locator("#source").getByRole("link", { name: "moguri-dev/moguri", exact: true })).toHaveAttribute("href", "https://github.com/moguri-dev/moguri");
 });
 
 for (const width of [320, 375, 767, 768, 1024, 1440, 2560]) {

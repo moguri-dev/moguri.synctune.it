@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import { Marked, Renderer } from "marked";
-import { isPrivateRepository } from "./catalogue.mjs";
+import { isPrivateRepository, movedRepository } from "./catalogue.mjs";
 
 export const escapeHtml = (text) => text.replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -44,32 +44,50 @@ function isPrivateGitHub(url) {
   return isPrivateRepository(`${owner}/${name.replace(/\.git$/, "")}`);
 }
 
-const privateText = (text) => `<span class="doc-private" title="In Moguri's source repository, which isn't public yet">${text}<span class="visually-hidden"> (not public yet)</span></span>`;
+// Points a link into a repository that changed owner at its new owner; other links stay unchanged.
+function movedGitHub(url, href) {
+  const match = /^\/([^/]+)\/([^/]+?)(\.git)?(?=\/|$)/.exec(url.pathname);
+  const target = url.hostname === "github.com" && match ? movedRepository(`${match[1]}/${match[2]}`) : null;
+  if (!target) return href;
+  url.pathname = `/${target}${match[3] ?? ""}${url.pathname.slice(match[0].length)}`;
+  return url.href;
+}
+
+const privateText = (text) => `<span class="doc-private" title="In a repository that isn't public">${text}<span class="visually-hidden"> (not public)</span></span>`;
 const anchorHtml = /^(?:\s*<a id="[\w-]+"><\/a>\s*)+$/;
 
-// Resolves a Markdown link from a repository file. Returns an href, or null for private sources.
-function resolveLink(href, { path, route, routes, upstreamRoot }) {
-  if (href.startsWith("#")) return href;
+// Resolves a Markdown link from a repository file. Returns { href } for a link, { href: null } for a private source,
+// and marks links to upstream files that aren't published on this site, which open on GitHub at the synced commit.
+function resolveLink(href, { path, route, routes, upstreamRoot, upstream }) {
+  if (href.startsWith("#")) return { href };
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href)?.[1]?.toLowerCase();
   if (scheme) {
-    if (scheme === "mailto") return href;
+    if (scheme === "mailto") return { href };
     if (scheme !== "https") throw new Error(`${path} has an unsupported link protocol: ${href}`);
-    return isPrivateGitHub(new URL(href)) ? null : href;
+    const url = new URL(href);
+    return { href: isPrivateGitHub(url) ? null : movedGitHub(url, href) };
   }
   const [target, hash = ""] = href.split(/(?=#)/);
   const file = posix.normalize(posix.join(posix.dirname(path), decodeURIComponent(target)));
   const destination = routes.get(file);
-  if (destination) return routeHref(route, destination, hash);
-  if (upstreamRoot && (file.startsWith(upstreamRoot) || file.startsWith("../") || file === "..")) return null;
+  if (destination) return { href: routeHref(route, destination, hash) };
+  if (upstreamRoot && file.startsWith(upstreamRoot) && upstream) {
+    const kind = file.endsWith("/") ? "tree" : "blob";
+    const relative = file.slice(upstreamRoot.length).split("/").map(encodeURIComponent).join("/");
+    return { href: `https://github.com/${upstream.repository}/${kind}/${upstream.commit}/${relative}${hash}`, source: true };
+  }
+  if (upstreamRoot && (file.startsWith(upstreamRoot) || file.startsWith("../") || file === "..")) return { href: null };
   throw new Error(`${path} links to an unpublished file: ${href}`);
 }
 
 // Renders one Markdown document. `path` is its repository path; links resolve against it.
-export function renderMarkdown(source, { path, route, routes, upstreamRoot = null, fallbackTitle = null }) {
+// `upstream` ({ repository, commit }) links unpublished files under `upstreamRoot` to that commit on GitHub.
+export function renderMarkdown(source, { path, route, routes, upstreamRoot = null, upstream = null, fallbackTitle = null }) {
   const headings = [];
   const slug = createSlugger();
   let title = null;
   let privateLinks = 0;
+  let sourceLinks = 0;
   const markdown = new Marked({
     gfm: true,
     renderer: {
@@ -87,12 +105,13 @@ export function renderMarkdown(source, { path, route, routes, upstreamRoot = nul
         return `<h${token.depth} id="${id}">${html}</h${token.depth}>\n`;
       },
       link(token) {
-        const href = resolveLink(token.href, { path, route, routes, upstreamRoot });
+        const { href, source } = resolveLink(token.href, { path, route, routes, upstreamRoot, upstream });
         const text = this.parser.parseInline(token.tokens);
         if (href === null) {
           privateLinks += 1;
           return privateText(text);
         }
+        if (source) sourceLinks += 1;
         return Renderer.prototype.link.call(this, { ...token, href });
       },
       image(token) {
@@ -117,5 +136,5 @@ export function renderMarkdown(source, { path, route, routes, upstreamRoot = nul
     if (!fallbackTitle) throw new Error(`${path} is missing its top-level title.`);
     title = fallbackTitle;
   }
-  return { title, content, headings, privateLinks };
+  return { title, content, headings, privateLinks, sourceLinks };
 }
