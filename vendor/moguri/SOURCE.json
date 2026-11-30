@@ -1,20 +1,20 @@
 {
-  "repository": "mbianchidev/moguri",
+  "repository": "moguri-dev/moguri",
   "ref": "main",
-  "commit": "28c8e1fa5293b20786ce19415dcf1109e847b501",
-  "version": "0.32.0-alpha.1",
+  "commit": "71c87b1cb3083902fc57b1ea111793f327e2cd45",
+  "version": "0.32.0-beta.3",
   "documents": {
-    "docs/installation.md": "867d15bf60f9c6dd8ccb1ba2196ba654e8310f54844d9b9bed6d1d0a84435f42",
+    "docs/installation.md": "c671937a87f70fab92d11c034dd53c25cdc30e29b6bdb791295209cd7a54a6fd",
     "docs/settings/README.md": "80f41a4df10f2f75c53abd334efaade4af8ce022ba1f36ccf2ab745ee3954b82",
-    "docs/features.md": "1056a11bf368c351b68ad44720f18de892c2fb90c9dd4837079d222c576b2fbc",
-    "docs/remaining-milestone-gaps.md": "b8fdedf1e4f04e77a2e058af950b68e9b4c90118e4d1b4cc11cc5c2b0286d32d",
-    "docs/vision.md": "cac75595df1bbbe038874a76a5ded807b086bb03548cb5b05ecbd57b5868f57d",
-    "docs/settings/general.md": "224270b26deee9992b975b737fa8c5ee44539e3404f581d5b7eb8b209f20522e",
+    "docs/features.md": "1aaf0c8e0257c416928f45e6f8ceb80ecb14e91461857065ab3eac720c9ca666",
+    "docs/remaining-milestone-gaps.md": "8f902f9f175f43d48fbda23cfd7ca9619ea3cf33775c994043eeff080ff2e5af",
+    "docs/vision.md": "3a3a7322ee79185f82d65e63e1e0e6e951bdddb2304fa94cddc945bbde6e4fa7",
+    "docs/settings/general.md": "3ae19a4c107d9804b2ffa648113b87bd80126726e7919ac68146d9540645f0ca",
     "docs/settings/repositories.md": "24d003b6dbe27eb8a0588ed58d1eb171d9e9af3e95930ec32b076db051f12d17",
     "docs/settings/project.md": "05f2e3a0c3ab321f1b8c06d87f8f5e142c73de0a0c50f3e69ada7ee2a3838192",
-    "docs/settings/providers.md": "b4db450673e9c219642461033191f5e462e6027b0fffd9c54b975f3a9c7a4c65",
+    "docs/settings/providers.md": "aa06076a933e9dc3b7a485b4095e29a34eb56346ffe6811332be9b7f79f18ba8",
     "docs/settings/local-models.md": "15338f7706de50ec128f596ba3259032056409267a0ed70be970c20a92683250",
-    "docs/settings/kupo-routing.md": "643410032521778062ecf947cc8793613e317897972fb3df88e43c4a79648804",
+    "docs/settings/kupo-routing.md": "c93e101d4f54f37415a6af32f8d7b62b4d1ce6e6d100bd66151fdbbcab78a82b",
     "docs/settings/decision-providers.md": "c47b3b74489c7a01982035dd3d29fd8c774f38a6d13b4b9751e9e8e060ac5517",
     "docs/settings/github-workflows.md": "c0c0734b0d4d6a0d1ad7c2749841b7b5463f7e8c0aa857dae1077c2df5cd0505",
     "docs/settings/linear-workflows.md": "4bf94a767fdf4d8dffac681f43f0449e68039cfb4d0871d4ecd904dc73df6184",
@@ -31,9 +31,9 @@
     "docs/settings/dependency-cache.md": "a41a5e7e6f66eca0bc40cfbf18765a3a362386b8f791064beac3af74a28f867a",
     "docs/settings/startup-defaults.md": "34b43df14d4a430b35a9b675c9010581bd308054c611714059a4221e5a553b94",
     "docs/settings/confirmations.md": "433bec651476738ad3c5ecb437ef8ace7b5b9eacbbd8e27a19fa92bacb418fe3",
-    "docs/settings/retention.md": "d42a70b766cf6ddf8fbf4b498345cf70bc3fc96b221f8d67f8bc0671ca8d0b34",
+    "docs/settings/retention.md": "369e19288e7a885dfc2e6b98e8e7b6c064b25cd1775f4ffa66483f50de10ca02",
     "docs/settings/context-compaction.md": "2508de041d3ad886e475a906a737728351ee79e4cb62e604a7de976dfb730460",
-    "docs/settings/budgets.md": "133aeddbec8409f49188c2ac9e2a5cc86278b8aa5c5a56667650f8366aca0247",
+    "docs/settings/budgets.md": "0b4628e43ffc82c07dad1b540dc37f8f88613daeea400ae243b64492194c2d56",
     "docs/settings/artifacts.md": "5136964f1d4460a0497d0447d720625e177959fd3ee59f85356c1fb24fd8b457",
     "docs/settings/candidates.md": "94b2e1d6d8f8ac227a870fd6bc94aa189aefb9dc26907e0d5d39cf686906867e",
     "docs/settings/user-guidance.md": "56c561496564d6280cf97509b1cb62885f6c076706afe8b388fec2ad31c8bf00",
@@ -45,17 +45,17 @@
     "docs/settings/keyboard-shortcuts.md": "e8e29b6b51097c12429df708e5fa930f882ef920b79042ed299a8778a31d091b",
     "docs/settings/voice-dictation.md": "9090ed616196b916c22b646edbf9346c2f5b81a87ae56006f9d6cf8d8d5af745",
     "docs/settings/notifications.md": "eb8d6fd7d3e50d6b3ca3a700102df9d2ac62b528d3b8ef48fbdd3237ae88db72",
-    "docs/development.md": "c3245ac0b0c9929819b7c55facb634326c42b03763e73822a4b1973c87b11814",
-    "CONTRIBUTING.md": "4f9fce704a4393366b7ab34e1f846ebac4078e6b7bd9550b55ea332469c03f7c",
+    "docs/development.md": "d15892cfe8bce2511a6f1be073cd1302bf23c0befc0469e72efc44e4be321578",
+    "CONTRIBUTING.md": "0b1d6a8a7d773dbe3e862342705a2d1acf97685b57dca13d58ff31788110fc6f",
     "docs/architecture/overview.md": "e5d040f2fc62aad8ee367ee4a93c0b6b3d644ac46f34ea8ad65a8e52fab45d07",
-    "docs/sdk.md": "3264d1e87db17c118d1fb32e542e2db6644f625630e226e24ba468cc4aa02c93",
-    "docs/implementation.md": "7ef1412b5ad99ff0569ccc58227ab199736072566de543a34493bc4b996face0",
-    "docs/design.md": "f7455fd33db8a35d95c19022f3b5a77f70dae3811784cccd988248db8a68c0e6",
-    "docs/releasing.md": "78e18d2675c92949d23e66445c6bf0839c445a8dde695c532ba333f1e6bf1f7e",
-    "docs/third-party.md": "e963e8948af42a1368abe87f719e16b7c43ebb481437035cb29f800a5e11d7bc",
+    "docs/sdk.md": "846b313b6b3516e43bcab28c371ba3c5a0251666358ad800bfc94241cf49027b",
+    "docs/implementation.md": "de4884bbed7554e9eea6334cbd10d2d598964a5784af7e8fb3fba372b9b4bd4c",
+    "docs/design.md": "3bef0fa006592ef8cd633f0bede736972ba991a47f5cd207af72ee3c2ae6bab4",
+    "docs/releasing.md": "3dd87fbdc2858b1e73d32af103dc3a52e977e94bdf126d868b1aad8bdfd9cc71",
+    "docs/third-party.md": "6fb3110ebafe8f760b314f4324f1af4a72e3938e0be9acedd3ef35b989b2ddb0",
     "SECURITY.md": "b377ecf8348c71199bfad4fc615bd78036224b9ac90064fbe234461c11085756",
     "CODE_OF_CONDUCT.md": "f40e660b03db7ed3411c50c9fd580dfef2c185a670c442de004d39e172ea2303",
-    "ACCESSIBILITY.md": "2e75ff1324cc672b9970d7e8638a58560ab40ca923d718e2654e351e099db1d2",
+    "ACCESSIBILITY.md": "e8fa2d80d53bf3fdd64845c3d69591adcfe9308938248828fbad18a0a8e3f00f",
     "LICENSE.md": "d4e58fcd027ba1c081f78ace027a1d3e52957cb74ee1587d82a41aef99e032ad"
   },
   "screenshots": {
@@ -66,37 +66,37 @@
         "capture": "after-conversation-1280.png",
         "width": 1280,
         "height": 800,
-        "sha256": "bcb9c73d8a6a0b100768340ecb33d575feabd82210a3db806b5a39fcc89275aa"
+        "sha256": "6a4e5502591a0096e82616813d876f9085495935a4f7a6806e7013690b902e38"
       },
       "assets/screenshots/moguri-conversation-narrow.png": {
         "capture": "after-conversation-760.png",
         "width": 760,
         "height": 800,
-        "sha256": "ad7014fce025eafe089548c1aecc4c053cda2820e127b08a41f4fcce50bdc915"
+        "sha256": "9becc9723485f5950e3eb3650e658409af6fc6e91fbee994e000856dcb1bbdd6"
       },
       "assets/screenshots/moguri-approval.png": {
         "capture": "after-approval-1280.png",
         "width": 1280,
         "height": 800,
-        "sha256": "6773a357c86335c92cb1b2fa7fe3da6d993e05831f87529cc4c7d5924a2d9553"
+        "sha256": "3a847a19295776c30afee969abd1d9f87712f21937698cce88c898e2387fcd41"
       },
       "assets/screenshots/moguri-approval-narrow.png": {
         "capture": "after-approval-760.png",
         "width": 760,
         "height": 800,
-        "sha256": "bbdc372f2dd1081f7c73f733210f6655c550cb42b94139fcc6f4f4b458e567a6"
+        "sha256": "11277f948e9c84653c00c5575ee11d01f35efe6038276527138716c21876c699"
       },
       "assets/screenshots/moguri-autonomy.png": {
         "capture": "after-composer-popover-1280.png",
         "width": 1280,
         "height": 800,
-        "sha256": "f1a30e14f7979349e19c5bb744260248c190b7f77e80785c32b8dc12f4ce0613"
+        "sha256": "cfebb13e27a24fbfa3392d1d612122a43930971843389a490c76ee8a8ffa4d52"
       },
       "assets/screenshots/moguri-code-change.png": {
         "capture": "after-code-change-diff-1280.png",
         "width": 1280,
         "height": 800,
-        "sha256": "dd13086168e81b52a6d7068b77655c02352978800c28ca5909812de85cf3ade1"
+        "sha256": "9ae137bea7f97272f8e73e92076221980daac5f55cf68887d98b31cf162f33a9"
       },
       "assets/screenshots/moguri-settings.png": {
         "capture": "after-settings-1280.png",
@@ -108,7 +108,7 @@
         "capture": "after-analytics-1280.png",
         "width": 1280,
         "height": 800,
-        "sha256": "81b5c6f77972fa8800469b774cb04fd9d124353863e264c3d16414b273c0aeb4"
+        "sha256": "c595bfcbfc42206bab944c8a9e92b0212fb807db1a867507e275f9d2a07a9f1c"
       },
       "assets/screenshots/moguri-automations.png": {
         "capture": "after-automations-1280.png",
@@ -120,19 +120,19 @@
         "capture": "after-palette-1280.png",
         "width": 1280,
         "height": 800,
-        "sha256": "da74723d752d99a460c0b85e94605482cfcbe087096fc50b69df11c20b2f4f6a"
+        "sha256": "1b63ffb7f267d32a210f841e950bf47e4fbfc9a0aa78809baf20ef87d3be1b0b"
       },
       "assets/screenshots/moguri-start.png": {
         "capture": "after-start-1280.png",
         "width": 1280,
         "height": 800,
-        "sha256": "b9e9d7e3d86be1447168085da35e8e764d4fa9d80277f5a252c8ce3008b68bfa"
+        "sha256": "dc3cd170fd52873c1691dddad8f48c865852ee43b3f2aa0ba0c5f1b8143e53a4"
       },
       "assets/screenshots/moguri-start-narrow.png": {
         "capture": "after-start-760.png",
         "width": 760,
         "height": 800,
-        "sha256": "b93cd27d507bdd96639a420b3f36f154b1ee973e09363f283d34270ed63333c5"
+        "sha256": "06e65bde20e88120a2e011273110d41e2e81ee406b885026a0ad813a7ddf9df5"
       }
     }
   }

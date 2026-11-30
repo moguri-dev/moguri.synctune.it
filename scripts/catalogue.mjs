@@ -7,13 +7,17 @@ export const origin = "https://moguri.synctune.it";
 export const templatePages = ["index.html", "download/index.html", "docs/index.html", "developers/index.html", "404.html"];
 
 export const moguri = {
-  repository: "mbianchidev/moguri",
+  repository: "moguri-dev/moguri",
   // Repositories that return 404 to the public. Links into them render as plain text.
-  privateRepositories: ["mbianchidev/moguri", "mbianchidev/sql", "mbianchidev/flAI-on-the-wall", "mbianchidev/vslocal"],
+  privateRepositories: ["mbianchidev/sql", "mbianchidev/flAI-on-the-wall", "mbianchidev/vslocal"],
+  // Repositories that changed owner (D75, D80). GitHub redirects their pages, but not their issues,
+  // which return 404 to visitors, so links into them are rewritten to the new owner.
+  movedRepositories: { "mbianchidev/moguri": "moguri-dev/moguri", "mbianchidev/sendbox": "sendbox-dev/sendbox" },
 };
 
 // GitHub owner and repository names are case-insensitive.
 export const isPrivateRepository = (name) => moguri.privateRepositories.some((entry) => entry.toLowerCase() === name.toLowerCase());
+export const movedRepository = (name) => Object.entries(moguri.movedRepositories).find(([from]) => from.toLowerCase() === name.toLowerCase())?.[1] ?? null;
 
 // Site-written task guides in docs/usage/. They link to the synced reference for full detail.
 export const guidePages = [
@@ -24,7 +28,7 @@ export const guidePages = [
   { slug: "tools", section: "user", group: "Guides", title: "Tools and integrations", description: "Use GitHub, Linear, MCP, memory, skills, dictation and dependency caching." },
   { slug: "cli", section: "user", group: "Guides", title: "CLI and shortcuts", description: "Look up command syntax, global options, slash commands and keyboard controls." },
   { slug: "troubleshooting", section: "user", group: "Guides", title: "Troubleshooting", description: "Diagnose startup, authentication, model, workspace and interrupted-work errors." },
-  { slug: "sdk", section: "developers", group: "Architecture and API", title: "SDK quickstart", description: "Build the SDK, connect a client, select a profile and handle jobs and errors." },
+  { slug: "sdk", section: "developers", group: "Architecture and API", title: "SDK quickstart", description: "Install the SDK, connect a client, select a profile and handle jobs and errors." },
 ].map((page) => ({
   ...page,
   source: `docs/usage/${page.slug}.md`,
@@ -46,7 +50,7 @@ const specification = "This is the target specification. It includes requirement
 
 // Moguri's canonical documents, synced unchanged into vendor/moguri/ by scripts/sync-moguri.mjs.
 export const canonicalPages = [
-  { upstream: "docs/installation.md", route: "docs/installation.html", section: "user", group: "Start", title: "Installation", description: "Install, verify, first launch, upgrade, data location and removal for the macOS alpha." },
+  { upstream: "docs/installation.md", route: "docs/installation.html", section: "user", group: "Start", title: "Installation", description: "Install from a release or Homebrew, verify, first launch, upgrade, data location and removal." },
   { upstream: "docs/settings/README.md", route: "docs/settings/index.html", section: "user", group: "Reference", title: "Settings reference", description: "What each desktop Settings page does, its defaults and its safeguards." },
   { upstream: "docs/features.md", route: "docs/features.html", section: "user", group: "Reference", title: "Implemented capabilities", description: "What the current Moguri alpha implements, by protocol checkpoint." },
   { upstream: "docs/remaining-milestone-gaps.md", route: "docs/roadmap.html", section: "user", group: "Reference", title: "Roadmap and acceptance", description: "First-milestone acceptance, what is not available yet and the ordered roadmap." },
@@ -65,7 +69,7 @@ export const canonicalPages = [
   { upstream: "docs/sdk.md", route: "developers/sdk-reference.html", section: "developers", group: "Architecture and API", title: "SDK and CLI reference", description: "The importable SDK, its entrypoints and the moguri CLI." },
   { upstream: "docs/implementation.md", route: "developers/specification.html", section: "developers", group: "Architecture and API", title: "Implementation specification", description: "The canonical product and delivery specification.", notice: specification },
   { upstream: "docs/design.md", route: "developers/design.html", section: "developers", group: "Architecture and API", title: "Client design", description: "Client design rules, Settings structure and the visual system." },
-  { upstream: "docs/releasing.md", route: "developers/releasing.html", section: "developers", group: "Project", title: "Releasing", description: "The release script, the tag-triggered workflow, recovery and current blockers." },
+  { upstream: "docs/releasing.md", route: "developers/releasing.html", section: "developers", group: "Project", title: "Releasing", description: "The release script, the tag-triggered workflow, recovery and the Homebrew packages." },
   { upstream: "docs/third-party.md", route: "developers/third-party.html", section: "developers", group: "Project", title: "Third-party components", description: "Reused libraries, their licenses and how release artifacts carry notices." },
   { upstream: "SECURITY.md", route: "developers/security.html", section: "developers", group: "Project", title: "Security policy", description: "Supported versions and how to report a vulnerability privately." },
   { upstream: "CODE_OF_CONDUCT.md", route: "developers/code-of-conduct.html", section: "developers", group: "Project", title: "Code of Conduct", description: "The Contributor Covenant 3.0 Code of Conduct for Moguri project spaces." },

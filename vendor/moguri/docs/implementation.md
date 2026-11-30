@@ -5,7 +5,8 @@
 Moguri gives developers one place to run, inspect, steer, stop, resume, and understand AI software work across a terminal UI and desktop application.
 
 The [2026-11-06 merged-code audit](remaining-milestone-gaps.md#merged-code-audit-2026-11-06)
-reconciles protocol 92 / #51 with the live [roadmap #39](https://github.com/mbianchidev/moguri/issues/39).
+reconciled protocol 92 / #51 with [roadmap #39](https://github.com/mbianchidev/moguri/issues/39),
+which has since closed ([roadmap closure](remaining-milestone-gaps.md#roadmap-closure-2026-11-22)).
 Runtime readiness, pooled Kupo controls, candidate transports and the final
 implementation-owned source checks are delivered, not pending draft work.
 Exact native physical acceptance and the current GitHub CI account-eligibility
@@ -100,7 +101,7 @@ It is built from zero: Moguri owns its domain model, event store, protocol, loca
 > with optional [user-toggled Local agent control](architecture/agent-browser.md)
 > and SDK-backed diff/plan panels. The optional [Stainless integration](architecture/stainless.md)
 > (protocol 111) is Moguri-owned headless automation plus open-with; Stainless MCP
-> (#80) and the rest of the first-release acceptance gates are not implied complete.
+> (#80, not planned) and the rest of the first-release acceptance gates are not implied complete.
 
 > The [runtime/input foundation](architecture/runtime-foundation.md) adds
 > explicit local generative endpoints, snapshotted control inheritance and
@@ -617,7 +618,7 @@ Transitions must be explicit, persisted, observable, and idempotent. Restarting 
 
 #### Execution environments
 
-The first release includes built-in Local, [SendBox](https://github.com/mbianchidev/sendbox), and SSH execution backends. The user-facing setting is **Execution environment**, shortened to **Env**.
+The first release includes built-in Local, [SendBox](https://github.com/sendbox-dev/sendbox), and SSH execution backends. The user-facing setting is **Execution environment**, shortened to **Env**.
 
 | Env | Execution boundary |
 | --- | --- |
@@ -993,13 +994,20 @@ These ideas remain part of the long-term vision but are not first-milestone requ
 
 - a Moguri metachat for changing settings, inspecting state, explaining failures, and troubleshooting the harness itself;
 - scheduled CI watching;
-- dependency roundups covering Dependabot, Renovate, and other update bots;
+- dependency roundups covering Dependabot, Renovate, and other update bots (delivered as read-only, model-free [dependency roundups](architecture/dependency-roundups.md) in protocol 119);
 - a **My work** workflow for open pull requests, pending reviews, broken CI, and unresolved comments;
 - scheduled prompts (one-time prompts, and recurring [automations](architecture/automations.md) since protocol 115);
 - agentic workflows combining prompts and explicit scripts through a readable workflow syntax (delivered as [automations](architecture/automations.md));
 - optional delegation of scheduled workflows to a server while retaining the same policy, budget, event, and artifact model.
 
 ### Continuous modes and taggable agent personas
+
+> Delivered in protocol 119 as opt-in [personas](architecture/personas.md)
+> (D67): disabled-by-default definitions with `@` handles, Product Manager,
+> Maintenance and Docs presets, tagging from messages, queued work and
+> automation steps, and linked Manual subsessions under the tagging chat. The
+> examples below describe intent; each persona still needs the applicable
+> explicit authorization for analytics, external data, pushes and merges.
 
 Continuous modes run as named agent personas with stable, configurable `@` handles. Users and other agents can tag a persona in messages, queued work, session groups, or workflows to request work, provide context, steer execution, or transfer ownership. Each mention resolves through the active profile and project so permissions, budgets, integrations, memory, and repository scope remain explicit.
 
@@ -1095,7 +1103,7 @@ Promotion between tiers must preserve provenance, confidence, scope, expiry, and
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — plugin-oriented harness architecture
 - [LLM](https://github.com/simonw/llm) — optional model and plugin ecosystem
 - [vslocal](https://github.com/mbianchidev/vslocal) — optional IDE integration through a VSX extension
-- [sendbox](https://github.com/mbianchidev/sendbox) — native local VM-sandboxed session execution
+- [sendbox](https://github.com/sendbox-dev/sendbox) — native local VM-sandboxed session execution
 - [porto](https://github.com/mbianchidev/porto) — optional local service and container orchestration
 - [sql-not-so-lite](https://github.com/mbianchidev/sql-not-so-lite) — optional local database management
 - [stainless](https://github.com/mbianchidev/stainless) — optional browser, preview, and Playwright integration
