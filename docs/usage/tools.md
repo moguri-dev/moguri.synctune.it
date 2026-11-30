@@ -269,7 +269,7 @@ System-prompt edits require the displayed risk acknowledgement and affect later 
 
 In-app and OS notifications have separate settings. Marking attention read does not answer a question, approve a tool, resume work, or clear the underlying failure.
 
-Updates come from public GitHub Releases and need no token. An optional read-only release token under **Settings / General / [GitHub updates](../../vendor/moguri/docs/settings/general.md#github-updates)** is needed only while the repository is private or to raise GitHub's rate limit. It is not Copilot login or project GitHub CLI access. Installation has an exact old/new app review and an explicit restart. Integrity checks do not imply Apple notarization.
+Updates come from public GitHub Releases and need no token. An optional read-only release token under **Settings / General / [GitHub updates](../../vendor/moguri/docs/settings/general.md#github-updates)** is needed only while the repository is private or to raise GitHub's rate limit. It is not Copilot login or project GitHub CLI access. Installation has an exact old/new app review and an explicit restart. Integrity checks do not imply Apple notarization. An app installed with the Homebrew cask only reports new releases; quit it and run `brew upgrade --cask mbianchidev/tap/moguri` instead.
 
 Storage relocation reviews all profiles, saved artifacts, active owners, and original resource roots. Use **Settings / Sessions / Retention / Change storage location** rather than copying a live database.
 

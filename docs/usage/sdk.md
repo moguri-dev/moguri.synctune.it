@@ -2,32 +2,25 @@
 
 The SDK powers Moguri's desktop app, CLI, and TUI. Use it to build a client or integrate with the same service contracts, not to bypass approvals or create a second authority over an existing store. The [SDK and CLI reference](../../vendor/moguri/docs/sdk.md) documents every entrypoint.
 
-## Install a packed SDK
+## Install the SDK
 
-The package is private and is not published to the npm registry. Obtain a matching source checkout or packed archive from the maintainer.
+`@moguri-dev/sdk` is published from [moguri-sdk](https://github.com/moguri-dev/moguri-sdk) to the GitHub Packages npm registry, not to npmjs. GitHub Packages needs a classic token with `read:packages` even for public packages. Put it in your user `~/.npmrc` as `//npm.pkg.github.com/:_authToken=...` or in `NODE_AUTH_TOKEN`, never in a committed file.
 
-From the Moguri source root:
-
-```sh
-npm ci
-npm run build
-npm pack
-```
-
-Install the resulting archive in a Node 26 consumer:
+In a Node 26 consumer, map the scope and install an exact version. Replace `VERSION` with the current SDK version from the [download page](../../download/index.html#packages):
 
 ```sh
-npm install /absolute/path/moguri-version.tgz
+echo "@moguri-dev:registry=https://npm.pkg.github.com" >> .npmrc
+npm install --save-exact @moguri-dev/sdk@VERSION
 ```
 
-Replace the filename with the actual archive. Native dependencies must match the consumer platform. Operational CLI/native setup needs the normal reviewed lifecycle steps, not `--ignore-scripts`.
+Native dependencies must match the consumer platform. Operational CLI/native setup needs the normal reviewed lifecycle steps, not `--ignore-scripts`.
 
-When npm's script allowlist is enabled, review the exact file dependency and required native steps. The packed Moguri helper can be approved by package name:
+When npm's script allowlist is enabled, review the required native steps, then approve the SDK by package name:
 
 ```sh
 npm install-scripts ls
-npm install-scripts approve moguri
-npm rebuild moguri
+npm install-scripts approve @moguri-dev/sdk
+npm rebuild @moguri-dev/sdk
 ```
 
 Approval is not proof that an interrupted installation completed. Check the actual outcome before retrying.
@@ -36,10 +29,10 @@ Approval is not proof that an interrupted installation completed. Check the actu
 
 | Import | Use |
 | --- | --- |
-| `moguri` | Browser-safe `MoguriSdk`, protocol types, defaults, and `DraftEditor`. |
-| `moguri/node` | `connectMoguri`, `createRuntime`, private service discovery, and explicit owned-service lifecycle helpers. |
-| `moguri/react` | Renderer-independent `useMoguri` subscription hook. |
-| `moguri/mcp` | Outward native MCP bound to one session. |
+| `@moguri-dev/sdk` | Browser-safe `MoguriSdk`, protocol types, defaults, and `DraftEditor`. |
+| `@moguri-dev/sdk/node` | `connectMoguri`, `createRuntime`, private service discovery, and explicit owned-service lifecycle helpers. |
+| `@moguri-dev/sdk/react` | Renderer-independent `useMoguri` subscription hook. |
+| `@moguri-dev/sdk/mcp` | Outward native MCP bound to one session. |
 
 Importing alone does not start a service, read credentials, or start a model. A browser-safe export is not permission to expose a private service token on a public webpage.
 
@@ -48,7 +41,7 @@ Importing alone does not start a service, read credentials, or start a model. A 
 Use private discovery instead of constructing or printing connection metadata:
 
 ```js
-import { connectMoguri } from "moguri/node";
+import { connectMoguri } from "@moguri-dev/sdk/node";
 
 const sdk = await connectMoguri();
 try {
@@ -73,7 +66,7 @@ Disconnect closes this client, not the shared service or owned work. A subscript
 Omitted scope means Default. It does not mean the last profile selected in another UI.
 
 ```js
-import { connectMoguri } from "moguri/node";
+import { connectMoguri } from "@moguri-dev/sdk/node";
 
 const profileId = process.argv[2];
 if (!profileId) {
@@ -98,7 +91,7 @@ Flush drafts and block unsaved edits before switching. A profile switch does not
 Creating a session is separate from selecting a model or sending a prompt:
 
 ```js
-import { connectMoguri } from "moguri/node";
+import { connectMoguri } from "@moguri-dev/sdk/node";
 
 const sdk = await connectMoguri();
 try {
@@ -158,7 +151,7 @@ Embedding is an explicit alternative to joining an existing service. Use an unus
 
 ```js
 import { resolve } from "node:path";
-import { connectMoguri, createRuntime } from "moguri/node";
+import { connectMoguri, createRuntime } from "@moguri-dev/sdk/node";
 
 const directory = process.argv[2];
 if (!directory) {
@@ -187,8 +180,8 @@ try {
 SDK failures can be `ClientError` instances with `code`, `message`, and optional HTTP `status`.
 
 ```js
-import { ClientError } from "moguri";
-import { connectMoguri } from "moguri/node";
+import { ClientError } from "@moguri-dev/sdk";
+import { connectMoguri } from "@moguri-dev/sdk/node";
 
 let sdk;
 try {
@@ -223,7 +216,7 @@ Command IDs are idempotent. The SDK can inspect an original receipt after a lost
 
 ## Verify a consumer
 
-From a complete Moguri source checkout, `npm run verify:sdk` packs and installs an independent consumer, checks the public entrypoints, and runs generated service/MCP/native transport checks.
+In [moguri-sdk](https://github.com/moguri-dev/moguri-sdk), `npm run verify:sdk` packs and installs an independent consumer, checks the public entrypoints, and runs generated service/MCP/native transport checks.
 
 ```sh
 npm run verify:sdk

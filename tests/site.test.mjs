@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
-import { canonicalPages, guidePages, moguri, origin, templatePages } from "../scripts/catalogue.mjs";
+import { canonicalPages, guidePages, moguri, origin, releaseAssets, templatePages } from "../scripts/catalogue.mjs";
 import { checkLocalLinks } from "../scripts/links.mjs";
 
 const root = new URL("../dist/", import.meta.url);
@@ -87,10 +87,16 @@ test("pages published from Moguri name their source and commit", async () => {
   }
 });
 
-test("the download page offers no artifacts until a public release exists", async () => {
+test("the download page links the latest release's assets and every install channel", async () => {
+  const { repository, releases: [latest], packages } = JSON.parse(await readFile(new URL("../data/releases.json", import.meta.url), "utf8"));
   const html = await read("download/index.html");
-  assert.doesNotMatch(html, /releases\/download\//);
-  assert.match(html, /No public release yet/);
+  assert.doesNotMatch(html, /No public release yet/);
+  for (const asset of releaseAssets(latest.version)) {
+    assert.ok(html.includes(`href="https://github.com/${repository}/releases/download/v${latest.version}/${asset.file}"`), asset.file);
+  }
+  assert.match(html, /brew install --cask mbianchidev\/tap\/moguri</);
+  assert.match(html, /brew install mbianchidev\/tap\/moguri-tui\n/);
+  for (const entry of packages) assert.ok(html.includes(`${entry.name}@${entry.version}`), entry.name);
   assert.match(html, /shasum -a 256 --check --ignore-missing SHA256SUMS/);
   assert.match(html, /System Settings &gt; Privacy &amp; Security/);
   assert.match(html, /<strong>Open Anyway<\/strong>/);

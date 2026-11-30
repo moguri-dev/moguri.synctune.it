@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Lexer } from "marked";
 import { guidePages, releaseAssets } from "../scripts/catalogue.mjs";
 import { createSlugger, renderMarkdown, routeHref } from "../scripts/markdown.mjs";
-import { fill, renderDownloads, renderSitemap } from "../scripts/site.mjs";
+import { fill, packageVersion, renderDownloads, renderPackages, renderSitemap } from "../scripts/site.mjs";
 
 const routes = new Map([
   ["docs/usage/getting-started.md", "docs/getting-started.html"],
@@ -46,17 +46,30 @@ test("links resolve to published routes from both guides and synced documents", 
   assert.equal(routeHref("docs/index.html", "docs/settings/index.html"), "settings/");
 });
 
-test("references to private repositories and unpublished files become marked plain text", () => {
-  const { content, privateLinks } = upstream([
+test("unpublished upstream files link to GitHub at the synced commit, moved repositories use their new owner and private repositories stay plain text", () => {
+  const commit = "0123456789abcdef0123456789abcdef01234567";
+  const { content, privateLinks, sourceLinks } = renderMarkdown([
     "# General",
-    "[setup guide](../setup.md#claude-agent) [issue](https://github.com/mbianchidev/moguri/issues/39)",
-    "[clone](https://github.com/mbianchidev/moguri.git) [agents](../../AGENTS.md)",
-    "[SendBox](https://github.com/mbianchidev/sendbox)",
-  ].join("\n\n"));
-  assert.equal(privateLinks, 4);
-  assert.doesNotMatch(content, /href="[^"]*(?:setup\.md|mbianchidev\/moguri|AGENTS)/);
-  assert.equal([...content.matchAll(/\(not public yet\)/g)].length, 4);
-  assert.ok(content.includes('href="https://github.com/mbianchidev/sendbox"'));
+    "[setup guide](../setup.md#claude-agent) [agents](../../AGENTS.md) [source](../../src/)",
+    "[issue](https://github.com/moguri-dev/moguri/issues/39) [private](https://github.com/mbianchidev/vslocal) [clone](https://github.com/MBianchiDev/VSLocal.git)",
+    "[old issue](https://github.com/mbianchidev/moguri/issues/26#top) [SendBox](https://github.com/MBianchiDev/SendBox) [lookalike](https://github.com/mbianchidev/moguri-extra)",
+  ].join("\n\n"), {
+    path: "vendor/moguri/docs/settings/general.md", route: "docs/settings/general.html", routes, upstreamRoot: "vendor/moguri/", upstream: { repository: "example/moguri", commit },
+  });
+  assert.equal(sourceLinks, 3);
+  assert.equal(privateLinks, 2);
+  assert.ok(content.includes(`href="https://github.com/example/moguri/blob/${commit}/docs/setup.md#claude-agent"`));
+  assert.ok(content.includes(`href="https://github.com/example/moguri/blob/${commit}/AGENTS.md"`));
+  assert.ok(content.includes(`href="https://github.com/example/moguri/tree/${commit}/src/"`));
+  assert.ok(content.includes('href="https://github.com/moguri-dev/moguri/issues/39"'));
+  assert.ok(content.includes('href="https://github.com/moguri-dev/moguri/issues/26#top"'));
+  assert.ok(content.includes('href="https://github.com/sendbox-dev/sendbox"'));
+  assert.ok(content.includes('href="https://github.com/mbianchidev/moguri-extra"'));
+  assert.doesNotMatch(content, /href="[^"]*vslocal/i);
+  assert.equal([...content.matchAll(/\(not public\)/g)].length, 2);
+  const unlinked = upstream("# General\n\n[setup guide](../setup.md)");
+  assert.equal(unlinked.privateLinks, 1);
+  assert.doesNotMatch(unlinked.content, /href="[^"]*setup/);
 });
 
 test("site guides fail on links to unpublished files or unsafe protocols", () => {
@@ -100,13 +113,29 @@ test("downloads render only real assets of a published release in a public repos
   const expected = releaseAssets(release.version).map((asset) => `https://github.com/example/moguri/releases/download/v1.2.0-alpha.1/${asset.file}`);
   assert.deepEqual([...new Set(links)].sort(), expected.sort());
   assert.match(html, /This is a prerelease/);
-  assert.throws(() => renderDownloads({ repository: "mbianchidev/moguri", releases: [release] }), /private/);
-  assert.throws(() => renderDownloads({ repository: "MBianchiDev/Moguri", releases: [release] }), /private/);
+  assert.throws(() => renderDownloads({ repository: "mbianchidev/vslocal", releases: [release] }), /private/);
+  assert.throws(() => renderDownloads({ repository: "MBianchiDev/VSLocal", releases: [release] }), /private/);
   assert.throws(() => renderDownloads({ repository: "example/moguri", releases: [{ ...release, version: "1.2" }] }), /SemVer/);
   assert.throws(() => renderDownloads({ repository: "example/moguri", releases: [{ ...release, version: "1.2.0+build" }] }), /SemVer/);
   assert.throws(() => renderDownloads({ repository: "example/moguri", releases: [{ ...release, prerelease: false }] }), /prerelease/);
   assert.throws(() => renderDownloads({ repository: "example/moguri", releases: [{ ...release, date: "soon" }] }), /date/);
   assert.throws(() => renderDownloads({ releases: [] }), /repository/);
+});
+
+test("package releases render versions and links only for valid public packages", () => {
+  const data = { packages: [{ name: "@example/tui", repository: "example/tui", version: "1.0.0-alpha.2", date: "2027-01-15", prerelease: true }] };
+  const html = renderPackages(data);
+  assert.ok(html.includes('href="https://github.com/example/tui/releases/tag/v1.0.0-alpha.2"'));
+  assert.match(html, /\(prerelease\)/);
+  assert.equal(packageVersion(data, "@example/tui"), "1.0.0-alpha.2");
+  assert.throws(() => packageVersion(data, "@example/sdk"), /no package named @example\/sdk/);
+  const broken = (change) => ({ packages: [{ ...data.packages[0], ...change }] });
+  assert.throws(() => renderPackages(broken({ repository: "mbianchidev/vslocal" })), /private/);
+  assert.throws(() => renderPackages(broken({ version: "1.0" })), /SemVer/);
+  assert.throws(() => renderPackages(broken({ prerelease: false })), /prerelease/);
+  assert.throws(() => renderPackages(broken({ date: "soon" })), /date/);
+  assert.throws(() => renderPackages(broken({ name: "tui" })), /scoped/);
+  assert.throws(() => renderPackages({}), /packages/);
 });
 
 test("the sitemap lists clean URLs: directories for index pages, no .html for others", () => {
