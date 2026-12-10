@@ -5,7 +5,7 @@
 Moguri gives developers one place to run, inspect, steer, stop, resume, and understand AI software work across a terminal UI and desktop application.
 
 The [2026-11-06 merged-code audit](remaining-milestone-gaps.md#merged-code-audit-2026-11-06)
-reconciled protocol 92 / #51 with [roadmap #39](https://github.com/mbianchidev/moguri/issues/39),
+reconciled protocol 92 / #51 with [roadmap #39](https://github.com/moguri-dev/moguri/issues/39),
 which has since closed ([roadmap closure](remaining-milestone-gaps.md#roadmap-closure-2026-11-22)).
 Runtime readiness, pooled Kupo controls, candidate transports and the final
 implementation-owned source checks are delivered, not pending draft work.
@@ -54,7 +54,7 @@ the service; project-free chats and plain folders never inherit another root.
 It is built from zero: Moguri owns its domain model, event store, protocol, local service and clients, and borrows maintained libraries for providers, MCP, terminals, diffs and storage. The [architecture decisions](architecture/decisions.md) record the stack. Moguri is inspired by [OpenCode](https://github.com/anomalyco/opencode) and [Pi](https://pi.dev/), forks neither, and is not affiliated with either project.
 
 > [!WARNING]
-> Moguri is pre-alpha. An [initial executable macOS checkpoint](setup.md) now exists for Local/Manual Copilot sessions in TUI and desktop. Its [engagement slice](architecture/engagement.md) adds project-free chats, MCP OAuth, scoped suggestions, reviewed settings chats and attention indicators. This document still defines the wider product direction, architectural constraints, first milestone and working agreement; it does not claim completion of every described capability. [Phase 0 evidence](architecture/phase-zero.md) records passes and unresolved release blockers.
+> Moguri is a beta. An [initial executable macOS checkpoint](setup.md) now exists for Local/Manual Copilot sessions in TUI and desktop. Its [engagement slice](architecture/engagement.md) adds project-free chats, MCP OAuth, scoped suggestions, reviewed settings chats and attention indicators. This document still defines the wider product direction, architectural constraints, first milestone and working agreement; it does not claim completion of every described capability. [Phase 0 evidence](architecture/phase-zero.md) records passes and unresolved release blockers.
 
 > The [protocol-58 lean tooling slice](architecture/lean-tooling.md) adds lazy
 > typed native discovery, deterministic compact/recoverable outputs, structured
@@ -208,7 +208,7 @@ It is built from zero: Moguri owns its domain model, event store, protocol, loca
 > ledger. It is off by default, requires separate hosted-data consent, records
 > actual router/solver provenance and pauses without fallback on invalid or
 > stale advice. Any finite inherited cap, images or model-specific tuning block
-> this alpha. Cascade, independent critique/revision, compound candidate application,
+> this beta. Cascade, independent critique/revision, compound candidate application,
 > calibrated thresholds and reserved wind-down remain first-release work.
 
 > The qualified protocol-29 [manual Local candidate workflow](architecture/candidate-workflows.md)

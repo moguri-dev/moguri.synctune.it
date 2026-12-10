@@ -32,6 +32,8 @@ Open a project's context menu or focus its name and press Shift+F10. Project set
 - Canonical SSH workspace mapping and Sandbox settings.
 - Reviewed scripts and preview settings.
 
+The session header's play button runs the project's run script in a terminal, or opens project settings when none is set. Project settings offer run commands detected from package.json, Makefile, Python, Cargo, Go or Docker Compose files; choosing one adds it as a script. A cleanup script runs before a session is deleted. If it fails, the delete dialog shows its output and offers **Delete without cleanup**. See [Scripts](../../vendor/moguri/docs/settings/project.md#scripts).
+
 Saving a script or a branch pattern does not execute it or create a worktree. Missing default files are reported rather than created or pushed automatically.
 
 Repository instructions normally use `AGENTS.md`. Nested instructions and supplementary `moguri.md` files apply along the selected path. Text instructions cannot override hard policy.
@@ -250,6 +252,16 @@ Side chat is a separate read-only conversation. New side questions capture the p
 User-created agent children and optional model-created tool-less subagents are different features. Navigation nesting does not grant coordination or write authority. Model-owned subagents cannot be detached into ordinary sessions.
 
 Use `/side` to open the side conversation, or `/side QUESTION` to send that specific question. Use `/subsession` only when you want a separate attached agent session.
+
+## Session groups and other projects
+
+A session group's overview shows each chat's status, running time, tokens and estimated USD, the group totals and wall-clock time, and the chats waiting for approval. Desktop, TUI and CLI show the same numbers. A chat counts only while it is in the group, and unknown usage is never shown as zero.
+
+**Stop group** first shows the exact chats it will stop, then stops each one through the ordinary stop path and reports each outcome. If the set of chats changed after you reviewed it, the stop is refused. Groups have no budget of their own and can't span projects.
+
+`/project-session PROJECT TASK` starts a linked child session in another project that the current session can message and wait for. When an agent wants to do the same, it always asks you first.
+
+Taggable `@` personas also run as linked subsessions. They start off; enable one under **Capabilities > Custom agents**, `/personas` or `moguri personas`, then tag it in a message. It runs under Manual autonomy and replies to the chat that tagged it.
 
 ## Plans, artifacts, and terminal output
 

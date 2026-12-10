@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
-import { canonicalPages, guidePages, moguri, origin, releaseAssets, templatePages } from "../scripts/catalogue.mjs";
+import { fileURLToPath } from "node:url";
+import { canonicalPages, guidePages, moguri, origin, releaseAssets, screenshots, templatePages } from "../scripts/catalogue.mjs";
 import { checkLocalLinks } from "../scripts/links.mjs";
 
 const root = new URL("../dist/", import.meta.url);
@@ -46,13 +47,13 @@ for (const page of pages) {
 }
 
 test("every local link, asset and anchor in the build exists", async () => {
-  const { problems } = await checkLocalLinks(root.pathname, pages);
+  const { problems } = await checkLocalLinks(fileURLToPath(root), pages);
   assert.deepEqual(problems, []);
 });
 
 test("the link checker resolves clean URLs and reports missing files, anchors and old URLs", async () => {
   const fixture = new URL("fixtures/links/", import.meta.url);
-  const { problems, externals } = await checkLocalLinks(fixture.pathname, ["index.html"]);
+  const { problems, externals } = await checkLocalLinks(fileURLToPath(fixture), ["index.html"]);
   assert.deepEqual(problems, [
     "index.html: missing anchor #nowhere",
     "index.html: missing other",
@@ -68,10 +69,28 @@ test("the link checker resolves clean URLs and reports missing files, anchors an
   assert.deepEqual([...externals.keys()], ["https://example.test/ok"]);
 });
 
-test("every page states the alpha status and current version", async () => {
+test("every page states the beta status and current version, and none still says alpha or preview", async () => {
   const { version } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
   for (const page of pages.filter((page) => page !== "404.html")) {
-    assert.ok((await read(page)).includes(`macOS alpha, ${version}`), `${page} doesn't state the alpha status`);
+    const html = await read(page);
+    assert.ok(html.includes(`macOS beta, ${version}`), `${page} doesn't state the beta status`);
+    if (!canonicalPages.some((entry) => entry.route === page)) {
+      // Only the phone client is alpha.
+      const text = html.replace(/<[^>]+>/g, " ");
+      for (const match of text.matchAll(/[^.]*\b(?:alpha|prerelease builds?|developer preview)\b[^.]*/gi)) {
+        assert.match(match[0], /phone|mobile/i, `${page} still describes Moguri as alpha or a preview: "${match[0].trim()}"`);
+      }
+    }
+  }
+});
+
+test("pending screenshots leave their feature copy in place without an image", async () => {
+  const html = await read("index.html");
+  for (const shot of screenshots.filter((item) => item.pending)) {
+    assert.doesNotMatch(html, new RegExp(`moguri-${shot.name}\\.`), shot.name);
+  }
+  for (const heading of ["Bring your own agent", "Run the project with one button", "Session groups and other projects", "Ask Moguri about Moguri"]) {
+    assert.ok(html.includes(`<h3>${heading}</h3>`), heading);
   }
 });
 

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Download the Moguri macOS prerelease or install it with Homebrew, verify the checksum, open it the first time and install the terminal UI or SDK.">
+  <meta name="description" content="Download the Moguri macOS beta or install it with Homebrew, verify the checksum, open it the first time and install the terminal UI or SDK.">
   <meta name="theme-color" content="#F4EFE9">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Download Moguri">
-  <meta property="og:description" content="Moguri is an alpha for macOS on Apple silicon. Download the latest prerelease or install it with Homebrew, verify it and open it the first time.">
+  <meta property="og:description" content="Moguri is a beta for macOS on Apple silicon. Download the latest release or install it with Homebrew, verify it and open it the first time.">
   <meta property="og:url" content="{{CANONICAL}}">
   <meta property="og:image" content="https://moguri.synctune.it/assets/social-card.png">
   <meta property="og:image:alt" content="Moguri's mascot and wordmark: Power on your terms.">
@@ -20,7 +20,7 @@
   <link rel="preload" href="{{ROOT}}assets/fonts/WorkSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{{ROOT}}styles.css">
   <script src="{{ROOT}}app.js" defer></script>
-  <title>Download Moguri | macOS alpha</title>
+  <title>Download Moguri | macOS beta</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -32,9 +32,9 @@
       <nav aria-label="On this page"><a href="#release-title">Latest release</a><a href="#homebrew">Install with Homebrew</a><a href="#platforms">Supported platforms</a><a href="#assets">Release files</a><a href="#verify">Verify the download</a><a href="#first-launch">Open it the first time</a><a href="#updates">Updates</a><a href="#packages">Terminal UI and SDK</a><a href="#source">Build from source</a></nav>
     </aside>
     <article class="docs-article">
-      <span class="status"><span class="beacon" aria-hidden="true"></span>macOS alpha, {{VERSION}}</span>
+      <span class="status"><span class="beacon" aria-hidden="true"></span>{{STATUS}}</span>
       <h1>Download Moguri</h1>
-      <p class="docs-lead">Moguri is an alpha for Macs with Apple silicon. Release builds are ad-hoc signed and not notarized by Apple, so the first launch needs one extra step in System Settings.</p>
+      <p class="docs-lead">Moguri is a beta for Macs with Apple silicon, with a stable release on every merge to main. Release builds are ad-hoc signed and not notarized by Apple, so the first launch needs one extra step in System Settings.</p>
 
       <section class="docs-section" aria-labelledby="release-title">
         {{DOWNLOADS}}
@@ -53,7 +53,7 @@
           <div class="docs-table"><table>
             <thead><tr><th>Platform</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>macOS on Apple silicon (arm64)</td><td>Alpha. The only platform with release builds.</td></tr>
+              <tr><td>macOS on Apple silicon (arm64)</td><td>Beta. The only platform with release builds.</td></tr>
               <tr><td>macOS on Intel</td><td>Not supported. There are no Intel builds.</td></tr>
               <tr><td>Linux</td><td>No release builds. Contributors can run part of the test suite on Linux, which isn't release qualification.</td></tr>
               <tr><td>Windows</td><td>Not supported.</td></tr>
@@ -108,7 +108,7 @@
 
       <section class="docs-section" aria-labelledby="packages">
         <h2 id="packages">Terminal UI and SDK</h2>
-        <p>The terminal UI and CLI (<code>@moguri-dev/tui</code>) and the SDK (<code>@moguri-dev/sdk</code>) are released separately from the app. They're also prereleases for macOS on Apple silicon.</p>
+        <p>The terminal UI and CLI (<code>@moguri-dev/tui</code>) and the SDK (<code>@moguri-dev/sdk</code>) are released separately from the app, with a stable release on every merge. Both are beta, for macOS on Apple silicon. A standalone terminal UI downloads its own updates in the background and restarts into them when you say so.</p>
         <div class="docs-content">{{PACKAGES}}</div>
         <p>To use the terminal UI and the <code>moguri</code> command without the desktop app, install the Homebrew formula. It runs on Homebrew's Node.js, needs no token and takes about 550 MB:</p>
         <div class="docs-content"><pre><code>brew install mbianchidev/tap/moguri-tui

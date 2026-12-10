@@ -1,6 +1,6 @@
 # Implemented capabilities
 
-This page records what the current Moguri alpha actually implements, release by
+This page records what the current Moguri beta actually implements, release by
 release. It moved here from the README so the README stays a short landing page.
 For the broader product vision, which is not a list of implemented features, see
 [product vision](vision.md). Milestone 1 acceptance, the roadmap closure and
@@ -28,7 +28,16 @@ checking GitHub Status, and resolves base conflicts while keeping both sides' fe
 Optional [Claude Agent, Codex Agent, Antigravity Agent and Gemini CLI Agent](architecture/agent-harnesses.md)
 sessions run your own installed Claude Code, Codex, Antigravity CLI or Gemini CLI
 with your own sign-in, while Moguri approves their tool calls and keeps the
-transcript. All are off by default; see [setup](setup.md#claude-agent). Besides
+transcript. All are off by default; see [setup](setup.md#claude-agent). A sign-in
+made in a terminal is picked up automatically when you return to Moguri. A
+Claude Agent chat is named on its first turn by the model it runs, its commands
+appear read-only in the Agent terminal, its token and USD estimates feed
+analytics, and a steer stops the turn and resumes with your message first.
+A prompt like "work on" a GitHub, Linear or Jira item link links that item to
+the chat's Work item panel (Moguri asks when it is unsure). If a saved default
+model is retired, new chats use your latest chat's model and offer to make it
+the default. Background commands the agent waits on show in the chat and in
+Automations / Scheduled prompts until its follow-up turn starts. Besides
 GitHub Copilot and custom OpenAI-compatible endpoints (with custom headers), Moguri
 connects [OpenRouter, the Anthropic API, the OpenAI API, a ChatGPT account, the
 Gemini API, Vertex AI, Amazon Bedrock, Azure OpenAI, xAI, Mistral, Groq and DeepSeek](architecture/hosted-providers.md).
@@ -72,13 +81,17 @@ session/settings search and compact settings controls share the
 [session reliability contract](architecture/session-reliability.md).
 The [Dashboard](setup.md#workspace-experience-and-skill-gateway) follows
 active sessions and opens their exact conversations. Its
-[Analytics](architecture/session-analytics.md) page draws running and
+Overview page answers where cost and tokens went and whether work merged; its
+[Live](architecture/session-analytics.md) page draws running and
 recent turns on a zoomable lane timeline, kept in memory for an hour only. Project settings select
 registered projects; project-group menus fold only their member folders.
 **Settings / Repositories** accepts reviewed URL/bullet lists for bulk import, and
 [workspace folders](setup.md#adding-a-workspace-folder): trust a folder such as
 `~/workspace` and Moguri adds its Git repositories as read-only projects, optionally
 kept in sync. Their sessions always work in Moguri-owned worktrees, never the original checkout.
+Projects whose folder is gone get a sidebar warning icon and a list under
+**Missing project folders**, with confirmed Remove/Remove all and an optional
+automatic removal that keeps documents and skips running work (D87).
 Project settings also reviews [remote URL changes](setup.md#importing-repositories-and-changing-a-remote)
 across the actual shared-worktree boundary, without fetching or rewriting old PR sources.
 Built-in work-item views remove hidden Markdown comments.
@@ -351,7 +364,7 @@ add visible stable IDs, reviewed ID context, success-only dependencies,
 same-project bulk actions and pinning, multiple verified PRs with an
 Actions/reviews pane, real JS/TS definitions/references, typed array helpers,
 isolated interactive HTML and owned Local Playwright/browser screenshots
-attached to chat. These are bounded alpha capabilities, not native OS control
+attached to chat. These are bounded beta capabilities, not native OS control
 or a general-purpose automation engine.
 
 [Chat activity](setup.md#chat-activity-and-usage) uses small operation
@@ -509,8 +522,8 @@ source, hidden desktop, SDK and package runs pass. Regression runs now use a
 [acceptance record and roadmap](remaining-milestone-gaps.md) maps every
 milestone criterion to its evidence, records the user-directed replacement of
 account-blocked hosted CI with local evidence, and records how every issue of
-the closed [#39](https://github.com/mbianchidev/moguri/issues/39) roadmap ended. It is still a
-development alpha: not signed, notarized or publicly distributed.
+the closed [#39](https://github.com/moguri-dev/moguri/issues/39) roadmap ended. It is now a
+beta: ad-hoc signed, not notarized.
 
 The earlier issue-17 checkpoint used **protocol 37** for shared model windows, scoped
 long-paste files and reviewed SendBox execution. SDK, CLI/TUI and hidden
@@ -525,7 +538,14 @@ Chats can have **no project**, without inheriting any workspace root or coding
 tools. One desktop **Start** chooser offers a new chat, an existing project,
 local-folder import or explicit repository clone. General conversations live
 under **Chats**. `/suggestions` previews scoped prior prompts before model analysis;
-**ask Moguri** and `/meta` open a settings chat whose changes require exact human review.
+**ask Moguri** opens a chat about Moguri itself, working in a private copy of
+the docs and code bundled with the app (no project folder, any harness).
+`/meta` opens a settings chat whose changes require exact human review.
+The session header's **play button** runs the project's run script in a
+terminal; project settings suggest one from package.json, Makefile, Python,
+Cargo, Go or Docker Compose files. A **cleanup script** runs before a session
+is deleted. `/project-session PROJECT TASK` starts a linked session in another
+project that the current session can message and wait for.
 MCP HTTP servers support explicit **OAuth with PKCE**, resource-bound keychain
 credentials and refresh. Shared question, approval and done indicators appear
 in both clients. Desktop OS banners are off by default and use generic content
@@ -563,7 +583,9 @@ Desktop embeds **Ghostty** through `ghostty-web`, alongside local diffs, plans,
 isolated browser previews, linked PRs and Insights. Double-click a session to
 rename it. Sessions support pin/group/
 attach/unread/archive/delete actions; project settings and optional archived
-retention share the same SDK. Permanent session deletion also deletes its
+retention share the same SDK. A session group's overview shows each chat's
+status, time, tokens and USD with group totals, and a reviewed **Stop group**
+stops every chat in it, reporting each outcome (D84). Permanent session deletion also deletes its
 originating candidates and generation proposals; archiving alone preserves them.
 Fresh verification of an exact linked PR's merge also cleans up its candidates.
 Ordinary artifacts, applied code, worktrees and external PRs survive. See
@@ -651,7 +673,7 @@ scripts and hooks, use private staging and keep mutable trees worktree-local.
 This is not a malware-free guarantee; script execution stays unavailable until
 a real SendBox boundary is qualified.
 
-This is a **macOS development alpha** that completes Milestone 1; it is not a signed, notarized public release.
+This is a **macOS beta** that completes Milestone 1; it is not a signed, notarized public release.
 Explicit **estimate-based token/USD caps** and separate profile/global hard
 policies now share cumulative role-aware reservations. Unknown completion holds
 capacity; deletion, defaults and restart do not refund it. Named Copilot/reseller
@@ -689,7 +711,8 @@ model in one metered call and keeps going, with original history restorable.
 Type `/compact` to compact now. Built-in slash commands always win over a skill
 with the same name, and Moguri asks you to rename such skills.
 
-[**Kupo**](architecture/automatic-kupo.md) is always in the model picker.
+[**Kupo**](architecture/automatic-kupo.md) is always in the model picker,
+pinned above the other models, which are grouped under collapsible provider headers.
 Its automatic policy uses configured models: none blocks inference, one runs
 directly in Single, and multiple models support task-based Single, gated
 Cascade, read-only Critique by a model from a different AI lab, or a Council of
@@ -787,3 +810,8 @@ Settings has one rail entry per page: General, Models, Integrations, Execution
 sections on one scrolling page instead of separate entries or tabs; search
 narrows the rail to the pages with a match. See
 [Settings rail structure](design.md#settings-rail-structure).
+
+The phone gateway (SDK D86) lets a paired phone on your tailnet send prompts,
+approvals, answers and stop through the bundled mobile web app, published by
+Tailscale Serve. Configure it in **Settings / Integrations / Phone** or with
+`/phone`; see [Phone gateway](setup.md#phone-gateway).

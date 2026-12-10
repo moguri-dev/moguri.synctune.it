@@ -142,7 +142,7 @@ navigation/unmount until saved or explicitly reloaded.
 ### Settings rail structure
 
 The rail lists only the **7 pages**, one per group, with an icon and the group
-name (follow-up to [#84](https://github.com/mbianchidev/moguri/issues/84)). Each
+name (follow-up to [#84](https://github.com/moguri-dev/moguri/issues/84)). Each
 page shows every item of its group as a section, so related options are on one
 scrolling page. Under the open page the rail lists that page's sections as small
 anchor links that scroll to them and highlight the section in view; there are no
@@ -174,7 +174,7 @@ group headings or tabs.
   hairline border and a subtle fill; the stronger control line appears on hover.
 
 JSON editors expose exact
-permissions/MCP configuration during this alpha. Model-weight download requires
+permissions/MCP configuration during this beta. Model-weight download requires
 its own user acceptance, separate from recording or transcript insertion.
 
 Supporting views show explicit loading, empty and failed states rather than a
