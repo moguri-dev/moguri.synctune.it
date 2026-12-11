@@ -47,7 +47,7 @@ test("the homepage loads local assets without runtime errors", async ({ page }, 
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coding agents on your terms");
-  await expect(page.getByText(/^macOS alpha, \d+\.\d+\.\d+/).first()).toBeVisible();
+  await expect(page.getByText(/^macOS beta, \d+\.\d+\.\d+/).first()).toBeVisible();
   for (const image of await page.locator("img[loading='lazy']").all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -76,7 +76,7 @@ test("the header reaches every section with the keyboard", async ({ page }) => {
   }
   await primary.getByRole("link", { name: "Features", exact: true }).click();
   await expect(page).toHaveURL(/\/#features$/);
-  await expect(page.getByRole("heading", { name: "What works in the alpha" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "What works in the beta" })).toBeInViewport();
 });
 
 test("interface tabs support mouse and the complete keyboard pattern", async ({ page }) => {
@@ -84,6 +84,7 @@ test("interface tabs support mouse and the complete keyboard pattern", async ({ 
   const desktop = page.getByRole("tab", { name: "Desktop", exact: true });
   const terminal = page.getByRole("tab", { name: "Terminal", exact: true });
   const sdk = page.getByRole("tab", { name: "SDK", exact: true });
+  const phone = page.getByRole("tab", { name: "Phone", exact: true });
   await expect(desktop).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel")).toHaveCount(1);
   await terminal.click();
@@ -93,12 +94,17 @@ test("interface tabs support mouse and the complete keyboard pattern", async ({ 
   await expect(sdk).toBeFocused();
   await expect(sdk).toHaveAttribute("aria-selected", "true");
   await sdk.press("ArrowRight");
+  await expect(phone).toBeFocused();
+  await expect(page.getByRole("tabpanel")).toContainText("alpha");
+  await phone.press("ArrowRight");
   await expect(desktop).toBeFocused();
   await desktop.press("ArrowLeft");
-  await expect(sdk).toBeFocused();
-  await sdk.press("Home");
+  await expect(phone).toBeFocused();
+  await phone.press("Home");
   await expect(desktop).toBeFocused();
   await desktop.press("End");
+  await expect(phone).toBeFocused();
+  await phone.press("ArrowLeft");
   await expect(sdk).toBeFocused();
   await sdk.press("Tab");
   await expect(page.getByRole("tabpanel")).toBeFocused();
@@ -183,7 +189,7 @@ for (const width of [320, 375, 767, 768, 1024, 1440, 2560]) {
         }
       }
       if (path === "/" && width === 375) {
-        for (const name of ["Terminal", "SDK", "Desktop"]) {
+        for (const name of ["Terminal", "SDK", "Phone", "Desktop"]) {
           await page.getByRole("tab", { name, exact: true }).click();
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         }
@@ -199,7 +205,7 @@ test("all content and navigation remain available without JavaScript", async ({ 
     const page = await context.newPage();
     await page.goto("http://127.0.0.1:4187/");
     await expect(page.locator(".interface-tabs")).toBeHidden();
-    await expect(page.locator(".interface-panel")).toHaveCount(3);
+    await expect(page.locator(".interface-panel")).toHaveCount(4);
     for (const panel of await page.locator(".interface-panel").all()) await expect(panel).toBeVisible();
     await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { name: "User guide", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Moguri user guide");
@@ -292,7 +298,7 @@ test("real app screenshots load responsively and open at full size", async ({ pa
   const links = page.locator(".screenshot-link");
   await expect(links).toHaveCount(9);
   const hero = page.locator(".hero-shot img");
-  await expect.poll(() => hero.evaluate((image) => image.currentSrc)).toContain("moguri-conversation-narrow.png");
+  await expect.poll(() => hero.evaluate((image) => image.currentSrc)).toContain("moguri-conversation-narrow.webp");
   for (const link of await links.all()) {
     const image = link.locator("img");
     await image.scrollIntoViewIfNeeded();
@@ -300,6 +306,7 @@ test("real app screenshots load responsively and open at full size", async ({ pa
     await expect(image).toHaveAttribute("width", "1280");
     await expect(image).toHaveAttribute("height", "800");
     await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+    expect(await image.evaluate((element) => element.currentSrc)).toMatch(/\.webp$/);
     await link.focus();
     await expect(link).toBeFocused();
     const response = await page.request.get(await link.getAttribute("href"));

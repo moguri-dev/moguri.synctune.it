@@ -2,7 +2,7 @@
 
 Moguri has a desktop app, an OpenTUI terminal client, a CLI, and an importable SDK. They connect to the same local service, which stores sessions and handles approvals.
 
-This guide starts after installation. To install Moguri, follow [Installation](../../vendor/moguri/docs/installation.md): download the latest prerelease DMG or run `brew install --cask mbianchidev/tap/moguri`. The [download page](../../download/index.html) links the current release. Mobile clients and IDE tools are not available.
+This guide starts after installation. To install Moguri, follow [Installation](../../vendor/moguri/docs/installation.md): download the latest release DMG or run `brew install --cask mbianchidev/tap/moguri`. The [download page](../../download/index.html) links the current release. The phone client is an alpha (see [Phone](../../vendor/moguri/docs/settings/phone.md)), and IDE tools are not available.
 
 ## Requirements
 
@@ -89,6 +89,8 @@ moguri session create
 ```
 
 A Local project-free chat captures its Home boundary for approved tools. It does not create a repository or adopt a previous project's workspace. Remote project-free chats have no project filesystem root.
+
+**Ask Moguri** starts a project-free chat about Moguri itself. It works in a private copy of the documentation and code bundled with the app and runs with any model or agent harness. Use it to ask how a feature works or where a setting lives. `/meta` opens the settings chat instead, where every proposed configuration change waits for your review.
 
 Do not assume project-free means tool-free. Check [permissions and execution](execution.md), and use read-only mode when you want an answer without writes or execution.
 

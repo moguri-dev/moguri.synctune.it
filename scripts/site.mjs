@@ -1,4 +1,4 @@
-import { canonicalPages, guidePages, isPrivateRepository, origin, releaseAssets, screenshots, settingsMenu } from "./catalogue.mjs";
+import { canonicalPages, guidePages, isPrivateRepository, origin, releaseAssets, screenshotFiles, screenshots, settingsMenu } from "./catalogue.mjs";
 import { escapeHtml, routeHref } from "./markdown.mjs";
 
 const external = '<span aria-hidden="true">&#8599;</span>';
@@ -28,7 +28,7 @@ export function siteHeader(root, route) {
 
 export function siteFooter(root) {
   return `<footer class="site-footer shell">
-    <div><a class="footer-brand" href="${home(root)}"><img src="${root}assets/wordmark.svg" width="128" height="40" alt="Moguri home"></a><p>Coding agents on your terms. A macOS alpha.</p></div>
+    <div><a class="footer-brand" href="${home(root)}"><img src="${root}assets/wordmark.svg" width="128" height="40" alt="Moguri home"></a><p>Coding agents on your terms. A macOS beta.</p></div>
     <nav aria-label="Footer"><a href="${root}download/">Download</a><a href="${root}docs/">User guide</a><a href="${root}developers/">Developers</a><a href="${root}developers/#source">Source code</a><a href="${root}developers/security">Security</a><a href="${root}developers/license">MIT License</a><a href="https://github.com/moguri-dev/moguri.synctune.it">Site source ${external}</a><a href="https://synctune.it">A Synctune project ${external}</a></nav>
   </footer>`;
 }
@@ -81,24 +81,27 @@ export function cards(route, titles, section, group) {
   }).join("\n")}</div>`;
 }
 
-export function screenshotFigure(name, { root, record, version, eager = false }) {
+// A pending screenshot renders nothing, so its copy stands alone until the capture is synced.
+export function screenshotFigure(name, { root, record, eager = false }) {
   const shot = screenshots.find((item) => item.name === name);
   if (!shot) throw new Error(`Unknown screenshot: ${name}`);
-  const file = (suffix) => {
-    const path = `assets/screenshots/moguri-${name}${suffix}.png`;
-    const size = record.screenshots.files[path];
-    if (!size) throw new Error(`${path} is missing from vendor/moguri/SOURCE.json. Run the Moguri sync.`);
-    return { href: `${root}${path}`, ...size };
-  };
-  const wide = file("");
-  const narrow = shot.narrow ? file("-narrow") : null;
+  if (shot.pending) return "";
+  const [wide, narrow] = screenshotFiles(shot).map(({ png, suffix }) => {
+    const size = record.screenshots.files[png];
+    if (!size) throw new Error(`${png} is missing from vendor/moguri/SOURCE.json. Run the Moguri sync.`);
+    return { suffix, png: `${root}${png}`, webp: `${root}${png.replace(/\.png$/, ".webp")}`, width: size.width, height: size.height };
+  });
+  const sources = [
+    ...(narrow ? [`<source media="(max-width: 40rem)" type="image/webp" srcset="${narrow.webp}" width="${narrow.width}" height="${narrow.height}">`, `<source media="(max-width: 40rem)" srcset="${narrow.png}" width="${narrow.width}" height="${narrow.height}">`] : []),
+    `<source type="image/webp" srcset="${wide.webp}" width="${wide.width}" height="${wide.height}">`,
+  ].join("");
   const loading = eager ? 'fetchpriority="high"' : 'loading="lazy"';
   return `<figure class="screenshot">
-      <a class="screenshot-link" href="${wide.href}">
-        <picture>${narrow ? `<source media="(max-width: 40rem)" srcset="${narrow.href}" width="${narrow.width}" height="${narrow.height}">` : ""}<img src="${wide.href}" width="${wide.width}" height="${wide.height}" ${loading} decoding="async" alt="${escapeHtml(shot.alt)}"></picture>
+      <a class="screenshot-link" href="${wide.png}">
+        <picture>${sources}<img src="${wide.png}" width="${wide.width}" height="${wide.height}" ${loading} decoding="async" alt="${escapeHtml(shot.alt)}"></picture>
         <span class="visually-hidden">Open the full-size screenshot</span>
       </a>
-      <figcaption><strong>${escapeHtml(shot.title)}.</strong> Moguri ${escapeHtml(version)} desktop app with generated test data.</figcaption>
+      <figcaption><strong>${escapeHtml(shot.title)}.</strong> Moguri ${escapeHtml(record.screenshots.version)} desktop app with generated test data.</figcaption>
     </figure>`;
 }
 

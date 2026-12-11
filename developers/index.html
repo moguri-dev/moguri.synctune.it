@@ -32,13 +32,13 @@
       <nav aria-label="On this page"><a href="#how-it-works">How it works</a><a href="#start">Start</a><a href="#architecture">Architecture and API</a><a href="#project">Project</a><a href="#source">Source code</a></nav>
     </aside>
     <article class="docs-article">
-      <span class="status"><span class="beacon" aria-hidden="true"></span>macOS alpha, {{VERSION}}</span>
+      <span class="status"><span class="beacon" aria-hidden="true"></span>{{STATUS}}</span>
       <h1>Developer docs</h1>
       <p class="docs-lead">For people building on Moguri's SDK or contributing to Moguri itself: architecture, the shared SDK and CLI, local setup, checks, releases and contribution rules.</p>
 
       <section class="docs-section" id="how-it-works" aria-labelledby="how-title">
         <h2 id="how-title">How Moguri is built</h2>
-        <p>The desktop app, terminal UI and CLI are clients of one local service, and they all use the same importable SDK. The service records everything as an append-only, versioned event stream in an encrypted SQLite store and migrates it forward on upgrade. Model calls and tools run in supervised workers the service can cancel.</p>
+        <p>The desktop app, terminal UI, CLI and phone client are clients of one local service, and they all use the same importable SDK. The service records everything as an append-only, versioned event stream in an encrypted SQLite store and migrates it forward on upgrade. Model calls and tools run in supervised workers the service can cancel.</p>
         <ul>
           <li>TypeScript on Node.js 26, with Electron and React for the desktop app and OpenTUI for the terminal UI.</li>
           <li>One service writer and one shared typed command protocol. Commands carry idempotency IDs, and editable data carries revision checks.</li>
@@ -65,11 +65,12 @@
 
       <section class="docs-section" id="source" aria-labelledby="source-title">
         <h2 id="source-title">Source code</h2>
-        <p>Moguri is MIT-licensed, and its source is public in three repositories. Pages marked as published from the source repository are exact copies of the desktop repository's documentation at commit <code>{{COMMIT}}</code>.</p>
+        <p>Moguri is MIT-licensed, and its source is public in four repositories. Pages marked as published from the source repository are exact copies of the desktop repository's documentation at commit <code>{{COMMIT}}</code>.</p>
         <ul>
           <li><a href="https://github.com/moguri-dev/moguri">moguri-dev/moguri</a>: the desktop app, its documentation and the release DMGs.</li>
           <li><a href="https://github.com/moguri-dev/moguri-sdk">moguri-dev/moguri-sdk</a>: <code>@moguri-dev/sdk</code>, with the local service, the workers and the typed SDK.</li>
           <li><a href="https://github.com/moguri-dev/moguri-tui">moguri-dev/moguri-tui</a>: <code>@moguri-dev/tui</code>, the terminal UI and the <code>moguri</code> command.</li>
+          <li><a href="https://github.com/moguri-dev/moguri-mobile-client">moguri-dev/moguri-mobile-client</a>: the alpha mobile web app that talks to the phone gateway over Tailscale Serve.</li>
           <li>Report security issues privately to <a href="mailto:security@mb-consulting.dev">security@mb-consulting.dev</a>, as the <a href="security">security policy</a> describes.</li>
           <li>The website itself is public too: <a href="https://github.com/moguri-dev/moguri.synctune.it">moguri-dev/moguri.synctune.it</a>.</li>
         </ul>

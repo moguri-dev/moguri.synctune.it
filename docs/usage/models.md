@@ -17,6 +17,19 @@ moguri slash '/model MODEL_ID' --session SESSION_ID
 
 In the TUI, Ctrl+M opens the picker. Login does not automatically choose a model. A failed provider or stale selection does not silently switch to another source.
 
+## Use an agent harness
+
+An agent harness runs a coding agent you already installed inside a Moguri chat, with that agent's own sign-in:
+
+| Harness | Runs |
+| --- | --- |
+| Claude Agent | Your installed Claude Code. Sign in with `claude auth login`. |
+| Codex Agent | Your installed Codex CLI through `codex app-server`, after `codex login`. |
+| Antigravity Agent | Your Antigravity CLI (`agy acp`, 1.5 or newer) over the Agent Client Protocol (ACP). |
+| Gemini CLI Agent | Your Gemini CLI (`gemini --acp`) over ACP. |
+
+Harnesses are off by default. Turn one on under **Settings / Models / Providers**, then refresh models and pick it in the Model control. Moguri never installs a harness or reads its credentials. Each tool call the agent asks for needs a Moguri approval, and anything it runs without asking is checked against your policy afterwards. Harnesses run Local only, with the Unlimited budget and no Kupo roles. See [Agent harnesses](../../vendor/moguri/docs/settings/providers.md#agent-harnesses).
+
 ## Enable providers and exact sources
 
 **Settings / Models / Providers** can disable providers or individual models while retaining configuration and credentials.

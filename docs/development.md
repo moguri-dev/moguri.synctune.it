@@ -13,7 +13,7 @@ checks. Marked is a build-time dev dependency that renders Markdown.
 | `docs/layout.html` | The page shell for every Markdown page |
 | `vendor/moguri/` | Moguri's own documents, synced unchanged. Never edit these by hand |
 | `vendor/moguri/SOURCE.json` | The source repository, commit, version and SHA-256 of every synced file and screenshot |
-| `assets/screenshots/` | Real desktop captures from Moguri's design-capture test |
+| `assets/screenshots/` | Real desktop captures from Moguri's design-capture test, each as a PNG plus a smaller WebP copy |
 | `data/releases.json` | Published desktop releases and npm packages. Download links and package versions come only from here |
 | `scripts/catalogue.mjs` | The single list of pages, routes, synced documents, screenshots and private repositories |
 | `scripts/build.mjs` | Builds `dist/` and fails on any broken local link or anchor |
@@ -63,7 +63,7 @@ npm run check:links
 
 `npm test` checks JavaScript syntax, builds the site and runs the Node tests:
 page structure and metadata, every local link and anchor (using clean URLs),
-the sitemap, the alpha status line, source notes on synced pages, the download
+the sitemap, the beta status line (only the phone client may be called alpha), pending screenshots, source notes on synced pages, the download
 page's release assets and install commands, the Markdown renderer, release and
 package rendering, and the integrity of `vendor/moguri/` against `SOURCE.json`.
 
@@ -111,9 +111,20 @@ replaces `vendor/moguri/` and `assets/screenshots/` as a whole and records the
 commit and hashes. Review the new screenshots for personal data before
 committing.
 
+To update only the documents, leave out `--captures`. The sync then keeps the
+current screenshots and records them under `screenshots.commit` and
+`screenshots.version` in `SOURCE.json`, so captions keep naming the version
+they were captured from. Every sync writes a WebP copy of each PNG with
+`cwebp` (`brew install webp`); pages serve the WebP and fall back to the PNG.
+
 To publish another Moguri document, add it to `canonicalPages` in
 `scripts/catalogue.mjs` and sync again. To add a screenshot, add it to
 `screenshots` with descriptive alt text and sync again.
+
+A `screenshots` entry marked `pending: true` has no image yet: its
+`{{SCREENSHOT:name}}` marker renders nothing, and the feature's copy shows as a
+card. To publish it, set `capture` to the file name in the capture folder, write
+`alt` from the actual image, remove `pending` and sync with `--captures`.
 
 Links in synced documents are rewritten to their published pages. A link to a
 Moguri file that this site doesn't publish opens that file on GitHub at the
@@ -136,10 +147,10 @@ GitHub, add it at the top of `releases`, or update the package's `version` and
 {
   "repository": "moguri-dev/moguri",
   "releases": [
-    { "version": "0.33.0-beta.1", "date": "2026-12-01", "prerelease": true }
+    { "version": "0.33.0", "date": "2026-12-01", "prerelease": false }
   ],
   "packages": [
-    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.33.0-alpha.1", "date": "2026-12-01", "prerelease": true }
+    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.33.0", "date": "2026-12-01", "prerelease": false }
   ]
 }
 ```

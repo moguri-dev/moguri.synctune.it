@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Moguri runs AI coding agents from a desktop app, a terminal UI, a CLI and an SDK. You choose the model, where it runs, its autonomy and its budget. macOS alpha.">
+  <meta name="description" content="Moguri runs AI coding agents from a desktop app, a terminal UI, a CLI and an SDK. You choose the model or agent harness, where it runs, its autonomy and its budget. macOS beta.">
   <meta name="theme-color" content="#F4EFE9">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Moguri | Coding agents on your terms">
-  <meta property="og:description" content="Pick the model, where it runs, how much it may do without asking and how much it may spend. Desktop, terminal, CLI and SDK share one local service.">
+  <meta property="og:description" content="Pick the model, where it runs, how much it may do without asking and how much it may spend. Desktop, terminal, CLI and SDK share one local service. Now in beta.">
   <meta property="og:url" content="{{CANONICAL}}">
   <meta property="og:image" content="https://moguri.synctune.it/assets/social-card.png">
   <meta property="og:image:width" content="1280">
@@ -31,14 +31,14 @@
   <main id="main" tabindex="-1">
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <span class="status"><span class="beacon" aria-hidden="true"></span>macOS alpha, {{VERSION}}</span>
+        <span class="status"><span class="beacon" aria-hidden="true"></span>{{STATUS}}</span>
         <h1 id="hero-title">Coding agents <span>on your terms</span></h1>
-        <p class="hero-lead">Moguri runs AI coding agents from a desktop app, a terminal UI, a CLI and an SDK. You pick the model, where it runs, how much it may do without asking and how much it may spend. One local service on your Mac enforces those choices.</p>
+        <p class="hero-lead">Moguri runs AI coding agents from a desktop app, a terminal UI, a CLI and an SDK. You pick the model or agent harness, where it runs, how much it may do without asking and how much it may spend. One local service on your Mac enforces those choices.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="download/">Download and get started <span aria-hidden="true">&rarr;</span></a>
           <a class="text-link" href="docs/">Read the user guide <span aria-hidden="true">&rarr;</span></a>
         </div>
-        <p class="hero-footnote">macOS on Apple silicon only. Prerelease builds, ad-hoc signed and not notarized by Apple.</p>
+        <p class="hero-footnote">Beta for macOS on Apple silicon, with a stable release on every merge. Builds are ad-hoc signed and not notarized by Apple.</p>
       </div>
       <div class="hero-shot">{{SCREENSHOT:conversation:eager}}</div>
     </section>
@@ -53,17 +53,17 @@
         <article class="feature">
           <span class="feature-category">Models</span>
           <h3>Any model, one workflow</h3>
-          <p>GitHub Copilot, OpenRouter, the Anthropic API, the OpenAI API, a ChatGPT account, OpenAI-compatible endpoints and local models. Kupo can route a task across the models you configured.</p>
+          <p>GitHub Copilot, OpenRouter, the Anthropic and OpenAI APIs, a ChatGPT account, Gemini, Vertex AI, Amazon Bedrock, Azure OpenAI, xAI, Mistral, Groq, DeepSeek, OpenAI-compatible endpoints and local models. Kupo can route a task across the models you configured.</p>
         </article>
         <article class="feature">
           <span class="feature-category">Autonomy</span>
           <h3>Autonomy per session</h3>
-          <p>Manual, the default, asks before every command and edit. Guided recommends an answer and you confirm. Autonomous approves tools on its own, and hard policy still wins.</p>
+          <p>Manual, the default, asks before every command and edit. Guided recommends an answer and you confirm. Autonomous and Autopilot approve tools on their own, and hard policy still wins.</p>
         </article>
         <article class="feature">
           <span class="feature-category">Execution</span>
           <h3>Boundaries you can see</h3>
-          <p>Run on your Mac (Local), in a SendBox VM (Sandbox) or on your own SSH machine (Remote). If the environment you chose isn't available, work stops. Moguri never falls back to Local on its own.</p>
+          <p>Run on your Mac (Local), in a SendBox VM (Sandbox) or on your own SSH machine (Remote host). If the environment you chose isn't available, work stops. Moguri never falls back to Local on its own.</p>
         </article>
         <article class="feature">
           <span class="feature-category">Budgets</span>
@@ -78,7 +78,7 @@
         <article class="feature">
           <span class="feature-category">Tradeoffs</span>
           <h3>What it isn't yet</h3>
-          <p>It runs on macOS on Apple silicon only, it's alpha quality, and many advanced workflows are still on the <a href="docs/roadmap">roadmap</a>.</p>
+          <p>It runs on macOS on Apple silicon only, it's beta quality, and some advanced workflows are still on the <a href="docs/roadmap">roadmap</a>.</p>
         </article>
       </div>
     </section>
@@ -87,8 +87,8 @@
       <div class="shell">
         <div class="section-intro">
           <p class="section-label">Features</p>
-          <h2 id="features-title">What works in the alpha</h2>
-          <p>Each screenshot is the real desktop app running Moguri {{VERSION}} with generated test data. Select one to open it at full size.</p>
+          <h2 id="features-title">What works in the beta</h2>
+          <p>Everything below is implemented in Moguri {{VERSION}}. Screenshots are the real desktop app with generated test data, and each caption names the version it was captured from. Select one to open it at full size.</p>
         </div>
         <div class="showcase">
           <div class="showcase-item">
@@ -109,6 +109,14 @@
           </div>
           <div class="showcase-item">
             <div class="showcase-copy">
+              <h3>Bring your own agent</h3>
+              <p>Agent harnesses run the coding agent you already use inside a Moguri chat. Claude Agent runs your installed Claude Code and Codex Agent runs your Codex CLI. Antigravity Agent and Gemini CLI Agent connect over the Agent Client Protocol (ACP). Each keeps its own sign-in, Moguri approves its tool calls and keeps the transcript, and all of them start off.</p>
+              <a class="text-link" href="docs/settings/providers#agent-harnesses">Agent harness settings <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            {{SCREENSHOT:harnesses}}
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-copy">
               <h3>Review changes in the app</h3>
               <p>Project sessions work in managed Git worktrees, not your original checkout. The Code change panel shows the session's diff, and a linked pull request adds its CI and review state.</p>
               <a class="text-link" href="docs/tools">Tools and integrations <span aria-hidden="true">&rarr;</span></a>
@@ -117,27 +125,51 @@
           </div>
           <div class="showcase-item">
             <div class="showcase-copy">
+              <h3>Run the project with one button</h3>
+              <p>The play button in the session header runs the project's run script in a terminal, or opens project settings when none is set. Project settings suggest run commands from package.json, Makefile, Python, Cargo, Go or Docker Compose files. A cleanup script runs before a session is deleted, and if it fails you see its output and decide whether to delete anyway.</p>
+              <a class="text-link" href="docs/settings/project#scripts">Project scripts <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            {{SCREENSHOT:play}}
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-copy">
+              <h3>Session groups and other projects</h3>
+              <p>A session group's overview shows each chat's status, running time, tokens and estimated USD, the group totals and the chats waiting for approval. Stop group stops every chat after you review the list and reports each outcome. <code>/project-session</code> starts a linked session in another project that the current chat can message and wait for.</p>
+              <a class="text-link" href="docs/features">Implemented capabilities <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            {{SCREENSHOT:group-overview}}
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-copy">
+              <h3>Ask Moguri about Moguri</h3>
+              <p>Ask Moguri opens a chat about Moguri itself. It works in a private copy of the docs and code bundled with the app, needs no project folder and runs with any model or harness. <code>/meta</code> opens the settings chat instead, where every proposed change waits for your review.</p>
+              <a class="text-link" href="docs/getting-started">Getting started <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            {{SCREENSHOT:ask-moguri}}
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-copy">
               <h3>Recurring automations</h3>
-              <p>Run a prompt, or a workflow of prompts and repository-trusted scripts, once, every few minutes, daily or on chosen weekdays. Each run starts a new chat in its project with the model, Env, autonomy and budget you saved, and never gets extra permissions. Nothing runs until you turn it on.</p>
+              <p>Run a prompt, or a workflow of prompts and repository-trusted scripts, once, every few minutes, daily or on chosen weekdays, in a project or as a project-free chat. Each run starts a new chat with the model, Env, autonomy and budget you saved, and never gets extra permissions. Nothing runs until you turn it on.</p>
               <a class="text-link" href="docs/sessions#run-recurring-automations">Run recurring automations <span aria-hidden="true">&rarr;</span></a>
             </div>
             {{SCREENSHOT:automations}}
           </div>
           <div class="showcase-item">
             <div class="showcase-copy">
-              <h3>Easy to set up</h3>
-              <p>Models, integrations, boundaries and the interface live in one searchable place. The Settings reference documents every page.</p>
-              <a class="text-link" href="docs/settings/">Settings reference <span aria-hidden="true">&rarr;</span></a>
-            </div>
-            {{SCREENSHOT:settings}}
-          </div>
-          <div class="showcase-item">
-            <div class="showcase-copy">
-              <h3>See what sessions are doing</h3>
-              <p>The Dashboard follows active sessions. Analytics draws recent turns on a zoomable timeline that stays in memory for an hour. Usage and Cost show reported tokens and price estimates.</p>
+              <h3>Dashboards for usage, cost and tools</h3>
+              <p>The Dashboard's Overview, Usage &amp; cost, Tools &amp; MCP, Velocity and Live pages share one date range and project filter. See where tokens and cost went, which tools and MCP servers fail, and what merged. Live draws running turns on a zoomable timeline kept in memory for an hour.</p>
               <a class="text-link" href="docs/models">Models and budgets <span aria-hidden="true">&rarr;</span></a>
             </div>
             {{SCREENSHOT:analytics}}
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-copy">
+              <h3>Easy to set up</h3>
+              <p>Models, harnesses, integrations, boundaries and the interface live in one searchable place. The Settings reference documents every page.</p>
+              <a class="text-link" href="docs/settings/">Settings reference <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            {{SCREENSHOT:settings}}
           </div>
           <div class="showcase-item">
             <div class="showcase-copy">
@@ -149,15 +181,18 @@
           </div>
         </div>
         <div class="implemented">
-          <h3>Also in the current alpha</h3>
+          <h3>Also in the current beta</h3>
           <ul>
-            <li>Streamed conversations with Queue, Steer and Interrupt delivery, saved drafts, held prompts and one-time scheduled prompts</li>
+            <li>Kupo automatic routing with Balanced, Savings, Performance and Dynamic modes, running Single, price-class Cascade, cross-lab Critique and Council workflows with every role metered</li>
+            <li>Taggable <code>@</code> personas, with Product Manager, Maintenance and Docs presets, that run in linked subsessions under Manual autonomy and can be tagged from automations</li>
+            <li>Read-only dependency roundups that group Dependabot, Renovate and other update PRs by package, with no model call and nothing installed, pushed or merged</li>
+            <li>Optional metadata-only OpenTelemetry (OTLP) export of traces, metrics and opt-in diagnostic logs, off by default and never including prompts, tool content or terminal data</li>
+            <li>Streamed conversations with Queue, Steer and Interrupt delivery, saved drafts, held prompts, batched questions and one-time scheduled prompts</li>
             <li>Native file, terminal and browser tools with reviewed approvals and a website allowlist</li>
-            <li>Kupo automatic routing, cascade and critique workflows, context compaction and per-call accounting</li>
-            <li>Chats that a quit, restart or crash interrupted can be continued, and closing the app saves unsent drafts first</li>
-            <li>Local Git, GitHub issues, pull requests, reviews, CI watching and releases, typed GitHub tools for agents with reviewed writes and draft PRs only, plus optional Linear workflows</li>
-            <li>Customize for skills, a skill marketplace and script tools that work in every chat, plus plugins, an MCP gateway, repository memory and optional OpenTelemetry export, off by default where they affect privacy</li>
-            <li>Inbox, profiles, ten themes in Dark and Light, and local voice dictation</li>
+            <li>Local Git, GitHub issues, pull requests, reviews, CI watching and releases, plus optional Linear workflows</li>
+            <li>Skills, plugins, an MCP gateway and repository memory, off by default where they affect privacy</li>
+            <li>Inbox, profiles, eleven themes in Dark and Light, and local voice dictation</li>
+            <li>A stable release on every merge, and an in-app updater that checks public releases without a token and asks before it restarts</li>
           </ul>
           <a class="text-link" href="docs/features">Implemented capabilities, in full <span aria-hidden="true">&rarr;</span></a>
         </div>
@@ -169,7 +204,7 @@
         <div class="interface-heading">
           <div>
             <p class="section-label">Interfaces</p>
-            <h2 id="interfaces-title">Desktop, terminal and SDK</h2>
+            <h2 id="interfaces-title">Desktop, terminal, SDK and phone</h2>
           </div>
           <p>Every client talks to one local service through the same typed SDK, so a session you start in the terminal continues in the desktop app.</p>
         </div>
@@ -177,16 +212,18 @@
           <button type="button" id="tab-desktop" aria-controls="panel-desktop">Desktop</button>
           <button type="button" id="tab-terminal" aria-controls="panel-terminal">Terminal</button>
           <button type="button" id="tab-sdk" aria-controls="panel-sdk">SDK</button>
+          <button type="button" id="tab-phone" aria-controls="panel-phone">Phone</button>
         </div>
 
         <section class="interface-panel" id="panel-desktop" aria-label="Desktop">
           <div class="interface-copy">
-            <span class="interface-kind">Desktop</span>
+            <span class="interface-kind">Desktop, beta</span>
             <h3>The Electron app</h3>
             <p>Conversations, files, code changes, a terminal and Insights sit next to each session. Answer questions and approvals where the work happens.</p>
             <ul class="interface-points">
               <li>Project sessions use their own worktrees.</li>
               <li>Project-free chats work from your home folder.</li>
+              <li>Install it with <code>brew install --cask mbianchidev/tap/moguri</code> or from the DMG.</li>
             </ul>
             <a class="text-link" href="docs/getting-started">Getting started <span aria-hidden="true">&rarr;</span></a>
           </div>
@@ -195,13 +232,13 @@
 
         <section class="interface-panel" id="panel-terminal" aria-label="Terminal">
           <div class="interface-copy">
-            <span class="interface-kind">CLI and OpenTUI</span>
+            <span class="interface-kind">CLI and OpenTUI, beta</span>
             <h3>The terminal UI</h3>
             <p>The TUI opens on a project. Press Ctrl+L to sign in to GitHub Copilot, Ctrl+M to choose a model and Ctrl+K for commands. Leaving the TUI keeps the shared service and its sessions running.</p>
             <ul class="interface-points">
               <li>Enter sends. Shift+Enter adds a newline.</li>
               <li>Expand tool arguments and output when you need them.</li>
-              <li>Without the desktop app, install it with <code>brew install mbianchidev/tap/moguri-tui</code>.</li>
+              <li>Without the desktop app, install it with <code>brew install mbianchidev/tap/moguri-tui</code>. It downloads updates in the background and restarts into them when you say so.</li>
             </ul>
             <a class="text-link" href="docs/cli#terminal-interface">CLI and shortcuts <span aria-hidden="true">&rarr;</span></a>
           </div>
@@ -221,7 +258,7 @@
 
         <section class="interface-panel" id="panel-sdk" aria-label="SDK">
           <div class="interface-copy">
-            <span class="interface-kind">SDK</span>
+            <span class="interface-kind">SDK, beta</span>
             <h3>Build your own client</h3>
             <p>The importable SDK exposes sessions, models, permissions, tools and a native MCP gateway. Moguri's own clients use the same APIs.</p>
             <p>It's published as <code>@moguri-dev/sdk</code> on GitHub Packages, which needs a token even for public packages.</p>
@@ -239,32 +276,56 @@
             <figcaption>Client architecture diagram.</figcaption>
           </figure>
         </section>
+
+        <section class="interface-panel" id="panel-phone" aria-label="Phone">
+          <div class="interface-copy">
+            <span class="interface-kind">Mobile web app, alpha</span>
+            <h3>Steer sessions from your phone</h3>
+            <p>Pair a phone on your own tailnet and use the mobile web app to read sessions, send prompts, steer or queue, answer questions, allow or deny one tool call and stop work. Moguri's phone gateway listens only on your Mac, and you publish it to your tailnet with Tailscale Serve. It's off by default.</p>
+            <ul class="interface-points">
+              <li>Turn it on in Settings &gt; Integrations &gt; Phone, or with <code>/phone</code> in the TUI.</li>
+              <li>Each pairing code works once, for five minutes. Unpair a phone at any time.</li>
+            </ul>
+            <a class="text-link" href="docs/settings/phone">Phone settings <span aria-hidden="true">&rarr;</span></a>
+          </div>
+          <figure class="interface-preview sdk-preview">
+            <div class="preview-title"><span class="preview-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Phone access</span></div>
+            <div class="sdk-diagram">
+              <div class="sdk-clients"><span>Paired phone</span><span>Mobile web app</span></div>
+              <div class="sdk-connector" aria-hidden="true"></div>
+              <div class="sdk-core"><img src="assets/favicon.svg" width="32" height="32" alt=""><strong>Tailscale Serve</strong><span>Your tailnet only, never Funnel</span></div>
+              <div class="sdk-connector" aria-hidden="true"></div>
+              <div class="sdk-service">Phone gateway on your Mac</div>
+            </div>
+            <figcaption>Phone access diagram.</figcaption>
+          </figure>
+        </section>
       </div>
     </section>
 
     <section class="development-section shell section-space" id="status" aria-labelledby="status-title">
       <div class="section-intro">
         <p class="section-label">Status</p>
-        <h2 id="status-title">Alpha, and honest about it</h2>
-        <p>The first milestone was accepted on 15 November 2026 for version 0.32.0-alpha.1, using full local test runs with generated models and fixtures. That proves the controls work. It doesn't measure any provider's answer quality or your real bill.</p>
+        <h2 id="status-title">Beta, and honest about it</h2>
+        <p>The desktop app, terminal UI, CLI and SDK are beta, and the phone client is alpha. The first milestone was accepted on 15 November 2026 using full local test runs with generated models and fixtures, and every merge to main now ships a stable release. Those runs prove the controls work. They don't measure any provider's answer quality or your real bill.</p>
       </div>
       <div class="development-grid">
         <article class="development-card">
           <span class="development-label">Works today</span>
           <h3>Implemented</h3>
-          <ul><li>Desktop, TUI, CLI and SDK on one local service</li><li>Local, Remote SSH and Sandbox environments</li><li>Approvals, budgets and per-call accounting</li><li>Recurring automations and workflows</li><li>GitHub, Linear, MCP, skills and dictation</li></ul>
+          <ul><li>Desktop, TUI, CLI and SDK on one local service</li><li>Hosted, local and harness agents, with Kupo routing</li><li>Local, Remote host and Sandbox environments</li><li>Approvals, budgets, per-call accounting and dashboards</li><li>Automations, personas and dependency roundups</li><li>GitHub, Linear, MCP, skills, OTLP export and dictation</li></ul>
           <a class="text-link" href="docs/features">Implemented capabilities <span aria-hidden="true">&rarr;</span></a>
         </article>
         <article class="development-card">
           <span class="development-label">Not available yet</span>
           <h3>Not built yet</h3>
-          <ul><li>Token-free npm installs and a supported public SDK contract</li><li>App-wide accessibility verification</li><li>Session groups, multi-repo coordination and managed cloud provisioning</li><li>Phone steering, Slack mentions and Laya, now separate moguri-dev projects</li></ul>
+          <ul><li>Token-free npm installs and a supported public SDK contract</li><li>App-wide accessibility verification</li><li>Session groups across projects, group budgets and managed cloud provisioning</li><li>Slack mentions and Laya, now separate moguri-dev projects</li></ul>
           <a class="text-link" href="docs/roadmap">Roadmap <span aria-hidden="true">&rarr;</span></a>
         </article>
         <article class="development-card">
           <span class="development-label">Known limits</span>
           <h3>Before you install</h3>
-          <ul><li>macOS on Apple silicon only. No Intel, Linux or Windows builds.</li><li>Builds are ad-hoc signed and not notarized by Apple.</li><li>Prereleases only: expect breaking changes and keep backups of work you care about.</li></ul>
+          <ul><li>macOS on Apple silicon only. No Intel, Linux or Windows builds.</li><li>Builds are ad-hoc signed and not notarized by Apple.</li><li>Beta software: upgrades migrate data one way, so keep backups of work you care about.</li></ul>
           <a class="text-link" href="docs/vision">Product vision, not yet built <span aria-hidden="true">&rarr;</span></a>
         </article>
       </div>
@@ -273,7 +334,7 @@
     <section class="follow-section" aria-labelledby="start-title">
       <div class="shell follow-layout">
         <img class="follow-mascot" src="assets/mascot.svg" width="120" height="120" alt="">
-        <div><p class="section-label">Get started</p><h2 id="start-title">Try Moguri</h2><p>Download the latest prerelease or install it with Homebrew, then follow the user guide. Contributors start with the developer docs.</p></div>
+        <div><p class="section-label">Get started</p><h2 id="start-title">Try Moguri</h2><p>Download the latest release or install it with Homebrew, then follow the user guide. Contributors start with the developer docs.</p></div>
         <div class="follow-actions">
           <a class="button button-primary" href="download/">Download <span aria-hidden="true">&rarr;</span></a>
           <a class="text-link" href="developers/">Developer docs <span aria-hidden="true">&rarr;</span></a>

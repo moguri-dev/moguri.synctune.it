@@ -38,7 +38,7 @@ export const guidePages = [
 const settingsGroups = [
   ["General", ["general", "repositories", "project"]],
   ["Models", ["providers", "local-models", "kupo-routing", "decision-providers"]],
-  ["Integrations", ["github-workflows", "linear-workflows", "mcp-gateway", "sql-not-so-lite", "stainless", "plugins"]],
+  ["Integrations", ["github-workflows", "linear-workflows", "mcp-gateway", "phone", "sql-not-so-lite", "stainless", "plugins"]],
   ["Execution and permissions", ["guardrails", "sandbox", "remote-ssh", "subagents", "scripts", "lifecycle-hooks", "dependency-cache"]],
   ["Sessions", ["startup-defaults", "confirmations", "retention", "context-compaction", "budgets", "artifacts", "candidates"]],
   ["Instructions", ["user-guidance", "system-prompt", "skills", "knowledge-tiers", "repository-memory"]],
@@ -46,13 +46,13 @@ const settingsGroups = [
 ];
 
 const vision = "This is the product vision, not a list of what works today. Check implemented capabilities before relying on any item here.";
-const specification = "This is the target specification. It includes requirements that are not implemented yet; implemented capabilities lists what the current alpha does.";
+const specification = "This is the target specification. It includes requirements that are not implemented yet; implemented capabilities lists what the current beta does.";
 
 // Moguri's canonical documents, synced unchanged into vendor/moguri/ by scripts/sync-moguri.mjs.
 export const canonicalPages = [
   { upstream: "docs/installation.md", route: "docs/installation.html", section: "user", group: "Start", title: "Installation", description: "Install from a release or Homebrew, verify, first launch, upgrade, data location and removal." },
   { upstream: "docs/settings/README.md", route: "docs/settings/index.html", section: "user", group: "Reference", title: "Settings reference", description: "What each desktop Settings page does, its defaults and its safeguards." },
-  { upstream: "docs/features.md", route: "docs/features.html", section: "user", group: "Reference", title: "Implemented capabilities", description: "What the current Moguri alpha implements, by protocol checkpoint." },
+  { upstream: "docs/features.md", route: "docs/features.html", section: "user", group: "Reference", title: "Implemented capabilities", description: "What the current Moguri beta implements, by protocol checkpoint." },
   { upstream: "docs/remaining-milestone-gaps.md", route: "docs/roadmap.html", section: "user", group: "Reference", title: "Roadmap and acceptance", description: "First-milestone acceptance, what is not available yet and the ordered roadmap." },
   { upstream: "docs/vision.md", route: "docs/vision.html", section: "user", group: "Reference", title: "Product vision", description: "The broader feature inventory. Most of it is not implemented.", notice: vision },
   ...settingsGroups.flatMap(([group, slugs]) => slugs.map((slug) => ({
@@ -138,7 +138,22 @@ export const screenshots = [
     title: "New session",
     alt: "A new, empty Moguri session asking What are we working on?, with Local execution, Manual approvals and durable history noted under the prompt box.",
   },
+  // Pending: captures of the current app, generated data only, arriving under docs/assets/website/
+  // in moguri-dev/moguri#147. Until then the page shows the copy without an image. To publish one,
+  // set `capture` to its file name, write `alt` from the actual image, remove `pending` and sync.
+  { name: "harnesses", capture: "harnesses.png", title: "Agent harnesses", pending: true },
+  { name: "ask-moguri", capture: "ask-moguri.png", title: "Ask Moguri", pending: true },
+  { name: "play", capture: "play.png", title: "Play button and project scripts", pending: true },
+  { name: "group-overview", capture: "group-overview.png", title: "Session group overview", pending: true },
+  { name: "dashboard", capture: "dashboard.png", title: "Dashboard overview", pending: true },
 ];
+
+export const publishedScreenshots = screenshots.filter((shot) => !shot.pending);
+
+// The PNG files of one screenshot (wide, then narrow) and the capture each comes from.
+export const screenshotFiles = (shot) => [[shot.capture, ""], [shot.narrow, "-narrow"]]
+  .filter(([capture]) => capture)
+  .map(([capture, suffix]) => ({ capture, suffix, png: `assets/screenshots/moguri-${shot.name}${suffix}.png` }));
 
 export const releaseAssets = (version) => [
   { file: `Moguri-${version}-macos-arm64.dmg`, label: "Disk image (DMG)", purpose: "Install Moguri by dragging it to Applications." },

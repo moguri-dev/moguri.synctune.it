@@ -4,7 +4,7 @@ Releases publish a macOS arm64 DMG, an updater ZIP and its integrity manifest
 to GitHub Releases. One command drives the whole process:
 
 ```sh
-scripts/release.sh 0.33.0          # or v0.33.0, 0.33.0-alpha.1, 1.0.0-rc.1
+scripts/release.sh 0.33.0          # or v0.33.0, 0.33.0-beta.1, 1.0.0-rc.1
 ```
 
 Preview first. A dry run fetches `origin/main` and reads GitHub state, and
@@ -15,6 +15,38 @@ scripts/release.sh --dry-run 0.33.0
 ```
 
 `scripts/release.sh --help` lists every option.
+
+## Every merge ships a release
+
+Moguri is stable software from 0.32.0 on
+([D85](architecture/decisions.md#d85-every-merge-ships-a-stable-release)).
+Each merge to `main` ships a patch release. GitHub-hosted runners cannot build
+the Sandbox worker image (see [Why releases build locally](#why-releases-build-locally)),
+so the release watcher runs on the maintainer's Mac:
+
+```sh
+node scripts/release-watch.mjs install     # launchd agent, every 15 minutes
+node scripts/release-watch.mjs status      # or tick (run once now), uninstall
+```
+
+Each tick fetches `origin/main`. When `main` has commits that no release tag
+covers, it runs `scripts/release.sh patch`, which does everything below with
+your GitHub login, from a fresh worktree, without touching your checkout. A
+merged `release: X.Y.Z` bump that is not tagged yet is resumed with
+`scripts/release.sh X.Y.Z` instead. One tick runs at a time; merges that land
+during a release ship together in the next patch. Results go to
+`~/Library/Logs/Moguri/release-watch.log`, and failures show a macOS
+notification. Install it from a checkout that stays on `main`, with `gh`,
+Node.js 26, Python and Apple `container` on the `PATH` you install it from.
+
+For a minor, major or exact version, run the script yourself:
+
+```sh
+scripts/release.sh minor          # or major, patch, or an exact 0.33.0
+```
+
+A prerelease's `patch` step releases it as stable, so `0.32.0-beta.3`
+becomes `0.32.0`.
 
 ## Release contract
 
@@ -124,6 +156,32 @@ artifacts are kept beside it so a rerun can reuse them after checking their
 checksums. Owned worktrees and the lock are removed on success, failure and
 Ctrl+C.
 
+## Network failures
+
+GitHub calls (`gh` and the git fetches, `ls-remote` and pushes of the exact
+release commit and tag) retry on their own when the network or GitHub fails
+briefly: TLS handshake, read and SSH connection timeouts, dropped or refused
+connections, and HTTP 500, 502, 503 and 504 answers. Each call is tried up to 5 times, waiting 5 s, then 10 s,
+20 s and 40 s (at most 60 s). Any other error, such as a 404, missing auth or a
+rejected merge, stops at once. `release.sh` and the Node helpers (including
+`publish.mjs` in the Release workflow) share one list of transient errors in
+`scripts/release/github.mjs`. Only calls that are safe to repeat are retried. A
+write whose first attempt already landed fails its retry with a permanent
+GitHub error, and a rerun then resumes from the state on GitHub. Creates that
+could duplicate something run once: a failed `gh pr create` looks for the PR
+GitHub may have opened anyway, a failed draft creation checks what GitHub
+recorded, and asset uploads repeat in passes that send only the assets GitHub
+does not list yet.
+
+A `gh run watch` that loses the network also exits with an error. The script
+then asks GitHub for the run's status and keeps watching until the run
+completes or its timeout passes. A dropped connection therefore no longer
+reads as a failed CI run. `gh pr checks --watch` works the same way: a failed
+check stops the release, pending checks are watched again.
+
+`MOGURI_RELEASE_GH_ATTEMPTS` (default 5) and `MOGURI_RELEASE_GH_RETRY_DELAY`
+(first wait in seconds, default 5) tune this.
+
 ## Rerunning after a failure
 
 Rerun the same command. The script resumes from GitHub's live state and never
@@ -160,9 +218,12 @@ can be raised with `MOGURI_RELEASE_CI_TIMEOUT`,
 
 ## Tests
 
-`tests/release-version-policy.test.ts`, `tests/release-assets.test.ts` and
-`tests/release-script.test.ts` cover version policy, asset verification,
-dry-run state handling and `--local-only` cleanup. They check that owned
+`tests/release-version-policy.test.ts`, `tests/release-assets.test.ts`,
+`tests/release-retry.test.ts` and `tests/release-script.test.ts` cover version
+policy, asset verification, dropped run and check watches, the release PR
+lookup after a failed create,
+dry-run state handling, `--local-only` cleanup and retries of transient
+`gh` failures. They check that owned
 worktrees, temporary directories and the lock are removed on success, on
 failure and on SIGTERM. The script test uses a real
 `git@github.com:mbianchidev/moguri.git` remote served through an SSH shim, a
@@ -193,13 +254,16 @@ the SendBox updater read it there directly, while the pinned identity stays
   updating and must be reinstalled by hand (accepted gap).
 - Never create a new repository at `mbianchidev/moguri`; it would replace
   GitHub's redirect.
+- GitHub redirects old repository, pull request, file and run URLs, but
+  old issue URLs (`github.com/mbianchidev/moguri/issues/N`) return 404 to
+  signed-out visitors. Link `moguri-dev/moguri` directly in docs.
 
 <a id="homebrew-cask"></a>
 
 ## Homebrew packages
 
 The owner chose on 2026-11-19 to publish Moguri through `mbianchidev/homebrew-tap`
-(first [#26](https://github.com/mbianchidev/moguri/issues/26), then part of
+(first [#26](https://github.com/moguri-dev/moguri/issues/26), then part of
 [#93](https://github.com/moguri-dev/moguri/issues/93)).
 [mbianchidev/homebrew-tap#64](https://github.com/mbianchidev/homebrew-tap/pull/64)
 (merged 2026-11-29) added two packages, with their guides in the tap's `docs/moguri.md` and

@@ -7,18 +7,18 @@
 <a id="merged-code-audit-2026-11-10"></a>
 
 Milestone 1 is accepted on draft
-[#68](https://github.com/mbianchidev/moguri/pull/68) at final cut `18e3f78`
+[#68](https://github.com/moguri-dev/moguri/pull/68) at final cut `18e3f78`
 (protocol 106, `0.32.0-alpha.1`, SendBox 0.2.7), with native runs at
 `e67faf5` whose runtime and native harness bytes are identical. Every required
 nominal cell, native gate and milestone criterion passes.
-[#39](https://github.com/mbianchidev/moguri/issues/39) owned this acceptance
+[#39](https://github.com/moguri-dev/moguri/issues/39) owned this acceptance
 and the later roadmap; #17 was consolidated into it. #68 delivered it to `main`
 on 2026-11-15, and #39 closed with the [roadmap closure](#roadmap-closure-2026-11-22).
 
 ### User-directed scope revision
 
 Hosted-main CI stayed blocked before any job step by account billing (latest
-run [43652897223](https://github.com/mbianchidev/moguri/actions/runs/43652897223)).
+run [43652897223](https://github.com/moguri-dev/moguri/actions/runs/43652897223)).
 On 2026-11-15 the user explicitly chose to **accept full local
 source/desktop/native evidence instead of hosted CI** for Milestone 1. The
 former "fresh authorized hosted-main CI pass" gate is therefore replaced by
@@ -116,6 +116,7 @@ not a milestone gate.
 | #90; closes #84 | Settings rail reduced from 11 groups / 37 entries to 7 groups / 28 ([structure](design.md#settings-rail-structure)). Integrations (GitHub, Linear, MCP gateway, sql-not-so-lite, Stainless, Plugins, Marketplace) and Interface (Appearance, Keyboard shortcuts, Voice dictation, Notifications) are single rail entries with WAI-ARIA keyboard tabs; integration tabs show text status from already-loaded state. Item ids, deep links, restored layouts, search, save rules and dirty-state blocking are unchanged; no schema change. Covered by `tests/settings-navigation.test.ts` and the hidden `tests/e2e/settings-navigation.spec.ts`. The same PR adds the MIT license, community files, generated third-party notices, the hybrid local-build/CI-publish [release process](releasing.md) and token-free update checks against public releases. |
 | #91 | Protocol 116: the Git remote is read live from each folder's Git config instead of a stored upstream; saved folder, worktree, source and digest identities compare canonical path and inode so they survive the device numbers macOS reassigns at boot (pre-116 digests still accepted); artifact deletion from the Artifacts tab; the Customize tab with every-chat scripts, bounded `github_read` additions and reviewed model GitHub writes ([D52](architecture/decisions.md#d52-customize-tab-every-chat-scripts-and-reviewed-model-github-writes)). |
 | #92 | Protocols 117 and 118 ([D53](architecture/decisions.md#d53-queued-prompts-you-held-start-after-each-completed-turn) to [D65](architecture/decisions.md#d65-inline-review-comments-fixed-pr-associations-and-one-session-pr-mark)): held prompts start after each completed turn, Getting started, Kupo price classes with Dynamic mode, [Kupo workflows](architecture/decisions.md#d56-kupo-workflows-price-class-cascade-cross-lab-critique-and-council) (price-class Cascade, cross-lab Critique and Council), the skills list and marketplace trust, project-free automations, grouped model lists, Autonomy and Remote host labels with `/ssh`, agent browser control, integration logos, GitHub item lists, the pull request view with tours and inline review comments. Settings became one scrolling page per group, replacing #90's tabbed Integrations and Interface entries, and Artifacts gained All projects. |
+| Desktop and agent reliability batch (SDK protocol 128, [D87](https://github.com/moguri-dev/moguri-sdk/blob/main/docs/architecture/decisions.md)) | Turn actions only after a turn ends, a working spinner while generating, harness commands in the read-only Agent terminal, file-by-file collapsible diffs and live workspace changes in Code change, a pinned sidebar header, side chats that never chain, clamped long steers, work item links from prompts, unavailable-default model fallback, follow-up visibility in Automations, first-turn harness chat names, harness steers as interrupt-and-continue, no double-init failure, heredoc writes no longer flagged as scripts, reused projects instead of `-2` copies, and user terminals in any folder. Needs the SDK release with protocol 128 before the pin moves. |
 
 Closed #35 keeps its historical exact-artifact scope. Closed #22 is a completed
 Rust feasibility study, not production adoption; #1 is reference material.
@@ -126,7 +127,7 @@ No closed implementation/research issue certifies first-milestone acceptance.
 <a id="ordered-remaining-roadmap"></a>
 
 Audited 2026-11-22 against main
-[`1506735`](https://github.com/mbianchidev/moguri/commit/150673573b94cd49f99575b29ed84141a9d0eb54) (protocol 120,
+[`1506735`](https://github.com/moguri-dev/moguri/commit/150673573b94cd49f99575b29ed84141a9d0eb54) (protocol 120,
 `0.32.0-alpha.1`, SendBox 0.2.7). Every issue tracked under #39 is closed, so
 #39 closes with this record ([D74](architecture/decisions.md#d74-roadmap-39-closes)).
 No remaining roadmap is tracked here, and closed issues never reappear as
@@ -137,17 +138,17 @@ remaining work.
 | Delivered | #6 (#87), #7 (#52), #8 and #10 (#94), #9 (#58), #12 (#81), #13 (#60), #23 and #45 (#78), #36 and #37 (#51), #38 (#56), #53 (#79), #55 (#76), #63 (#71), #64 (#88), #69 (#72), #82 (#86), #84 (#90). See the table above. |
 | Covered by delivered work | #11 Deep Search, SRE, Stabilize, Swarm and Team presets: the owner closed it on 2026-11-21 as covered by [Kupo workflows](architecture/decisions.md#d56-kupo-workflows-price-class-cascade-cross-lab-critique-and-council) (D56: price-class Cascade, cross-lab Critique and Council) and [taggable personas](architecture/personas.md) (D67). No preset with those names ships. |
 | Moved to its own moguri-dev repository | #85 phone steering over Tailscale Serve (`moguri-dev/moguri-mobile-client`), #46 Slack mentions (`moguri-dev/moguri-slack`), #67 `moguri-assistant` (`moguri-dev/moguri-assistant`), #34 Laya and other decision providers (`moguri-dev/moguri-decision`), #14 the website (the existing `moguri-dev/moguri.synctune.it`). #85 closed here as completed on 2026-11-21 once its scope moved; the others closed as not planned on 2026-11-20. |
-| Folded into #93 | #26 Homebrew distribution: the launcher-symlink and Homebrew-managed-updater prerequisites are on `main`, and [mbianchidev/homebrew-tap#64](https://github.com/mbianchidev/homebrew-tap/pull/64) (merged 2026-11-29) added the cask and TUI formula; see [Homebrew packages](releasing.md#homebrew-packages). |
+| Folded into #93 (closed 2026-11-30) | #26 Homebrew distribution: the launcher-symlink and Homebrew-managed-updater prerequisites are on `main`, and [mbianchidev/homebrew-tap#64](https://github.com/mbianchidev/homebrew-tap/pull/64) (merged 2026-11-29) added the cask and TUI formula; see [Homebrew packages](releasing.md#homebrew-packages). |
 | Not planned (owner, 2026-11-20) | #77 app-wide accessibility verification (no VoiceOver pass, WCAG 2.2 AA audit or physical-display contrast check is claimed; see [ACCESSIBILITY.md](../ACCESSIBILITY.md)), #80 Stainless MCP gateway ([D39](architecture/decisions.md#d39-moguri-owned-stainless-automation)'s revisit condition still applies if Stainless ships one), #54 GetMoshi. |
 
-**Open follow-ons.** [#93](https://github.com/mbianchidev/moguri/issues/93)
-splits the SDK and the TUI into `moguri-dev/moguri-sdk` and
+**#93, closed 2026-11-30.** [#93](https://github.com/moguri-dev/moguri/issues/93)
+split the SDK and the TUI into `moguri-dev/moguri-sdk` and
 `moguri-dev/moguri-tui` repositories with history (both public since
 2026-11-23), keeps the updater and
 release tooling working across the owner's transfer of this repository to
-`moguri-dev/moguri`, and then adds the Homebrew packages
+`moguri-dev/moguri`, and then added the Homebrew packages
 ([D75](architecture/decisions.md#d75-sdk-and-tui-split-repository-moves-and-homebrew-prerequisites)).
-SendBox later moved to `sendbox-dev/sendbox` (D80 and D81, `@moguri-dev/sdk` 0.32.0-alpha.7 and alpha.8). It is tracked on its own, not as a #39
+SendBox later moved to `sendbox-dev/sendbox` (D80 and D81, `@moguri-dev/sdk` 0.32.0-alpha.7 and alpha.8). It was tracked on its own, not as a #39
 child. Its first step, protocol 121 (SDK import boundary, transition-safe
 updater and release tooling, Homebrew launcher and updater prerequisites), is
 on `main` (#98). The second step,
@@ -163,7 +164,15 @@ instead of renaming it to `moguri-dev/moguri-desktop`. #105 and
 the updater accept `moguri-dev/moguri` and `mbianchidev/moguri`, which fixes
 the `tests/release-assets.test.ts` failure on `main` (D75 revision). Installs
 on protocol 121 or 122 reject the kept name and must be reinstalled by hand
-once.
+once. After the transfer, old `mbianchidev/moguri` issue URLs return 404 to
+signed-out visitors, so #119, moguri-dev/moguri-sdk#24 and
+moguri-dev/moguri-tui#18 link `moguri-dev/moguri` directly, and
+moguri-dev/moguri.synctune.it#7 shows the published releases. #93 closed on
+2026-11-30 against `main` at
+[`12c1e18`](https://github.com/moguri-dev/moguri/commit/12c1e184e6d053087e3d35d0d0ae2a2d49257276)
+(desktop 0.32.0-beta.3, SDK and TUI 0.32.0-alpha.11, protocol 125). Its only
+unfinished owner step, the launch blog post, stays a draft outside this
+repository by the owner's decision (D75 closure).
 
 Requests filed after this closure are tracked on their own.
 [moguri-dev/moguri-sdk#15](https://github.com/moguri-dev/moguri-sdk/issues/15)
@@ -173,7 +182,7 @@ contract. Linux runtime qualification follows the macOS preview. The issue
 is open and not started as of the 2026-11-25 audit of desktop `main`
 ([`64e1938`](https://github.com/moguri-dev/moguri/commit/64e19382a12aeca02d4683e5f318fbfbc22c94e3),
 `0.32.0-alpha.1`; SDK `0.32.0-alpha.4`, protocol 122).
-[#96](https://github.com/mbianchidev/moguri/issues/96)
+[#96](https://github.com/moguri-dev/moguri/issues/96)
 (Google Gemini API and Vertex AI, Amazon Bedrock and more hosted providers,
 plus an Antigravity agent harness) is delivered by #105 with
 [moguri-dev/moguri-sdk#17](https://github.com/moguri-dev/moguri-sdk/pull/17)
@@ -188,7 +197,7 @@ Agent run the user's own `agy acp` and `gemini --acp` over one Moguri ACP
 client, without Moguri ever signing in or reading their credentials. An opt-in
 for ambient cloud credentials (Application Default Credentials, AWS profiles) is
 deferred by the owner.
-[#97](https://github.com/mbianchidev/moguri/issues/97) (desktop Delete branch
+[#97](https://github.com/moguri-dev/moguri/issues/97) (desktop Delete branch
 only for existing branches, live virtual disk bars and a sidebar profile
 switcher with per-profile onboarding) was delivered by #99 and is closed
 ([D76](architecture/decisions.md#d76-reviewed-profile-imports-and-live-disk-usage),
@@ -214,14 +223,14 @@ generated 25,000-revision history.
 
 Running the desktop suites on shared macOS runners for #99 found two desktop
 bugs, both fixed by #99 and closed:
-[#100](https://github.com/mbianchidev/moguri/issues/100) (a hidden test window
+[#100](https://github.com/moguri-dev/moguri/issues/100) (a hidden test window
 closed during an in-flight edit stayed open, so e2e teardown hung; automatic
 saves and loads in flight are now awaited like pending drafts) and
-[#101](https://github.com/mbianchidev/moguri/issues/101) (the composer was
+[#101](https://github.com/moguri-dev/moguri/issues/101) (the composer was
 offset from the message column by the scroll bar width when macOS always shows
 scroll bars; the transcript keeps a stable gutter and the composer column adds
 the measured width). A third,
-[#102](https://github.com/mbianchidev/moguri/issues/102), was also fixed by #99:
+[#102](https://github.com/moguri-dev/moguri/issues/102), was also fixed by #99:
 a Browser pane closed while its host was still attaching made every later pane
 fail, so agent control never came back after another chat's pane took the
 browser (`agent-browser.spec.ts:564` on shared runners).
@@ -285,7 +294,7 @@ At the 2026-11-22 read the repository is private and has no GitHub releases. It
 became public on 2026-11-23, which also lets Actions jobs start again. It is
 MIT-licensed, with a tag-triggered [release process](releasing.md) whose first
 run previously waited for GitHub Actions billing to be fixed (main CI
-[run 45005983722](https://github.com/mbianchidev/moguri/actions/runs/45005983722)
+[run 45005983722](https://github.com/moguri-dev/moguri/actions/runs/45005983722)
 started no job). Development macOS
 app/DMG/ZIP artifacts are ad-hoc signed, not notarized or public distribution. This audit opens no other-repository PR,
 changes no upstream dependency and makes no publication/installation decision.
@@ -304,8 +313,12 @@ retrospectively qualify older images/archives.
 
 Recurring schedules ([D50](architecture/decisions.md#d50-recurring-automations-and-declarative-workflows))
 and the Kupo workflows and personas that cover specialized modes (D56, D67)
-have since shipped as their own decisions. Broader session groups, multi-repo
-coordination, Porto/database plugins and managed cloud provisioning remain
-separate deferred work. Do not silently make them new first-milestone blockers.
+have since shipped as their own decisions, as has the session group overview
+with combined progress, usage and Stop group
+([D84](architecture/decisions.md#d84-session-group-overview-and-stop-group)).
+The rest of broader session groups (an orchestrator session, agent-assigned
+work, group budgets and group-level persona tagging), multi-repo coordination,
+Porto/database plugins and managed cloud provisioning remain separate deferred
+work. Do not silently make them new first-milestone blockers.
 The [cloud fleet on Agent Substrate analysis](architecture/cloud-fleet-substrate.md)
 records how hosted fleets could follow production SendBox; it is not roadmap work.
