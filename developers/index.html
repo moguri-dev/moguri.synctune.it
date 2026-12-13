@@ -65,16 +65,18 @@
 
       <section class="docs-section" id="source" aria-labelledby="source-title">
         <h2 id="source-title">Source code</h2>
-        <p>Moguri is MIT-licensed, and its source is public in four repositories. Pages marked as published from the source repository are exact copies of the desktop repository's documentation at commit <code>{{COMMIT}}</code>.</p>
+        <p>Moguri is MIT-licensed, and its source is public on GitHub in the <a href="https://github.com/moguri-dev">moguri-dev</a> organization. Pages marked as published from the source repository are exact copies of the desktop repository's documentation at commit <code>{{COMMIT}}</code>.</p>
         <ul>
           <li><a href="https://github.com/moguri-dev/moguri">moguri-dev/moguri</a>: the desktop app, its documentation and the release DMGs.</li>
           <li><a href="https://github.com/moguri-dev/moguri-sdk">moguri-dev/moguri-sdk</a>: <code>@moguri-dev/sdk</code>, with the local service, the workers and the typed SDK.</li>
           <li><a href="https://github.com/moguri-dev/moguri-tui">moguri-dev/moguri-tui</a>: <code>@moguri-dev/tui</code>, the terminal UI and the <code>moguri</code> command.</li>
           <li><a href="https://github.com/moguri-dev/moguri-mobile-client">moguri-dev/moguri-mobile-client</a>: the alpha mobile web app that talks to the phone gateway over Tailscale Serve.</li>
+          <li><a href="https://github.com/moguri-dev/moguri-android">moguri-dev/moguri-android</a>: an early Android shell that loads the mobile web app from your own phone gateway. It has no published APK yet.</li>
+          <li>The other repositories in the organization (iOS, VS Code extension, SSH, server, Slack and more) are placeholders for planned work. The <a href="https://github.com/moguri-dev/moguri#repositories">repository map</a> lists each one with its status and how the repositories depend on each other.</li>
           <li>Report security issues privately to <a href="mailto:security@mb-consulting.dev">security@mb-consulting.dev</a>, as the <a href="security">security policy</a> describes.</li>
           <li>The website itself is public too: <a href="https://github.com/moguri-dev/moguri.synctune.it">moguri-dev/moguri.synctune.it</a>.</li>
         </ul>
-        <p>Both packages are published to the GitHub Packages npm registry, which needs a classic token with <code>read:packages</code> even for public packages. The <a href="../download/#packages">download page</a> lists the current versions and install commands.</p>
+        <p>The SDK and TUI packages are published to the GitHub Packages npm registry, which needs a classic token with <code>read:packages</code> even for public packages. The <a href="../download/#packages">download page</a> lists the current versions and install commands.</p>
       </section>
     </article>
   </main>
