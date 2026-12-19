@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { canonicalPages, guidePages, moguri, origin, releaseAssets, screenshots, templatePages } from "../scripts/catalogue.mjs";
+import { canonicalPages, guidePages, moguri, origin, releaseAssets, templatePages } from "../scripts/catalogue.mjs";
 import { checkLocalLinks } from "../scripts/links.mjs";
 
 const root = new URL("../dist/", import.meta.url);
@@ -84,14 +84,20 @@ test("every page states the beta status and current version, and none still says
   }
 });
 
-test("pending screenshots leave their feature copy in place without an image", async () => {
+test("the homepage and download page describe Moguri without naming other coding agents", async () => {
+  for (const page of ["index.html", "download/index.html"]) {
+    const html = await read(page);
+    assert.doesNotMatch(html, /\b(?:Claude|Codex|Copilot|Cursor|Gemini|Antigravity|Windsurf|Aider|OpenCode)\b/i, page);
+  }
+});
+
+test("every session control setting has its own explanation", async () => {
   const html = await read("index.html");
-  for (const shot of screenshots.filter((item) => item.pending)) {
-    assert.doesNotMatch(html, new RegExp(`moguri-${shot.name}\\.`), shot.name);
-  }
-  for (const heading of ["Bring your own agent", "Run the project with one button", "Session groups and other projects", "Ask Moguri about Moguri"]) {
-    assert.ok(html.includes(`<h3>${heading}</h3>`), heading);
-  }
+  const settings = [...html.matchAll(/<input type="radio"[^>]+id="([^"]+)"/g)].map((match) => match[1]);
+  const css = await read("styles.css");
+  assert.equal(settings.length, 13);
+  assert.deepEqual([...html.matchAll(/data-term="([^"]+)"/g)].map((match) => match[1]), settings);
+  for (const id of settings) assert.ok(css.includes(`.terms:has(#${id}:checked) [data-term="${id}"]`), id);
 });
 
 test("pages published from Moguri name their source and commit", async () => {

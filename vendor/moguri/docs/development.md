@@ -103,7 +103,7 @@ CI never retries failed tests. Wrap new harness timeouts in `ciTime()`.
 
 Those runners still miss the budgets in `tests/fixtures/latency-budgets.ts`, so
 CI also sets `MOGURI_SKIP_LATENCY_BUDGETS=1`: a missed budget is logged as
-"Latency budget not enforced on CI" instead of failing. Local runs and
+"Latency budget not enforced on CI" instead of failing. Hosted releases (D91) report them the same way. Local runs and
 `scripts/release.sh`, which clears the variable, always enforce them. Inline
 budget checks in a spec follow the same switch through
 `latencyBudgetsEnforced`. The macOS e2e step also sets `DEBUG=pw:browser`, so the job
@@ -127,3 +127,12 @@ app bundle; see [third-party components](third-party.md).
 Put durable documentation under `docs/` and update the relevant setup,
 settings, architecture or protocol page in the same change. Keep the
 [README](../README.md) short and link here instead.
+
+The website's screenshots come from `tests/e2e/website-captures.spec.ts`: the
+desktop app, the terminal UI and the phone client, all showing the same invented
+project. It needs tmux (`brew install tmux`) and runs only when it has an
+absolute output directory:
+
+```sh
+MOGURI_WEBSITE_CAPTURE_DIR="$PWD/.moguri/website" npx playwright test tests/e2e/website-captures.spec.ts
+```

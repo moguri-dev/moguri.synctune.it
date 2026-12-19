@@ -66,6 +66,31 @@ Workspace actions include `list`, `discover`, `create`, `inspect`, `reconcile`, 
 
 Session actions include `organize`, `model-settings`, `context`, `spawn`, `from-pr`, `from-issue`, `archive`, `restore`, and confirmed deletion.
 
+## Drive sessions from a script
+
+These commands always print JSON and use fixed exit codes, so a shell script, a CI job on your Mac or another agent can start a session and wait for it:
+
+```sh
+moguri agent-context
+moguri sessions create --project PROJECT_ID --workspace-mode worktree "Fix the failing test" --json
+moguri sessions wait --session SESSION_ID --timeout 600 --json
+moguri sessions send --session SESSION_ID "Add a test for July" --json
+moguri sessions status --session SESSION_ID --json
+moguri sessions ls --project PROJECT_ID --json
+```
+
+| Exit code | Meaning of `wait` |
+| --- | --- |
+| 0 | The session finished. |
+| 10 | It needs you: a question, an approval, or a reply. |
+| 11 | It failed. |
+| 12 | The wait timed out and the session is still running. |
+| 13 | It was stopped. |
+
+Other commands use 0 for success, 1 for a failure, 2 for wrong usage, and 3 for an unknown session or project. A failure prints an `error` object with a code and a message.
+
+A script can't approve a tool call, change a session's model, autonomy, Env or budget, or read credentials. `moguri agent-context` prints the JSON Schemas of every command. `moguri agent-mcp` offers the same operations as MCP tools over stdio.
+
 ## Prompt and schedule commands
 
 ```sh

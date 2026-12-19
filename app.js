@@ -45,6 +45,26 @@ for (const group of document.querySelectorAll("[data-interface-tabs]")) {
   tablist.hidden = false;
 }
 
+// Copy buttons appear only where the browser can write to the clipboard.
+for (const block of document.querySelectorAll("[data-copy]")) {
+  const button = block.querySelector("button");
+  if (!navigator.clipboard) continue;
+  let timer;
+  button.hidden = false;
+  button.setAttribute("aria-live", "polite");
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(block.querySelector("code").textContent);
+      button.textContent = "Copied";
+    } catch (error) {
+      console.error("The install command could not be copied.", error);
+      button.textContent = "Not copied";
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { button.textContent = "Copy"; }, 2000);
+  });
+}
+
 // Docs sidebar menus start closed for small screens and open on wide ones.
 const menus = [...document.querySelectorAll("[data-docs-menu]")];
 if (menus.length) {

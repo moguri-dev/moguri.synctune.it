@@ -1,16 +1,14 @@
 # Releasing Moguri
 
 Releases publish a macOS arm64 DMG, an updater ZIP and its integrity manifest
-to GitHub Releases. One command drives the whole process:
+to GitHub Releases. Every merge to `main` ships one on GitHub-hosted runners;
+nothing runs on a personal machine
+([D91](architecture/decisions.md#d91-releases-build-on-github-hosted-runners)).
+`scripts/release.sh` stays the local fallback, the way to cut a minor, major or
+exact version, and the only way to run real Sandbox VM tests:
 
 ```sh
 scripts/release.sh 0.33.0          # or v0.33.0, 0.33.0-beta.1, 1.0.0-rc.1
-```
-
-Preview first. A dry run fetches `origin/main` and reads GitHub state, and
-nothing else:
-
-```sh
 scripts/release.sh --dry-run 0.33.0
 ```
 
@@ -20,24 +18,54 @@ scripts/release.sh --dry-run 0.33.0
 
 Moguri is stable software from 0.32.0 on
 ([D85](architecture/decisions.md#d85-every-merge-ships-a-stable-release)).
-Each merge to `main` ships a patch release. GitHub-hosted runners cannot build
-the Sandbox worker image (see [Why releases build locally](#why-releases-build-locally)),
-so the release watcher runs on the maintainer's Mac:
+Each merge to `main` starts the [Auto release](../.github/workflows/auto-release.yml)
+workflow, serialized and never cancelled, so two quick merges ship two releases
+in order. It uses only the workflow token with per-job permissions:
 
-```sh
-node scripts/release-watch.mjs install     # launchd agent, every 15 minutes
-node scripts/release-watch.mjs status      # or tick (run once now), uninstall
-```
+1. **Plan** (`ubuntu-latest`, `scripts/release/hosted.mjs plan`). A merge that
+   changed the version ships that version. Any other merge gets a
+   `release: X.Y.Z` patch bump PR (with the newest stable `@moguri-dev/tui`
+   pinned, as `release.sh` does), which the workflow opens and squash-merges. A
+   version whose tag exists but whose release is still a draft is resumed from
+   its tag, so a rerun never bumps, tags or drafts twice.
+2. **Worker image** (`ubuntu-24.04-arm`). The pinned SDK's
+   `prepare-worker-image.mjs --build --builder docker` builds the Sandbox worker
+   image with docker buildx and exports `worker.oci.tar` and `image.json`
+   (moguri-sdk D93). The digest is the job's output, never read back from the
+   archive.
+3. **Validate, package and attest** (`macos-15`). `npm ci`, audit, typecheck,
+   build, `npm test` and hidden `npm run test:e2e`, then
+   `node scripts/package.mjs --worker-archive ... --worker-receipt ... --worker-digest "$DIGEST"`,
+   which assembles the bundled Sandbox distribution without Apple `container`,
+   then `npm run verify:update`. The image is downloaded outside the checkout,
+   and the app takes only the root files listed in `scripts/package-files.mjs`.
+   Packaging fails when the ZIP is larger than the 1 GiB that installed apps
+   accept as an update. The tree must stay clean. Assets are staged
+   with `scripts/release/assets.mjs` and the DMG, ZIP and manifest get
+   [GitHub artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations).
+4. **Draft, tag and publish** (`macos-15`). `hosted.mjs draft` creates or
+   reuses the draft, uploads only missing assets and pushes the annotated tag;
+   then `scripts/release/publish.mjs` runs the same checks as the Release
+   workflow and publishes. A tag pushed with the workflow token does not start
+   `release.yml`, so nothing publishes twice.
 
-Each tick fetches `origin/main`. When `main` has commits that no release tag
-covers, it runs `scripts/release.sh patch`, which does everything below with
-your GitHub login, from a fresh worktree, without touching your checkout. A
-merged `release: X.Y.Z` bump that is not tagged yet is resumed with
-`scripts/release.sh X.Y.Z` instead. One tick runs at a time; merges that land
-during a release ship together in the next patch. Results go to
-`~/Library/Logs/Moguri/release-watch.log`, and failures show a macOS
-notification. Install it from a checkout that stays on `main`, with `gh`,
-Node.js 26, Python and Apple `container` on the `PATH` you install it from.
+To rerun after a failure, use **Run workflow** on Auto release; it resumes
+from `main`. Asset names are unchanged, so the Homebrew tap updater keeps
+working. Verify a hosted release with
+`gh attestation verify Moguri-X.Y.Z-macos-arm64.dmg --repo moguri-dev/moguri`.
+
+**Latency budgets.** Hosted runners cannot meet the product latency budgets,
+so hosted releases set `MOGURI_SKIP_LATENCY_BUDGETS=1` and report misses, like
+CI. `scripts/release.sh` still enforces every budget; run it locally when a
+change touches latency-sensitive code.
+
+**Sandbox VM.** No GitHub-hosted runner can boot the worker VM, so tests that
+start a real Sandbox stay local. Check that the first hosted release's DMG
+starts a Sandbox session on a real Mac.
+
+**Release watcher (optional).** `scripts/release-watch.mjs` (a launchd agent on
+a Mac running `release.sh patch` every 15 minutes) is retired as the default.
+Don't run it next to Auto release: both would release the same merge.
 
 For a minor, major or exact version, run the script yourself:
 
@@ -57,29 +85,27 @@ becomes `0.32.0`.
 | Signing | Ad-hoc signed; not Developer ID signed or notarized |
 | Tags | Annotated `v<version>` on the squash-merged `release: <version>` commit on `main` |
 | Versions | [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html). Prerelease versions publish GitHub prereleases, which stable installs ignore. Build metadata (`+...`) is rejected because npm and the updater drop it |
-| Build model | Hybrid: the maintainer's Mac builds; CI verifies and publishes (decided 2026-11-19) |
+| Build model | GitHub-hosted runners build, attest and publish every merge (D91, 2026-12-18); `scripts/release.sh` is the local fallback |
 | Homebrew | The `moguri` cask and `moguri-tui` formula in `mbianchidev/homebrew-tap` (decided 2026-11-19), updated by the tap's own verified updater; see [Homebrew packages](#homebrew-packages) |
 
-### Why releases build locally
+### Trust boundary
 
-Packaging bundles the Sandbox worker image, which `scripts/package.mjs` builds
-with Apple `container` on Virtualization.framework. GitHub-hosted macOS
-runners do not support nested virtualization, so they cannot build it. A
-self-hosted runner could, but self-hosted runners are risky on public
-repositories. Instead, `scripts/release.sh` builds and tests on the
-maintainer's Mac from a clean worktree, and the tag-triggered
-[Release workflow](../.github/workflows/release.yml) independently re-verifies
-the uploaded bytes before it publishes them.
-
-**Trust boundary:** CI proves the published files are exactly the files
-uploaded for that tag. Their checksums, GitHub asset digests and provenance
-agree, the update manifest matches the ZIP, the DMG layout is correct, and the
-app's version and identity match the tagged source. It does **not** prove the
-binaries reproduce bit-for-bit from source. A draft and its assets stay
-editable by anyone with write access until published, which is why the
-workflow checks again immediately before undrafting.
+Hosted releases are built from the tagged commit by the Auto release workflow
+and carry GitHub artifact attestations for the DMG, ZIP and manifest, so
+"built from this commit by this workflow" is verifiable. The publish step
+also proves the published files are exactly the uploaded ones: checksums,
+GitHub asset digests and provenance agree, the update manifest matches the ZIP,
+the DMG layout is correct, and the app's version and identity match the tagged
+source. A local `release.sh` release has only the second guarantee: its
+binaries come from the maintainer's Mac and the tag-triggered
+[Release workflow](../.github/workflows/release.yml) re-verifies them. Neither
+proves the binaries reproduce bit-for-bit. A draft stays editable by anyone
+with write access until published, which is why publishing checks again
+immediately before undrafting.
 
 ## Prerequisites
+
+These apply to `scripts/release.sh`; hosted releases need none of them.
 
 - macOS on Apple silicon with Node.js 26 (`.node-version`), npm, Git,
   Python 3.11+, Apple `container`, and the system `diskutil`, `codesign`,
@@ -100,7 +126,7 @@ workflow checks again immediately before undrafting.
 - Time and disk: the run executes the full CI-equivalent suite and builds a
   ~2 GB worker image and ~1.7 GB of release artifacts.
 
-## What a release does
+## What a local release does
 
 1. **Preflight.** Checks the tools and GitHub auth, verifies `origin`, takes a
    per-repository lock, fetches `origin/main` and inspects the existing tag,
@@ -110,8 +136,10 @@ workflow checks again immediately before undrafting.
    (without stopping) when the version skips a component or prerelease counter.
 3. **Bump.** In a temporary owned worktree at `origin/main`, runs
    `npm version <version> --no-git-tag-version`, which updates `package.json`
-   and `package-lock.json`, and commits `release: <version>` without signing
-   or hooks. Your own checkout is never modified.
+   and `package-lock.json`. It also pins the newest stable `@moguri-dev/tui`,
+   never an older one, so every app ships the current `moguri` command and TUI.
+   It commits `release: <version>` without signing or hooks. Your own checkout
+   is never modified.
 4. **Validate and package.** Runs `npm ci`, `npm audit --audit-level=moderate`,
    `npm run typecheck`, `npm run build`, `npm test`,
    hidden `npm run test:e2e`, `node scripts/package.mjs` and
@@ -153,8 +181,9 @@ workflow checks again immediately before undrafting.
 Failures print the stage, the failing job logs or URL, and the journal path.
 Progress is recorded in `.git/moguri-release/v<version>/journal`. Validated
 artifacts are kept beside it so a rerun can reuse them after checking their
-checksums. Owned worktrees and the lock are removed on success, failure and
-Ctrl+C.
+checksums. If an end-to-end test fails, its Playwright traces are kept there too,
+in `test-results`. Owned worktrees and the lock are removed on success, failure
+and Ctrl+C.
 
 ## Network failures
 
@@ -181,6 +210,17 @@ check stops the release, pending checks are watched again.
 
 `MOGURI_RELEASE_GH_ATTEMPTS` (default 5) and `MOGURI_RELEASE_GH_RETRY_DELAY`
 (first wait in seconds, default 5) tune this.
+
+Apple `container` resolves names for its VMs through its own forwarder, which
+can stop answering after a network or VPN change while the host still
+resolves. The worker image's `apt-get` then fails with `Temporary failure
+resolving 'deb.debian.org'`. Before validation and again right before
+packaging, the script runs `nslookup deb.debian.org` in a pinned busybox
+container. If that fails and only the BuildKit builder is running, it deletes
+the builder, runs `container system stop && container system start` and checks
+again. It never restarts Apple `container` while other containers run: it stops
+and tells you to restart it yourself. `MOGURI_RELEASE_DNS_PROBE_IMAGE` overrides
+the probe image.
 
 ## Rerunning after a failure
 
@@ -219,8 +259,9 @@ can be raised with `MOGURI_RELEASE_CI_TIMEOUT`,
 ## Tests
 
 `tests/release-version-policy.test.ts`, `tests/release-assets.test.ts`,
-`tests/release-retry.test.ts` and `tests/release-script.test.ts` cover version
-policy, asset verification, dropped run and check watches, the release PR
+`tests/release-retry.test.ts`, `tests/release-script.test.ts` and
+`tests/release-hosted.test.ts` cover version policy, the hosted release plan
+(release, resume, bump, none), asset verification, dropped run and check watches, the release PR
 lookup after a failed create,
 dry-run state handling, `--local-only` cleanup and retries of transient
 `gh` failures. They check that owned

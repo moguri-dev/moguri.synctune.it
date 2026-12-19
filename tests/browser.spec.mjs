@@ -12,7 +12,7 @@ const representative = ["/", "/download/", "/docs/", "/developers/", "/docs/gett
 
 async function overlaps(page) {
   return page.evaluate(() => {
-    const groups = [".site-header", ".hero-actions", ".follow-actions", ".site-footer nav", ".interface-tabs", ".docs-nav"];
+    const groups = [".site-header", ".hero-actions", ".install", ".choices", ".follow-actions", ".site-footer nav", ".interface-tabs", ".docs-nav"];
     const found = [];
     for (const selector of groups) {
       for (const group of document.querySelectorAll(selector)) {
@@ -48,9 +48,15 @@ test("the homepage loads local assets without runtime errors", async ({ page }, 
   await page.evaluate(() => document.fonts.ready);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coding agents on your terms");
   await expect(page.getByText(/^macOS beta, \d+\.\d+\.\d+/).first()).toBeVisible();
-  for (const image of await page.locator("img[loading='lazy']").all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+  const loadVisibleImages = async () => {
+    for (const image of await page.locator("img[loading='lazy']:visible").all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+    }
+  };
+  for (const name of ["Terminal", "SDK", "Phone", "Desktop"]) {
+    await page.getByRole("tab", { name, exact: true }).click();
+    await loadVisibleImages();
   }
   expect(await page.locator("img").evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
   expect(errors).toEqual([]);
@@ -207,6 +213,8 @@ test("all content and navigation remain available without JavaScript", async ({ 
     await expect(page.locator(".interface-tabs")).toBeHidden();
     await expect(page.locator(".interface-panel")).toHaveCount(4);
     for (const panel of await page.locator(".interface-panel").all()) await expect(panel).toBeVisible();
+    await page.locator("label", { hasText: "Remote host" }).click();
+    await expect(page.locator(".contract dd:visible").first()).toContainText("SSH machine you own");
     await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { name: "User guide", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Moguri user guide");
     await page.locator("details.docs-menu > summary").click();
@@ -248,7 +256,7 @@ for (const path of [...pages, "/404.html"]) {
     const audit = () => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect((await audit()).violations).toEqual([]);
     if (path === "/") {
-      for (const name of ["Terminal", "SDK"]) {
+      for (const name of ["Terminal", "SDK", "Phone"]) {
         await page.getByRole("tab", { name, exact: true }).click();
         expect((await audit()).violations).toEqual([]);
       }
@@ -292,29 +300,61 @@ test("the preview serves correct errors and never publishes source files", async
   expect(unsupported.headers().allow).toBe("GET, HEAD");
 });
 
+test("the session controls explain each choice with a mouse or keyboard", async ({ page }) => {
+  await page.goto("/");
+  const form = page.getByRole("form", { name: "Example session controls" });
+  const contract = page.locator(".contract dd:visible");
+  await expect(contract).toHaveCount(4);
+  await expect(contract.nth(2)).toContainText("Shell commands");
+  await form.getByRole("radio", { name: "Sandbox" }).check();
+  await expect(contract.nth(0)).toContainText("SendBox VM");
+  await form.getByRole("radio", { name: "Manual" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(form.getByRole("radio", { name: "Autonomous" })).toBeChecked();
+  await expect(contract.nth(2)).toContainText("No tool or command");
+  await expect(contract).toHaveCount(4);
+});
+
+test("the install command copies to the clipboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const install = page.locator(".install");
+  await install.getByRole("button", { name: "Copy" }).click();
+  await expect(install.getByRole("button")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("brew install --cask mbianchidev/tap/moguri");
+  await expect(install.getByRole("button")).toHaveText("Copy");
+});
+
 test("real app screenshots load responsively and open at full size", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/");
   const links = page.locator(".screenshot-link");
   await expect(links).toHaveCount(9);
   const hero = page.locator(".hero-shot img");
-  await expect.poll(() => hero.evaluate((image) => image.currentSrc)).toContain("moguri-conversation-narrow.webp");
+  await expect.poll(() => hero.evaluate((image) => image.currentSrc)).toContain("moguri-approval-narrow.webp");
+  for (const name of ["Desktop", "Terminal", "Phone"]) {
+    await page.getByRole("tab", { name, exact: true }).click();
+    const image = page.getByRole("tabpanel").locator("img");
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+  }
   for (const link of await links.all()) {
     const image = link.locator("img");
-    await image.scrollIntoViewIfNeeded();
     await expect(image).toHaveAttribute("alt", /.{60,}/);
-    await expect(image).toHaveAttribute("width", "1280");
-    await expect(image).toHaveAttribute("height", "800");
-    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
-    expect(await image.evaluate((element) => element.currentSrc)).toMatch(/\.webp$/);
-    await link.focus();
-    await expect(link).toBeFocused();
+    const size = [Number(await image.getAttribute("width")), Number(await image.getAttribute("height"))];
     const response = await page.request.get(await link.getAttribute("href"));
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("image/png");
     const bytes = await response.body();
-    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1280, 800]);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual(size);
+    if (!await link.isVisible()) continue;
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+    expect(await image.evaluate((element) => element.currentSrc)).toMatch(/\.webp$/);
+    await link.focus();
+    await expect(link).toBeFocused();
   }
   await page.locator(".showcase .screenshot-link").first().press("Enter");
-  await expect(page).toHaveURL(/\/assets\/screenshots\/moguri-autonomy\.png$/);
+  await expect(page).toHaveURL(/\/assets\/screenshots\/moguri-code-change\.png$/);
 });
