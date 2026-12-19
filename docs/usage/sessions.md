@@ -176,6 +176,23 @@ Nothing runs until you turn an automation on, and Moguri must be running. A miss
 
 Script steps run the exact scripts in the project's repository trust on this Mac, without a model call, and ask for approval unless the captured autonomy approves automatically. They need Local, never fall back to another Env, and get no extra permissions. After a restart, nothing is replayed. [Implemented capabilities](../../vendor/moguri/docs/features.md) lists exactly what this release covers.
 
+## Wait for CI, a release, or a time
+
+Ask the agent to continue when CI is done, when a release is out, or "in 2 hours" or "tomorrow at 9". It registers a wait and ends its turn. Moguri then checks the actual source and resumes the chat with the result. You can also set a wait yourself:
+
+| Command | What it does |
+| --- | --- |
+| `/waits checks [PR, SHA or link] [note]` | Waits for CI on a pull request, commit, or the chat's branch. |
+| `/waits run ID or link [note]` | Waits for one workflow run. |
+| `/waits release [tag or link] [note]` | Waits for that release, or the next one. |
+| `/timer 2h check the deploy` | Resumes the chat then. `tomorrow 9:00` and `fri 18:30` also work. |
+
+**Automations / Waiting** lists every chat's waits with a link to the chat and **Cancel**. In the TUI, they are in **F9 / Automations**. Stopping or archiving a chat ends its waits.
+
+The chat gets each check's name, conclusion, and link. Failed, cancelled, skipped, and timed-out checks, and a commit without checks, are told apart. A source Moguri can't read never counts as a pass. Waiting for GitHub needs a Local chat; timers work in every chat. Moguri must be running: a timer that came due while it was closed fires once and says it is late.
+
+Messages show their time, and the day too after 24 hours. Choose the 12-hour or 24-hour clock under **Settings / Interface / Appearance / Clock**, or with `/clock 24h`.
+
 ## Continue interrupted chats
 
 Closing or quitting the desktop app saves unsent drafts and open queued-prompt edits first. When Moguri quits, restarts, or crashes while a chat is working, it records the running turn and the prompts that were waiting. Prompts you held stay held.
@@ -213,6 +230,8 @@ Use the Attach menu or an explicit typed picker. Prefixes stay literal until you
 | Issue or PR | `#NUMBER` in a project, or an explicit `owner/repo#NUMBER` |
 | GitHub file | Choose the explicit repository and file through the GitHub picker. |
 
+In the desktop app, a chip appears at once and loads in the background while you keep typing. You can cancel it, and choosing the same unchanged item twice keeps one copy.
+
 Captured context is immutable. Editing the original later does not change the saved attachment. Remove deletes draft context, not the original file or sent history.
 
 Folders, GitHub references, and session-text snapshots show a source preview and require the current digest before confirmation.
@@ -228,6 +247,8 @@ moguri context session SOURCE_SESSION_ID --session DESTINATION_SESSION_ID
 Text pastes over 50 logical lines become retained `paste_file` attachments, up to 128 KiB. Models receive a descriptor and use bounded approved reads. A failed save preserves unsent text.
 
 Images must be supported by the selected model. Unsupported image context blocks admission instead of silently dropping the image. Input images are bounded to 8 MiB and 16 million pixels. Folder capture is bounded to 200 UTF-8 files and 2 MiB, with ignore and protected-path rules.
+
+Click an image in the desktop app to open it. **Copy image** puts the image itself on the clipboard. An image you haven't sent yet also has **Mark up**, with a pen and an arrow in black or white. Saving replaces the attachment, not the original file.
 
 ## Read PDF, Word, and Excel files
 

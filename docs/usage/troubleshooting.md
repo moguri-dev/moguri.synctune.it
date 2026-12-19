@@ -167,7 +167,7 @@ Remote access forwarding, resource grants, and each actual call approval are sep
 
 ## Dictation and device errors
 
-Confirm explicit model/runtime setup and OS microphone permission. Wait for Recording before speaking.
+Confirm explicit model/runtime setup and OS microphone permission. Wait for Listening before speaking. Bluetooth headsets take longer to open.
 
 The microphone button is click-to-start/click-to-finish. The default Ctrl+Space shortcut is held push-to-talk. Releasing the mouse is not the same as ending click-owned recording.
 
@@ -184,6 +184,10 @@ Do not delete `.moguri-dependencies-*` recovery paths blindly or force a cross-f
 Storage relocation keeps original resource roots and a retired database backup. An explicit `MOGURI_STATE_DIR` is not cleared automatically. Missing/corrupt locator metadata requires restoring the exact reviewed files, not recreating a stale writer.
 
 ## Report a problem
+
+Ask Moguri can help first. In an **ask Moguri** chat, describe what is wrong. It knows the docs and code of your installed version and reads redacted facts such as versions, queues, and recent failure codes, never your chats or files. If it looks like a bug, it drafts a report with the private values it recognizes replaced. Read and edit it, then choose **Open on GitHub**. Nothing is posted until you submit the issue there.
+
+When you write the report yourself:
 
 Include the installed build and platform, client type, profile scope, Env, error code, operation ID, and the steps that led to it. State whether the outcome is failed, partial, pending, or unknown.
 
