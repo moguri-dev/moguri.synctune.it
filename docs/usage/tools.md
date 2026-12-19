@@ -35,6 +35,16 @@ Rollback creates a new revert commit. It does not mean reset-hard, clean, stash,
 
 Local Git mutation adapters do not borrow a controller checkout for unsupported Remote, Sandbox, folder-group, or Home scopes.
 
+### Choose how pushes leave your Mac
+
+**Settings / Integrations / GitHub / Git pushes** sets the method for every push, by you or an agent:
+
+- **Git over SSH** (default) uses the SSH keys Git already uses.
+- **Git over HTTPS** uses Git's own credential helper.
+- **GitHub CLI (gh)** pushes over HTTPS with the account you signed in to with `gh`.
+
+A project can choose its own. Moguri doesn't change the repository's configuration. If the method isn't set up, the push stops and says what is missing; it never tries another one. Projects that already pushed over HTTPS before you updated keep HTTPS.
+
 ## GitHub issues and pull requests
 
 Authenticate the GitHub CLI yourself when you want authenticated project operations. Copilot login and the optional update token are separate credentials.
@@ -241,7 +251,7 @@ Open **Settings / Interface / Voice dictation**, review the model license/runtim
 
 In the desktop:
 
-- Hold Ctrl+Space, wait for Recording, speak, then release.
+- Hold Ctrl+Space, speak once the composer says Listening, then release. The microphone opens with the keypress, and audio is kept while the speech model loads.
 - The microphone button uses two clicks, once to record and once to finish.
 - Recognized text goes into the owning draft and is not sent automatically.
 - Shortcut toggle mode is a separate setting from the button's behavior.
@@ -266,6 +276,10 @@ No missing-runtime or failed-recognition case silently falls back to cloud trans
 Appearance supports Dark, Light, System, and the shared palette presets. Text/JSON settings need Save; autosaved toggles do not save unrelated text edits.
 
 System-prompt edits require the displayed risk acknowledgement and affect later turns. They do not grant permissions or alter a running turn's recorded prompt.
+
+**Settings / General / Settings file** keeps every setting in `~/.moguri/settings.json`. On a new Mac, copy that file to `~/.moguri` before Moguri's first start, or use **Import** and review it. API keys, sign-ins, and phone pairings are never in the file.
+
+**Settings / Instructions / User guidance / Instructions from Git** keeps your main instructions equal to one file of a Git repository. Offline, the last copy stays in use.
 
 In-app and OS notifications have separate settings. Marking attention read does not answer a question, approve a tool, resume work, or clear the underlying failure.
 
