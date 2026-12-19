@@ -81,11 +81,9 @@ export function cards(route, titles, section, group) {
   }).join("\n")}</div>`;
 }
 
-// A pending screenshot renders nothing, so its copy stands alone until the capture is synced.
 export function screenshotFigure(name, { root, record, eager = false }) {
   const shot = screenshots.find((item) => item.name === name);
   if (!shot) throw new Error(`Unknown screenshot: ${name}`);
-  if (shot.pending) return "";
   const [wide, narrow] = screenshotFiles(shot).map(({ png, suffix }) => {
     const size = record.screenshots.files[png];
     if (!size) throw new Error(`${png} is missing from vendor/moguri/SOURCE.json. Run the Moguri sync.`);
@@ -96,12 +94,12 @@ export function screenshotFigure(name, { root, record, eager = false }) {
     `<source type="image/webp" srcset="${wide.webp}" width="${wide.width}" height="${wide.height}">`,
   ].join("");
   const loading = eager ? 'fetchpriority="high"' : 'loading="lazy"';
-  return `<figure class="screenshot">
+  return `<figure class="screenshot screenshot-${name}">
       <a class="screenshot-link" href="${wide.png}">
         <picture>${sources}<img src="${wide.png}" width="${wide.width}" height="${wide.height}" ${loading} decoding="async" alt="${escapeHtml(shot.alt)}"></picture>
         <span class="visually-hidden">Open the full-size screenshot</span>
       </a>
-      <figcaption><strong>${escapeHtml(shot.title)}.</strong> Moguri ${escapeHtml(record.screenshots.version)} desktop app with generated test data.</figcaption>
+      <figcaption><strong>${escapeHtml(shot.title)}.</strong> Moguri ${escapeHtml(record.screenshots.version)} ${escapeHtml(shot.client)}, invented project.</figcaption>
     </figure>`;
 }
 

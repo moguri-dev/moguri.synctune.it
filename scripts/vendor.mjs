@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { canonicalPages, publishedScreenshots, screenshotFiles } from "./catalogue.mjs";
+import { canonicalPages, screenshotFiles, screenshots } from "./catalogue.mjs";
 
 // Reads vendor/moguri/SOURCE.json and proves the synced files are unchanged and complete.
 export async function readVendor(root) {
@@ -17,7 +17,7 @@ export async function readVendor(root) {
       throw new Error(`vendor/moguri/${file} was edited after syncing. Change it in the Moguri repository and sync again.`);
     }
   }
-  const shots = publishedScreenshots.flatMap((shot) => screenshotFiles(shot).map((file) => file.png)).sort();
+  const shots = screenshots.flatMap((shot) => screenshotFiles(shot).map((file) => file.png)).sort();
   if (JSON.stringify(shots) !== JSON.stringify(Object.keys(record.screenshots?.files ?? {}).sort())) {
     throw new Error("vendor/moguri/SOURCE.json doesn't list the catalogued screenshots. Run the Moguri sync.");
   }

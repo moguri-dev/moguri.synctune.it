@@ -1,25 +1,25 @@
 {
   "repository": "moguri-dev/moguri",
-  "ref": "main",
-  "commit": "e57db592eeb5174ba6f3c358c976ed7cafcd6282",
-  "version": "0.32.6",
+  "ref": "feat/moguri-0.34.0",
+  "commit": "012e4fa2edb41b7d11989ffa2b67734b068bf765",
+  "version": "0.34.0",
   "documents": {
-    "docs/installation.md": "930a5bcec3f399046abb74f1735e1a4dd45f0be5b68a3aa5fbbc44392f8752a7",
+    "docs/installation.md": "242c987982a19bfc4f05cd9b9f2c911ce86b71b85e6d9e654cbcb61d348404e4",
     "docs/settings/README.md": "bacc992c47d724801e2367e11f9594465d70055e66cbe370d7913cb1a6b2b7fa",
-    "docs/features.md": "6bc1f909b009919932a730ae3fffa265d1b328359f0952b324801e420e97e825",
-    "docs/remaining-milestone-gaps.md": "94a3bbae932539b71931d39f77d3294d94d138c0b99a1bc4b9bee42bac7ba9f7",
+    "docs/features.md": "00ea27df061ec23339fdcbe924805597c81a8410f9ffc61c2e145258772e41e2",
+    "docs/remaining-milestone-gaps.md": "3a818cf5c2a59e77aad3c7765b91fbf8277c4a74909e379f75692d6cd9e98282",
     "docs/vision.md": "3a3a7322ee79185f82d65e63e1e0e6e951bdddb2304fa94cddc945bbde6e4fa7",
     "docs/settings/general.md": "924106b2dcd598a35254a2d754ff817f8e4968a19732d547784bf1f227d0b333",
     "docs/settings/repositories.md": "24d003b6dbe27eb8a0588ed58d1eb171d9e9af3e95930ec32b076db051f12d17",
-    "docs/settings/project.md": "05f2e3a0c3ab321f1b8c06d87f8f5e142c73de0a0c50f3e69ada7ee2a3838192",
+    "docs/settings/project.md": "87cccdb48e5b1b775d2c7275083f31bfae817287bcdd93eecc4d4628f14e5162",
     "docs/settings/providers.md": "76d194f28a1c89244341e8edbba45c6e366d736e4056ef0dfc8578c48f3e7aaf",
     "docs/settings/local-models.md": "15338f7706de50ec128f596ba3259032056409267a0ed70be970c20a92683250",
     "docs/settings/kupo-routing.md": "c93e101d4f54f37415a6af32f8d7b62b4d1ce6e6d100bd66151fdbbcab78a82b",
     "docs/settings/decision-providers.md": "c47b3b74489c7a01982035dd3d29fd8c774f38a6d13b4b9751e9e8e060ac5517",
-    "docs/settings/github-workflows.md": "fa2d9f1cffc832cae198390543c1c6d7a23c13d4bc5929087faf3773e6e61c53",
+    "docs/settings/github-workflows.md": "627ab5b8b52d3cd7bc6606b255f74312856515ce89c64828326411ec96d9798c",
     "docs/settings/linear-workflows.md": "4bf94a767fdf4d8dffac681f43f0449e68039cfb4d0871d4ecd904dc73df6184",
     "docs/settings/mcp-gateway.md": "26db54569882c80027d953f334518d60eae5072652270bc14311a49118b32566",
-    "docs/settings/phone.md": "a0b50f98efb96e863cfed7918c3ddf5acb24aecb420c94c4b170da34b564fbb1",
+    "docs/settings/phone.md": "8fa3802ef6679dbae3cddbe1611d1b9d5944aed316c59d66b3ea2b79afe35880",
     "docs/settings/sql-not-so-lite.md": "294df0a9c32f02ff90bfc9f55768583f9b8a58297ca791baedf12c41b10165b1",
     "docs/settings/stainless.md": "5ee2f3b30da0c985091690704a767c412138a78e0740642254bd86479dd0925c",
     "docs/settings/plugins.md": "f6bf00c83275ebd506d0f5c84b0ddd393d0c1d0c691ffb577d2fe61793cbdfec",
@@ -44,110 +44,103 @@
     "docs/settings/repository-memory.md": "db0361b029e1d0294afc35a5dbbb4322aa04b7ec7d12a89c9941e686146f00e7",
     "docs/settings/appearance.md": "20a24b3c036d86f1274a7da84f16ff6453465c5c1bf79463576beeafb594ac4e",
     "docs/settings/keyboard-shortcuts.md": "e8e29b6b51097c12429df708e5fa930f882ef920b79042ed299a8778a31d091b",
-    "docs/settings/voice-dictation.md": "9090ed616196b916c22b646edbf9346c2f5b81a87ae56006f9d6cf8d8d5af745",
+    "docs/settings/voice-dictation.md": "76549ef3b04540134011d557538ed9d9ebe29474201b06fd4a82586aaa5c24f5",
     "docs/settings/notifications.md": "eb8d6fd7d3e50d6b3ca3a700102df9d2ac62b528d3b8ef48fbdd3237ae88db72",
-    "docs/development.md": "0f72393a4ab80045846297330e5b27e0e78386553f6de9a2ff270f6ba8dcee1f",
+    "docs/development.md": "41d027ffa6032b3917cf1425fbad79edde82bfaa9764160eef20243a41105bfd",
     "CONTRIBUTING.md": "1eb7f2657d321fd7e15875dc5bb17f241e608e1c4caccc399867c0ffd65c9e85",
     "docs/architecture/overview.md": "e5d040f2fc62aad8ee367ee4a93c0b6b3d644ac46f34ea8ad65a8e52fab45d07",
-    "docs/sdk.md": "846b313b6b3516e43bcab28c371ba3c5a0251666358ad800bfc94241cf49027b",
-    "docs/implementation.md": "d9433bbc1c04d472e93fb95d0e6f9b2b548028e1b8e35a53e22451bd5e2ca9fc",
-    "docs/design.md": "78697dddc8c4ea75f08c12499c86dc6d6d5a4dca43efb862fb1942f0edc6db5c",
-    "docs/releasing.md": "8cec2d344c03c675382035ec08c7809978b15c7d01c669c2ddde1df248bb7264",
-    "docs/third-party.md": "a09b059296edd7eee3b2fff7b4895cf5a2af9813a66380feeceb102cf2163580",
+    "docs/sdk.md": "f5b36774355667e8d98e799b8f7be53fc83f5ac25a13cc3282817e0c10db56d0",
+    "docs/implementation.md": "128ca72c50e1ebacba3d07192e6ef06642f5325afb267d082bdc2a2613500a93",
+    "docs/design.md": "169d3ace0e799d0429e0548fb1a881c553393e67c1e88f3f50549ffbd44c46f8",
+    "docs/releasing.md": "506dc2518762e3065a42e1b43e996f0c76c9e256432f0ff9fb4c2a1501147d0f",
+    "docs/third-party.md": "06adf75b4200b9bdbac0728a3c388006f1f41dbb9e6a23df2343c139a41c3564",
     "SECURITY.md": "3ee98310f03bc0e2ef4abd1403882f1d0b158bec2894f433745e574ac75214df",
     "CODE_OF_CONDUCT.md": "f40e660b03db7ed3411c50c9fd580dfef2c185a670c442de004d39e172ea2303",
     "ACCESSIBILITY.md": "cc82265bd5705b3229c0b238e55bda3d93ce5aed1fdfacd7b5f8c77578a6c765",
     "LICENSE.md": "d4e58fcd027ba1c081f78ace027a1d3e52957cb74ee1587d82a41aef99e032ad"
   },
   "screenshots": {
-    "generator": "tests/e2e/design-captures.spec.ts",
+    "generator": "tests/e2e/website-captures.spec.ts",
     "fixtures": "generated",
-    "commit": "71c87b1cb3083902fc57b1ea111793f327e2cd45",
-    "version": "0.32.0-beta.3",
+    "commit": "012e4fa2edb41b7d11989ffa2b67734b068bf765",
+    "version": "0.34.0",
     "files": {
-      "assets/screenshots/moguri-conversation.png": {
-        "capture": "after-conversation-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "6a4e5502591a0096e82616813d876f9085495935a4f7a6806e7013690b902e38",
-        "webp": "dacb4c7ee77652931d87292665f5cda1a83a0b7f7b567f5fdc81d6144038a695"
-      },
-      "assets/screenshots/moguri-conversation-narrow.png": {
-        "capture": "after-conversation-760.png",
-        "width": 760,
-        "height": 800,
-        "sha256": "9becc9723485f5950e3eb3650e658409af6fc6e91fbee994e000856dcb1bbdd6",
-        "webp": "09f2c00857486b216cd6c2bc62517d2c54aa8216c66a50940541b04ea78f610c"
-      },
       "assets/screenshots/moguri-approval.png": {
-        "capture": "after-approval-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "3a847a19295776c30afee969abd1d9f87712f21937698cce88c898e2387fcd41",
-        "webp": "3821f2b2cf694abf25bf9a4cc0a16fa3124c834691f66be88f8399d02e2cb432"
+        "capture": "approval.png",
+        "width": 2560,
+        "height": 1600,
+        "sha256": "00b9de5e77b52dbed8efb485e892be6ed8362f5a0be972e6b0af8a520a4e62f1",
+        "webp": "99004085dad40f85b8376cde121be61cab272c04093c02389d1a10522bc61d80"
       },
       "assets/screenshots/moguri-approval-narrow.png": {
-        "capture": "after-approval-760.png",
-        "width": 760,
-        "height": 800,
-        "sha256": "11277f948e9c84653c00c5575ee11d01f35efe6038276527138716c21876c699",
-        "webp": "c0554d2aed3a585ecc3002f07c6aeee97e0719f270da9d2b08cf9249210ffce5"
+        "capture": "approval-narrow.png",
+        "width": 1120,
+        "height": 1800,
+        "sha256": "6303c9bc54ff62f5a0fc293e2c73c541d0016eb89a76dc61a809561b7a4ba213",
+        "webp": "95ae1f35641494bee5eb2f9fa0cad775468f61a497c7b44219d49857f08a8832"
+      },
+      "assets/screenshots/moguri-conversation.png": {
+        "capture": "conversation.png",
+        "width": 2560,
+        "height": 1600,
+        "sha256": "47bfce560678f126126dbe831515869208177084dcac01718d3dd5245ccc0174",
+        "webp": "97ff19ab9ab42e4abe2e926bc1b806d5eb848b2e05a89a4edeb4ca6325535a9a"
+      },
+      "assets/screenshots/moguri-terminal.png": {
+        "capture": "terminal.png",
+        "width": 2054,
+        "height": 1424,
+        "sha256": "50913a825dea8d06aa378b26c0bcc4a117bb5766b1984b614b1f2c9d1de4a0cd",
+        "webp": "e5b952dde07fba7f36d47eb37a79bbcc942ff11087cc15086bfa80f1f80976d7"
+      },
+      "assets/screenshots/moguri-phone.png": {
+        "capture": "phone-approval.png",
+        "width": 1170,
+        "height": 2532,
+        "sha256": "142d2055d307e17534e77ca9800989fff104d046a36cc15795832777bcc6b78f",
+        "webp": "8ae4bb54109445a909310922fbae7a32e2f3664f3841ff3111a8eb4685910d09"
       },
       "assets/screenshots/moguri-autonomy.png": {
-        "capture": "after-composer-popover-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "cfebb13e27a24fbfa3392d1d612122a43930971843389a490c76ee8a8ffa4d52",
-        "webp": "79e504105e83c40927edb3cc68614b62deff17930edaeb1ed236e4e8338ba2c9"
+        "capture": "autonomy.png",
+        "width": 2560,
+        "height": 1600,
+        "sha256": "8fe8cd06fc3fe20562dac41a8fdc2c79ce0147b8326a49972b0f3be39a7f5e76",
+        "webp": "3245ec5d0964dec317b9b6f6ce0bafbe4af4ece578bb5cc774ca5198a037c59c"
       },
       "assets/screenshots/moguri-code-change.png": {
-        "capture": "after-code-change-diff-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "9ae137bea7f97272f8e73e92076221980daac5f55cf68887d98b31cf162f33a9",
-        "webp": "8dc19fd6556ad2a4365d4de4f2213a0129d8b6368078288e9498f5831d5449c9"
+        "capture": "light.png",
+        "width": 2560,
+        "height": 1600,
+        "sha256": "1a5cef6f93035c4a111792979a4d83f322c2455cbfd0d8208a1331704e8ad41a",
+        "webp": "0bf508a62ff9ca3698866dbb79da32cd173b505155ff07816c17ad2a9409fa68"
       },
-      "assets/screenshots/moguri-settings.png": {
-        "capture": "after-settings-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "1baf0f1b35e8ba6b4a4dcd5af7abf8242dab7962cfae337682da1d09d18a63ae",
-        "webp": "baaac4a33c8d5ebf8a6b59958f73437aa9fd2d43baac6acb41078c264e4ab04a"
+      "assets/screenshots/moguri-waiting.png": {
+        "capture": "waiting.png",
+        "width": 1920,
+        "height": 1200,
+        "sha256": "391183fc699a733aeac84493e9c5ff4d591795f8e1d870e35f7cd50ee5b61b91",
+        "webp": "631da7e47a5cbd9f5b30ac1fde98679abfef542aff7f76969a5b97e054703048"
       },
-      "assets/screenshots/moguri-analytics.png": {
-        "capture": "after-analytics-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "c595bfcbfc42206bab944c8a9e92b0212fb807db1a867507e275f9d2a07a9f1c",
-        "webp": "600b3ed4144313195e21a28479a27d36f85c84cd223d971e7e029909f2e3bd61"
+      "assets/screenshots/moguri-markup.png": {
+        "capture": "markup.png",
+        "width": 2560,
+        "height": 1600,
+        "sha256": "e1ba424e342357a4f039768512e2aa12911bc0f28f80b168585dd18b78dd3733",
+        "webp": "4db44484ee2dd1ee4653829d539454db3d6a89eda730b7785d5aaaaafa8a38e4"
       },
-      "assets/screenshots/moguri-automations.png": {
-        "capture": "after-automations-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "a86437ff9b4adf8d88b30ea798892b2ae78493796e1242b50294789c0f34b0a1",
-        "webp": "6736e363372e339804270faac12b6e43889c4fae9d54364ced60068c60d98d02"
+      "assets/screenshots/moguri-group-overview.png": {
+        "capture": "group-overview.png",
+        "width": 1920,
+        "height": 1200,
+        "sha256": "870cec1c366cc574260d8b58cdd05e292a71719806ada9f7195389cdf4d970e3",
+        "webp": "4ab3a0a782b17c1f6909a132ec5bcc5df21ced56ba47f5d37a353852b56b1639"
       },
-      "assets/screenshots/moguri-palette.png": {
-        "capture": "after-palette-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "1b63ffb7f267d32a210f841e950bf47e4fbfc9a0aa78809baf20ef87d3be1b0b",
-        "webp": "289f38b0da4c57badc3fb7a8fbea485e7f7d2ffa7d904866d2505052470be8ca"
-      },
-      "assets/screenshots/moguri-start.png": {
-        "capture": "after-start-1280.png",
-        "width": 1280,
-        "height": 800,
-        "sha256": "dc3cd170fd52873c1691dddad8f48c865852ee43b3f2aa0ba0c5f1b8143e53a4",
-        "webp": "54338a58103027e7184701e0beacbd0059ace37ec6907bfdf809b02c4ba5d07e"
-      },
-      "assets/screenshots/moguri-start-narrow.png": {
-        "capture": "after-start-760.png",
-        "width": 760,
-        "height": 800,
-        "sha256": "06e65bde20e88120a2e011273110d41e2e81ee406b885026a0ad813a7ddf9df5",
-        "webp": "3249fcf1a62064a5b42b01eda8ff1309937027c673b6f67df14ab33ba4f28330"
+      "assets/screenshots/moguri-live.png": {
+        "capture": "live.png",
+        "width": 1920,
+        "height": 1200,
+        "sha256": "8958a1d34a81e7593b1628d95ff162fcc94dba674a65699847a14cf3cf6cebda",
+        "webp": "fb0bdfc7e2ace9ce512cd72ee1d0c6840e8b0090cb7d218e8c8c54e73fa89f5e"
       }
     }
   }

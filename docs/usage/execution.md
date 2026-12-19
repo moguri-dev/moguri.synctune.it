@@ -131,7 +131,7 @@ Files, Changes, and Plan use the real SSH root. Remote user terminals also keep 
 
 ## Set up Sandbox
 
-Managed setup currently targets supported Apple-silicon macOS with Apple Containerization. The app bundles SendBox 0.2.4 and a compatible pinned Linux worker image.
+Managed setup currently targets supported Apple-silicon macOS with Apple Containerization. The app bundles SendBox 0.2.7 and a compatible pinned Linux worker image.
 
 1. Choose Sandbox in Env.
 2. Review Set up SendBox, including workspace and network policy.
@@ -143,7 +143,7 @@ You do not need to run a container build or paste image digests for managed setu
 
 Current physical validation still catches intermittent guest-supervisor startup failures. Historical successful runs or an enabled setting do not qualify every new launch. Unsupported prerequisites and failed checks block work without a Local fallback.
 
-SendBox 0.2.4's default GitHub grant includes GitHub Meta domains and IP ranges, including shared-cloud infrastructure. That is broader than exact-host-only networking and is disclosed during setup. Provider access, tool permissions, and runtime readiness are still separate checks.
+SendBox 0.2.7's default GitHub grant includes GitHub Meta domains and IP ranges, including shared-cloud infrastructure. That is broader than exact-host-only networking and is disclosed during setup. Provider access, tool permissions, and runtime readiness are still separate checks.
 
 ```sh
 moguri sandbox status

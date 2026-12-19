@@ -69,6 +69,8 @@ content growth or a window resize alone never stops following.
 Code stays selectable and horizontally scrollable.
 Fenced code uses a quiet language caption with a stable exact-copy action
 outside its keyboard-scrollable source. Inline code stays ordinary text.
+Assistant shell blocks add a play-icon **Run in terminal** action before Copy;
+a leading `cd` shows a full-width "Moves the terminal to" note in the caption.
 Activity disclosures retain their chevrons at rest so inspection does not depend
 on discovering a hover state.
 
@@ -121,7 +123,7 @@ Every Settings page follows one anatomy so pages read alike:
 | Element | Rule |
 | --- | --- |
 | Page title | Each page opens with its group name as the page title (22px). Every item is a section below it, separated by a divider, with its own 16px title; subsections are `h3`, detail groups `h4`/`h5`. |
-| Scope control | A section that acts on a chosen chat (Artifacts, Candidates, Sandbox, Skills) shows its source-chat select on its title row, right-aligned, like the Suggestions scope. It never sits above the title. |
+| Scope control | A section that acts on a chosen chat (Artifacts, Candidates, Sandbox, Skills) shows its source-chat select on its title row, right-aligned. It never sits above the title. |
 | Column | Fields, editors, cards, tables and warnings share one 850px column; running text keeps a 76ch measure. Single-line inputs and selects stop at 480px; text editors use the full column. |
 | Groups | A fieldset with a `legend` is a titled card (subtle surface, 10px radius; nested cards use the main surface). A fieldset without a legend is an invisible wrapper. A titled group that carries its own information button stays unboxed so the title lines up with the button. |
 | Disclosures | In Settings, every `details` is a bordered row: its label on the left and a visible Show/Hide pill on the right; the opened content sits inside the same card. Elsewhere disclosures use one rotating chevron, and rows with their own chevron or folder icon opt out. |
@@ -152,9 +154,9 @@ group headings or tabs.
 | --- | --- |
 | General | General, Repositories, Project |
 | Models | Providers, Local models, Kupo routing, Decision providers |
-| Integrations | GitHub, Linear, MCP gateway, sql-not-so-lite, Stainless, Plugins, Marketplace |
+| Integrations | GitHub, Linear, MCP gateway, sql-not-so-lite, Stainless, Phone, Plugins, Marketplace |
 | Boundaries | Guardrails, Sandbox, Remote SSH, Subagents, Scripts, Lifecycle hooks, Dependency cache |
-| Sessions | Startup defaults, Confirmations, Retention, Context compaction, Budgets, Artifacts, Candidates |
+| Sessions | Startup defaults, Confirmations, Worktrees, Video attachments, Retention, Context compaction, Budgets, Artifacts, Candidates |
 | Instructions | User guidance, System prompt, Skills, Knowledge tiers, Repository memory |
 | Interface | Appearance, Keyboard shortcuts, Voice dictation, Notifications |
 

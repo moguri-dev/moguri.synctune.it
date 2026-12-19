@@ -277,6 +277,8 @@ Appearance supports Dark, Light, System, and the shared palette presets. Text/JS
 
 System-prompt edits require the displayed risk acknowledgement and affect later turns. They do not grant permissions or alter a running turn's recorded prompt.
 
+### Settings file
+
 **Settings / General / Settings file** keeps every setting in `~/.moguri/settings.json`. On a new Mac, copy that file to `~/.moguri` before Moguri's first start, or use **Import** and review it. API keys, sign-ins, and phone pairings are never in the file.
 
 **Settings / Instructions / User guidance / Instructions from Git** keeps your main instructions equal to one file of a Git repository. Offline, the last copy stays in use.

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { canonicalPages, moguri, publishedScreenshots, screenshotFiles } from "./catalogue.mjs";
+import { canonicalPages, moguri, screenshotFiles, screenshots } from "./catalogue.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const usage = "Usage: node scripts/sync-moguri.mjs --source /absolute/moguri/checkout [--captures /absolute/capture/directory]";
@@ -68,7 +68,7 @@ try {
   staged.push(shots);
   const previous = JSON.parse(await readFile(join(root, "vendor/moguri/SOURCE.json"), "utf8"));
   const images = {};
-  for (const shot of publishedScreenshots) {
+  for (const shot of screenshots) {
     for (const { png, capture } of screenshotFiles(shot)) {
       const from = captures ? join(captures, capture) : join(root, png);
       const name = png.slice("assets/screenshots/".length);
@@ -91,7 +91,7 @@ try {
     commit,
     version,
     documents,
-    screenshots: { generator: "tests/e2e/design-captures.spec.ts", fixtures: "generated", ...capturedFrom, files: images },
+    screenshots: { generator: "tests/e2e/website-captures.spec.ts", fixtures: "generated", ...capturedFrom, files: images },
   };
   await writeFile(join(vendor, "SOURCE.json"), `${JSON.stringify(record, null, 2)}\n`);
 

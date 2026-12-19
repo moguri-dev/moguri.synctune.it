@@ -79,76 +79,81 @@ export const canonicalPages = [
 
 export const settingsMenu = settingsGroups;
 
-// Real desktop captures from Moguri's tests/e2e/design-captures.spec.ts (generated fixtures only).
+// Real captures from Moguri's tests/e2e/website-captures.spec.ts (one invented project).
+// Every capture shows the same invented project. `client` names the app in the caption.
 export const screenshots = [
   {
-    name: "conversation",
-    capture: "after-conversation-1280.png",
-    narrow: "after-conversation-760.png",
-    title: "Conversation and Insights",
-    alt: "Moguri desktop in dark mode. The session list is on the left, a completed generated conversation with a formatted reply and code block is in the center, and the Insights panel on the right shows Env Local, host execution not isolated, a generated model, Manual autonomy, an Unlimited budget and the call's token usage.",
+    name: "approval",
+    capture: "approval.png",
+    narrow: "approval-narrow.png",
+    title: "A command waiting for approval",
+    client: "desktop app",
+    alt: "Moguri's desktop app with a session called Fix tide times after clock change. The agent has searched, read and edited src/tides.ts and now asks to run npm test. The card says the command runs on your Mac without sandbox isolation and offers Deny and Approve this action. A panel on the right lists the session's Env, Model, Autonomy and Budget.",
   },
   {
-    name: "approval",
-    capture: "after-approval-1280.png",
-    narrow: "after-approval-760.png",
-    title: "Tool approval",
-    alt: "A pending tool approval card in Moguri. It shows the exact command printf GENERATED_DESIGN_AUDIT, warns that it runs on your Mac without sandbox isolation, and offers an approval scope menu, Deny and Approve this action.",
+    name: "conversation",
+    capture: "conversation.png",
+    title: "The finished session",
+    client: "desktop app",
+    alt: "The same session in the desktop app after the command was allowed. The reply explains that stations stored a fixed offset from UTC, shows the one-line fix and suggests adding a July test. The Insights panel lists five model calls and their token use.",
+  },
+  {
+    name: "terminal",
+    capture: "terminal.png",
+    title: "The same approval in the terminal",
+    client: "terminal UI",
+    alt: "Moguri's terminal UI showing the same session. The steps so far are listed above a yellow box that says Approval required, run_command, npm test, unsandboxed Local, with the keys to approve or deny. Env, model, autonomy and budget are on the bottom line.",
+  },
+  {
+    name: "phone",
+    capture: "phone-approval.png",
+    title: "The same approval on a phone",
+    client: "phone client",
+    alt: "Moguri's phone client showing the same session. A card asks Allow run_command, with the command npm test, and has Allow once and Deny buttons. A note says a lasting permission rule can only be saved on your computer.",
   },
   {
     name: "autonomy",
-    capture: "after-composer-popover-1280.png",
+    capture: "autonomy.png",
     title: "Autonomy levels",
+    client: "desktop app",
     alt: "The composer's Autonomy menu in Moguri with Manual selected, plus Guided, Autonomous and a disabled Autopilot option. A note says Autonomous and Autopilot are unattended, and hard deny rules, read-only mode, environment policy and budgets still apply.",
   },
   {
     name: "code-change",
-    capture: "after-code-change-diff-1280.png",
-    title: "Code change panel",
-    alt: "Moguri's Code change panel showing a generated fixture repository's workspace diff: one modified file with a removed line and two added lines, and an option to link or open a pull request.",
+    capture: "light.png",
+    title: "Code change panel, light theme",
+    client: "desktop app",
+    alt: "The desktop app in its light theme with the Code change panel open beside the conversation. It shows the session's own branch, one modified file and a diff that replaces a fixed UTC offset with the station's time zone, three lines added and six removed.",
   },
   {
-    name: "settings",
-    capture: "after-settings-1280.png",
-    title: "Settings",
-    alt: "Moguri Settings with a search box and the General, Models, Integrations, Boundaries, Sessions, Instructions and Interface groups on the left, and the Interface page open with Appearance, Keyboard shortcuts, Voice dictation and Notifications sections.",
+    name: "waiting",
+    capture: "waiting.png",
+    title: "Waits and automations",
+    client: "desktop app",
+    alt: "Moguri's Automations page. Under Waiting, a session waits for a workflow run with one of two jobs finished, and for a timer due in two hours. Each can be cancelled. Below them is the Recurring automations section with a New automation button.",
   },
   {
-    name: "analytics",
-    capture: "after-analytics-1280.png",
-    title: "Dashboard analytics",
-    alt: "The Moguri Dashboard's Analytics tab with live counters, a generated session and a zoomable timeline of prompts and answers, kept in memory for one hour.",
+    name: "markup",
+    capture: "markup.png",
+    title: "Image markup",
+    client: "desktop app",
+    alt: "An attached screenshot of an invented tide timetable open in Moguri's image viewer. A black pen circle marks the wrong high tide time, 05:40. Pen, arrow, color and undo tools sit at the bottom left, with Cancel and Save on the right.",
   },
   {
-    name: "automations",
-    capture: "after-automations-1280.png",
-    title: "Automations",
-    alt: "Moguri's Automations page with a New automation button and recurring automations, the optional repeated-task tool check with its schedule, and one-time scheduled prompts. Each run starts a new chat with the captured model, Env, autonomy and budget.",
+    name: "group-overview",
+    capture: "group-overview.png",
+    title: "Session group overview",
+    client: "desktop app",
+    alt: "The overview of a session group called Release 2.4 with four chats. Each row shows its status, running time, tokens and estimated cost, with totals at the bottom and buttons to close the overview or stop the group.",
   },
   {
-    name: "palette",
-    capture: "after-palette-1280.png",
-    title: "Command palette",
-    alt: "Moguri's command palette listing commands such as Start a chat or project, Connect GitHub Copilot, Settings and editable system prompt, and Shared dependency cache.",
+    name: "live",
+    capture: "live.png",
+    title: "Live timeline",
+    client: "desktop app",
+    alt: "The Live page of Moguri's Dashboard. It lists four recent sessions and draws one of them as a timeline with rows for prompts, answers and commands, with filters that count each kind of event.",
   },
-  {
-    name: "start",
-    capture: "after-start-1280.png",
-    narrow: "after-start-760.png",
-    title: "New session",
-    alt: "A new, empty Moguri session asking What are we working on?, with Local execution, Manual approvals and durable history noted under the prompt box.",
-  },
-  // Pending: captures of the current app, generated data only, arriving under docs/assets/website/
-  // in moguri-dev/moguri#147. Until then the page shows the copy without an image. To publish one,
-  // set `capture` to its file name, write `alt` from the actual image, remove `pending` and sync.
-  { name: "harnesses", capture: "harnesses.png", title: "Agent harnesses", pending: true },
-  { name: "ask-moguri", capture: "ask-moguri.png", title: "Ask Moguri", pending: true },
-  { name: "play", capture: "play.png", title: "Play button and project scripts", pending: true },
-  { name: "group-overview", capture: "group-overview.png", title: "Session group overview", pending: true },
-  { name: "dashboard", capture: "dashboard.png", title: "Dashboard overview", pending: true },
 ];
-
-export const publishedScreenshots = screenshots.filter((shot) => !shot.pending);
 
 // The PNG files of one screenshot (wide, then narrow) and the capture each comes from.
 export const screenshotFiles = (shot) => [[shot.capture, ""], [shot.narrow, "-narrow"]]

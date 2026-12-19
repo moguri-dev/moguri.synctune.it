@@ -13,7 +13,7 @@ checks. Marked is a build-time dev dependency that renders Markdown.
 | `docs/layout.html` | The page shell for every Markdown page |
 | `vendor/moguri/` | Moguri's own documents, synced unchanged. Never edit these by hand |
 | `vendor/moguri/SOURCE.json` | The source repository, commit, version and SHA-256 of every synced file and screenshot |
-| `assets/screenshots/` | Real desktop captures from Moguri's design-capture test, each as a PNG plus a smaller WebP copy |
+| `assets/screenshots/` | Real captures of the desktop app, the terminal UI and the phone client from Moguri's website-capture test, each as a PNG plus a smaller WebP copy |
 | `data/releases.json` | Published desktop releases and npm packages. Download links and package versions come only from here |
 | `scripts/catalogue.mjs` | The single list of pages, routes, synced documents, screenshots and private repositories |
 | `scripts/build.mjs` | Builds `dist/` and fails on any broken local link or anchor |
@@ -63,12 +63,12 @@ npm run check:links
 
 `npm test` checks JavaScript syntax, builds the site and runs the Node tests:
 page structure and metadata, every local link and anchor (using clean URLs),
-the sitemap, the beta status line (only the phone client may be called alpha), pending screenshots, source notes on synced pages, the download
+the sitemap, the beta status line (only the phone client may be called alpha), source notes on synced pages, the download
 page's release assets and install commands, the Markdown renderer, release and
 package rendering, and the integrity of `vendor/moguri/` against `SOURCE.json`.
 
 `npm run test:browser` starts its own loopback preview on port 4187. It checks
-keyboard navigation, the interface tabs, the docs sidebars, layouts from 320px
+keyboard navigation, the session controls, the interface tabs, the docs sidebars, layouts from 320px
 to 2560px without overflow or overlapping controls, no-JavaScript fallbacks,
 reduced motion, screenshots, HTTP errors, and axe WCAG 2.2 AA rules on every
 page. It needs Playwright's headless Chromium once:
@@ -94,18 +94,17 @@ Building Moguri installs `@moguri-dev/sdk` and `@moguri-dev/tui` from GitHub
 Packages, so `~/.npmrc` needs a classic GitHub token with `read:packages`:
 
 ```sh
-# In the Moguri checkout: build once, then capture the desktop app with generated fixtures.
+# In the Moguri checkout: build once, then capture the app, the terminal UI and the phone client (needs tmux).
 npm ci && npm run build
-MOGURI_DESIGN_CAPTURE_DIR=/absolute/captures MOGURI_DESIGN_CAPTURE_PREFIX=after \
-  npx playwright test tests/e2e/design-captures.spec.ts
+MOGURI_WEBSITE_CAPTURE_DIR=/absolute/captures npx playwright test tests/e2e/website-captures.spec.ts
 
 # In this repository:
 npm run sync:moguri -- --source /absolute/moguri --captures /absolute/captures
 npm test
 ```
 
-The capture test runs hidden Electron windows on macOS with generated
-projects, conversations and models only. Use captures made from the same
+The capture test runs a hidden window on macOS with one invented project and a
+scripted model. Use captures made from the same
 checkout you sync. The sync refuses uncommitted changes to synced files,
 replaces `vendor/moguri/` and `assets/screenshots/` as a whole and records the
 commit and hashes. Review the new screenshots for personal data before
@@ -119,12 +118,7 @@ they were captured from. Every sync writes a WebP copy of each PNG with
 
 To publish another Moguri document, add it to `canonicalPages` in
 `scripts/catalogue.mjs` and sync again. To add a screenshot, add it to
-`screenshots` with descriptive alt text and sync again.
-
-A `screenshots` entry marked `pending: true` has no image yet: its
-`{{SCREENSHOT:name}}` marker renders nothing, and the feature's copy shows as a
-card. To publish it, set `capture` to the file name in the capture folder, write
-`alt` from the actual image, remove `pending` and sync with `--captures`.
+`screenshots` with its client and descriptive alt text and sync again.
 
 Links in synced documents are rewritten to their published pages. A link to a
 Moguri file that this site doesn't publish opens that file on GitHub at the
@@ -147,10 +141,10 @@ GitHub, add it at the top of `releases`, or update the package's `version` and
 {
   "repository": "moguri-dev/moguri",
   "releases": [
-    { "version": "0.33.0", "date": "2026-12-01", "prerelease": false }
+    { "version": "0.34.0", "date": "2026-12-19", "prerelease": false }
   ],
   "packages": [
-    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.33.0", "date": "2026-12-01", "prerelease": false }
+    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.34.0", "date": "2026-12-19", "prerelease": false }
   ]
 }
 ```
@@ -164,6 +158,13 @@ contract in `scripts/catalogue.mjs` (`releaseAssets`). Templates show a
 package's version with `{{PACKAGE:@moguri-dev/tui}}`, so install commands never
 hard-code one. With an empty `releases` array, the download page shows "No
 public release yet" instead of download links.
+
+## Homepage copy
+
+The homepage, the download page and their metadata don't name other coding
+agents. Describe what Moguri does and link to the provider and harness lists in
+the docs, which name the integrations people need to set up. The session
+controls section must match `docs/usage/execution.md`.
 
 ## Writing guides
 
@@ -207,6 +208,4 @@ The mascot, wordmark, icons, social card, colors and typefaces come from
 Synctune's approved Moguri branding and are copied without modification.
 Typography: Outfit for headings, Work Sans for body text and Geist Mono for
 small technical labels. Fonts are self-hosted; keep the SIL Open Font License
-notices in `assets/fonts/licenses/`. The terminal preview on the landing page
-is an illustration and the SDK view is a diagram; every other product image is
-a real capture.
+notices in `assets/fonts/licenses/`. Every product image is a real capture.
