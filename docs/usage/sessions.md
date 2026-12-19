@@ -289,6 +289,8 @@ Exports create a new private file rather than overwriting a different existing f
 
 The User terminal is your console. Agent terminal shows the agent's approved commands and output. The agent does not read private User or Global console buffers automatically.
 
+When an agent reply has a shell code block (`bash`, `sh`, `zsh`, `shell`, `console` or `terminal`), its **Run in terminal** play button opens this chat's User terminal and types the command there as if you had typed it. It runs in that console's current folder. A block that starts with `cd <dir>` says it moves the terminal to that folder, and the console stays there afterwards. Archived chats have no Run button.
+
 Hiding Terminal does not close its shell. Use Close terminal to stop the owned console. A service restart can reattach an authenticated console without replaying input; ordinary service stop closes known owned groups.
 
 ## Archive, delete, and recover
