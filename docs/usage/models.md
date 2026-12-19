@@ -30,6 +30,12 @@ An agent harness runs a coding agent you already installed inside a Moguri chat,
 
 Harnesses are off by default. Turn one on under **Settings / Models / Providers**, then refresh models and pick it in the Model control. Moguri never installs a harness or reads its credentials. Each tool call the agent asks for needs a Moguri approval, and anything it runs without asking is checked against your policy afterwards. Harnesses run Local only, with the Unlimited budget and no Kupo roles. See [Agent harnesses](../../vendor/moguri/docs/settings/providers.md#agent-harnesses).
 
+### See what is left of your plans
+
+The circle next to the profile name shows how much is left of the subscriptions you are signed in to. Click it for each plan's limits, reset times, and when they were reported. `/usage` shows the same in any chat and the TUI, and `/usage warn 90` changes when it turns yellow.
+
+Codex reports its limits when you open or refresh the details. Claude Code reports only while Claude Agent works, often without a percentage. Antigravity gives a text report. Gemini CLI, GitHub Copilot, and ChatGPT report no limits to Moguri, and a plan that reports nothing shows as unknown. An API key has no plan limit.
+
 ## Enable providers and exact sources
 
 **Settings / Models / Providers** can disable providers or individual models while retaining configuration and credentials.

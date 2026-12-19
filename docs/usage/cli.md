@@ -182,7 +182,7 @@ Do not infer a standalone `moguri git` interface from the slash name.
 | `hooks`, `marketplace` | Reviewed disabled imports and committed catalogue/bundle operations. |
 | `cache` | Exact lock inspection, integrity/advisory preparation, script-free install, registry management, and stdin credentials. |
 | `repository` | Explicit root-bound metadata preview/refresh/state/clear and exact observation stop. |
-| `metachat`, `suggestions`, `configuration` | Reviewed settings help, scoped suggestions, and human-approved exact proposals. |
+| `metachat`, `suggestions`, `configuration` | Reviewed settings help, the review of past prompts, and human-approved exact proposals. |
 | `attention` | Read acknowledgement, not question answering or tool approval. |
 | `service` | Explicit `restart`, `stop`, or `info`. `info` can start a service. |
 | `runtime`, `storage` | State and owned power status, reviewed store relocation, and explicit power retry. |
@@ -215,8 +215,8 @@ In a composer, type `/` to view built-ins and enabled skills. Selection fills or
 | --- | --- |
 | Navigation | `/session`, `/sessions`, `/work-items`, `/code-requests`, `/sidebar`, `/settings`, `/profiles` |
 | Chats | `/new`, `/open`, `/rename`, `/read-only`, `/agent`, `/side`, `/subsession` |
-| Prompts | `/queue`, `/run`, `/steer`, `/interrupt`, `/resume`, `/stop`, `/copy`, `/question`, `/automations`, `/interrupted` |
-| Models | `/connect`, `/models`, `/model`, `/model-settings`, `/thinking`, `/effort`, `/context-window`, `/kupo` |
+| Prompts | `/queue`, `/run`, `/steer`, `/interrupt`, `/resume`, `/stop`, `/copy`, `/question`, `/automations`, `/waits`, `/timer`, `/interrupted` |
+| Models | `/connect`, `/models`, `/model`, `/model-settings`, `/thinking`, `/effort`, `/context-window`, `/kupo`, `/usage` |
 | Review workflows | `/review`, `/security`, `/performance`, `/debug`, `/impeccable`, `/continue`, `/orchestrate`, `/spawn`, `/spar`, `/critique` |
 | Files and documents | `/files`, `/file`, `/attach-file`, `/attach-image`, `/attach-folder`, `/attach-github`, `/attach-session`, `/attach-document`, `/documents`, `/document-read`, `/document-search` |
 | Access | `/approve`, `/approvals`, `/firewall`, `/mcp`, `/mcp-remote`, `/containment` |
