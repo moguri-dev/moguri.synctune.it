@@ -65,7 +65,7 @@ Inspection and reconciliation keep partial creation or removal visible. Do not a
 
 Drop a project onto the center of another project and name the folder. This changes navigation, not filesystem locations.
 
-**New chat** on the group starts one chat for all of its repositories. Each Git repository gets its own worktree on its own branch, so the agent can edit, commit and run commands in all of them without touching your checkouts. Two chats on the same group never share a worktree. The button says which repository blocks the chat if one isn't ready. Group chats run Local only.
+**New chat** on the group starts one chat for all of its repositories. Each Git repository gets its own worktree on its own branch, so the agent can edit, commit and run commands in all of them without touching your checkouts. Two chats on the same group never share a worktree. The chat opens right away: a repository's worktree is prepared just before the first message that names it, or for every repository when your first message names none, and the chat shows the progress. The button says which repository blocks the chat if one isn't ready. Group chats run Local only.
 
 Files and Terminal have a repository picker, and **Code change** lists every repository of the chat. All three follow the same choice. Work items and workspace plan files still need a chat on the individual project. Grouping does not combine MCP grants, memory, or hooks. A command must pass the deny rules of every repository in the chat.
 
