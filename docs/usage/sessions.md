@@ -65,9 +65,24 @@ Inspection and reconciliation keep partial creation or removal visible. Do not a
 
 Drop a project onto the center of another project and name the folder. This changes navigation, not filesystem locations.
 
-The folder's New action creates a chat with its member repositories captured explicitly. File, Changes, and Terminal views use repository pickers. They do not choose the first member or substitute a common parent directory.
+**New chat** on the group starts one chat for all of its repositories. Each Git repository gets its own worktree on its own branch, so the agent can edit, commit and run commands in all of them without touching your checkouts. Two chats on the same group never share a worktree. The button says which repository blocks the chat if one isn't ready. Group chats run Local only.
 
-Use an individual repository session for repository-specific PR, work-item, and workspace-plan operations. Grouping does not combine MCP grants, memory, hooks, or publication permissions.
+Files and Terminal have a repository picker, and **Code change** lists every repository of the chat. All three follow the same choice. Work items and workspace plan files still need a chat on the individual project. Grouping does not combine MCP grants, memory, or hooks. A command must pass the deny rules of every repository in the chat.
+
+## Open pull requests for a group chat
+
+1. Open **Code change** in the group chat. Each repository shows its branch and whether it has no changes, uncommitted changes, commits without a pull request, or a pull request.
+2. Commit what you want to publish, or ask the agent to. Repositories with uncommitted changes are left out, and the form names them.
+3. Select **Open draft pull requests...**, check each branch and base, and write a title and description.
+4. Select **Push and open**. Moguri opens one draft per repository and links them to each other.
+
+Run it again after more commits: a repository with an open pull request gets the new commits, never a second pull request. If one repository fails, the others still finish and the list says why. You merge each pull request yourself.
+
+In the TUI, `/pr` lists the repositories and `/pr open TITLE` opens the drafts. It stops before the first push if a changed repository has uncommitted work. `/diff REPOSITORY`, `/files REPOSITORY [PATH]` and `/file REPOSITORY PATH` read one of them.
+
+## Let one chat orchestrate a group
+
+Turn on **Orchestrate** in the menu of a Local chat in a project group, or send `/orchestrator on`. That chat can read the group's other chats and send them work. It can't stop, hold or resume them, or answer their questions and approvals. Each group has one orchestrator. `/orchestrator off` ends it.
 
 ## Choose a profile
 
@@ -280,7 +295,7 @@ A session group's overview shows each chat's status, running time, tokens and es
 
 **Stop group** first shows the exact chats it will stop, then stops each one through the ordinary stop path and reports each outcome. If the set of chats changed after you reviewed it, the stop is refused. Groups have no budget of their own and can't span projects.
 
-`/project-session PROJECT TASK` starts a linked child session in another project that the current session can message and wait for. When an agent wants to do the same, it always asks you first.
+`/project-session PROJECT TASK` starts a linked child session in another project that the current session can message and wait for. When an agent wants to do the same, it asks you first, unless your prompt names that project.
 
 Taggable `@` personas also run as linked subsessions. They start off; enable one under **Capabilities > Custom agents**, `/personas` or `moguri personas`, then tag it in a message. It runs under Manual autonomy and replies to the chat that tagged it.
 
