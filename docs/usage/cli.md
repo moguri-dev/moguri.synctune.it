@@ -245,7 +245,7 @@ In a composer, type `/` to view built-ins and enabled skills. Selection fills or
 | Review workflows | `/review`, `/security`, `/performance`, `/debug`, `/impeccable`, `/continue`, `/orchestrate`, `/spawn`, `/spar`, `/critique` |
 | Files and documents | `/files`, `/file`, `/attach-file`, `/attach-image`, `/attach-folder`, `/attach-github`, `/attach-session`, `/attach-document`, `/documents`, `/document-read`, `/document-search` |
 | Access | `/approve`, `/approvals`, `/firewall`, `/mcp`, `/mcp-remote`, `/containment` |
-| Work and integrations | `/git`, `/github`, `/linear`, `/kanban`, `/work-item`, `/continue-work`, `/workspace`, `/candidate`, `/compound` |
+| Work and integrations | `/git`, `/pr`, `/diff`, `/orchestrator`, `/github`, `/linear`, `/kanban`, `/work-item`, `/continue-work`, `/workspace`, `/candidate`, `/compound` |
 | Retained information | `/plan`, `/progress`, `/activity`, `/agent-terminal`, `/artifacts`, `/artifact`, `/dashboard`, `/budget`, `/repository` |
 | Optional capabilities | `/memory`, `/knowledge`, `/skills`, `/capability`, `/hooks`, `/marketplace`, `/cache`, `/compact` |
 
