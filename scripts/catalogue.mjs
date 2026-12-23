@@ -4,7 +4,7 @@
 export const origin = "https://moguri.synctune.it";
 
 // HTML page templates with {{MARKERS}}. Everything else under docs/ and developers/ is Markdown.
-export const templatePages = ["index.html", "download/index.html", "docs/index.html", "developers/index.html", "404.html"];
+export const templatePages = ["index.html", "download/index.html", "docs/index.html", "developers/index.html", "privacy.html", "404.html"];
 
 export const moguri = {
   repository: "moguri-dev/moguri",

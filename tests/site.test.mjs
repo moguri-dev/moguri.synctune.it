@@ -69,9 +69,9 @@ test("the link checker resolves clean URLs and reports missing files, anchors an
   assert.deepEqual([...externals.keys()], ["https://example.test/ok"]);
 });
 
-test("every page states the beta status and current version, and none still says alpha or preview", async () => {
+test("every product page states the beta status and current version, and none still says alpha or preview", async () => {
   const { version } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
-  for (const page of pages.filter((page) => page !== "404.html")) {
+  for (const page of pages.filter((page) => !["404.html", "privacy.html"].includes(page))) {
     const html = await read(page);
     assert.ok(html.includes(`macOS beta, ${version}`), `${page} doesn't state the beta status`);
     if (!canonicalPages.some((entry) => entry.route === page)) {
@@ -165,7 +165,7 @@ test("the sitemap and custom domain use the canonical website", async () => {
 test("the build excludes source, synced Markdown, data and dependencies", async () => {
   assert.deepEqual((await readdir(root)).sort(), [
     ".nojekyll", "404.html", "CNAME", "app.js", "assets", "developers", "docs", "download",
-    "index.html", "robots.txt", "sitemap.xml", "styles.css",
+    "index.html", "privacy.html", "robots.txt", "sitemap.xml", "styles.css",
   ]);
   for (const path of ["package.json", "README.md", "node_modules", ".git", "tests", "data", "vendor", "scripts", "docs/development.md", "docs/layout.html", "docs/usage"]) {
     await assert.rejects(access(new URL(path, root)), { code: "ENOENT" });

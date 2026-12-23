@@ -298,3 +298,7 @@ main:focus { outline: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.policy { padding-block: 3rem 5rem; }
+.policy h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -0.04em; }
+.policy h2 { margin-top: 2.25rem; font-size: 1.5rem; }
+.policy p { max-width: 65ch; margin-top: 1rem; }
