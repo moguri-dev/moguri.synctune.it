@@ -99,7 +99,7 @@ export function screenshotFigure(name, { root, record, eager = false }) {
         <picture>${sources}<img src="${wide.png}" width="${wide.width}" height="${wide.height}" ${loading} decoding="async" alt="${escapeHtml(shot.alt)}"></picture>
         <span class="visually-hidden">Open the full-size screenshot</span>
       </a>
-      <figcaption><strong>${escapeHtml(shot.title)}.</strong> Moguri ${escapeHtml(record.screenshots.version)} ${escapeHtml(shot.client)}, invented project.</figcaption>
+      <figcaption><strong>${escapeHtml(shot.title)}.</strong></figcaption>
     </figure>`;
 }
 

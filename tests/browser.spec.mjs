@@ -168,8 +168,7 @@ test("the download page offers the latest release and is honest about first laun
 
 test("synced documents link their source and unpublished upstream files on GitHub", async ({ page }) => {
   await page.goto("/docs/installation");
-  await expect(page.getByRole("link", { name: "View it on GitHub" })).toHaveAttribute("href", `https://github.com/${source.repository}/blob/${source.commit}/docs/installation.md`);
-  await expect(page.getByText(/open them on GitHub at the same commit/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute("href", `https://github.com/${source.repository}/blob/${source.commit}/docs/installation.md`);
   await expect(page.locator(`.docs-content a[href^="https://github.com/${source.repository}/blob/${source.commit}/"]`).first()).toBeVisible();
   await page.goto("/");
   await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Source code" }).click();

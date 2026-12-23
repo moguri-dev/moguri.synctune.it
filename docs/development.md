@@ -63,7 +63,7 @@ npm run check:links
 
 `npm test` checks JavaScript syntax, builds the site and runs the Node tests:
 page structure and metadata, every local link and anchor (using clean URLs),
-the sitemap, the beta status line (only the phone client may be called alpha), source notes on synced pages, the download
+the sitemap, the beta status line (only the phone client may be called alpha), source links on synced pages, the download
 page's release assets and install commands, the Markdown renderer, release and
 package rendering, and the integrity of `vendor/moguri/` against `SOURCE.json`.
 
@@ -112,13 +112,12 @@ committing.
 
 To update only the documents, leave out `--captures`. The sync then keeps the
 current screenshots and records them under `screenshots.commit` and
-`screenshots.version` in `SOURCE.json`, so captions keep naming the version
-they were captured from. Every sync writes a WebP copy of each PNG with
+`screenshots.version` in `SOURCE.json`. Every sync writes a WebP copy of each PNG with
 `cwebp` (`brew install webp`); pages serve the WebP and fall back to the PNG.
 
 To publish another Moguri document, add it to `canonicalPages` in
 `scripts/catalogue.mjs` and sync again. To add a screenshot, add it to
-`screenshots` with its client and descriptive alt text and sync again.
+`screenshots` with a title and descriptive alt text and sync again.
 
 Links in synced documents are rewritten to their published pages. A link to a
 Moguri file that this site doesn't publish opens that file on GitHub at the

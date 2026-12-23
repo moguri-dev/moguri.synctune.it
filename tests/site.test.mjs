@@ -100,12 +100,11 @@ test("every session control setting has its own explanation", async () => {
   for (const id of settings) assert.ok(css.includes(`.terms:has(#${id}:checked) [data-term="${id}"]`), id);
 });
 
-test("pages published from Moguri name their source and commit", async () => {
+test("pages published from Moguri link their source at the synced commit", async () => {
   const { commit } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
   for (const page of canonicalPages) {
     const html = await read(page.route);
-    assert.ok(html.includes(`Published unchanged from <code>${page.upstream}</code>`), page.route);
-    assert.ok(html.includes(`<code>${commit.slice(0, 7)}</code>`), page.route);
+    assert.ok(html.includes(`/blob/${commit}/${page.upstream}">View source on GitHub</a>`), page.route);
   }
   for (const page of ["docs/vision.html", "developers/specification.html"]) {
     assert.match(await read(page), /<strong>Not a feature list\.<\/strong>/);

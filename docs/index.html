@@ -29,7 +29,7 @@
     <aside class="docs-nav">
       {{NAVIGATION}}
       <p class="docs-nav-label">On this page</p>
-      <nav aria-label="On this page"><a href="#start">Start here</a><a href="#guides">Guides</a><a href="#reference">Reference</a><a href="#controls">Session controls</a><a href="#availability">What's available</a><a href="#sources">About these docs</a></nav>
+      <nav aria-label="On this page"><a href="#start">Start here</a><a href="#guides">Guides</a><a href="#reference">Reference</a><a href="#controls">Session controls</a><a href="#availability">What's available</a></nav>
     </aside>
     <article class="docs-article">
       <span class="status"><span class="beacon" aria-hidden="true"></span>{{STATUS}}</span>
@@ -43,13 +43,13 @@
 
       <section class="docs-section" id="guides" aria-labelledby="guides-title">
         <h2 id="guides-title">Guides</h2>
-        <p>Task guides for everyday work, written for this website.</p>
+        <p>How to do everyday tasks.</p>
         {{CARDS:user:Guides}}
       </section>
 
       <section class="docs-section" id="reference" aria-labelledby="reference-title">
         <h2 id="reference-title">Reference</h2>
-        <p>Published unchanged from Moguri's own documentation. When a guide and the reference disagree, the reference wins.</p>
+        <p>Every setting, feature and limit in detail.</p>
         {{CARDS:user:Reference}}
       </section>
 
@@ -76,12 +76,6 @@
         <details class="faq"><summary>Can I use a local model?</summary><p>Yes. Start an OpenAI-compatible server yourself, such as Ollama or llama.cpp, then add its endpoint and declare the model's limits. Moguri never scans hosts, downloads weights or picks a model for you. See <a href="settings/local-models">Local models</a>.</p></details>
         <details class="faq"><summary>Is remote execution sandboxed?</summary><p>No. Remote runs on the SSH machine you chose, with that machine's access. Sandbox containment needs the separate Sandbox environment and its reviewed setup. See <a href="execution">permissions and execution</a>.</p></details>
         <details class="faq"><summary>Does Moguri work on Intel Macs, Linux or Windows?</summary><p>Not as a release. Builds exist only for macOS on Apple silicon.</p></details>
-        <details class="faq"><summary>Are the screenshots real?</summary><p>Yes. They come from an automated test that runs the real desktop app, terminal UI and phone client on an invented project with a scripted model. Each caption names the version it was captured from, currently {{SCREENSHOT_VERSION}}.</p></details>
-      </section>
-
-      <section class="docs-section" id="sources" aria-labelledby="sources-title">
-        <h2 id="sources-title">About these docs</h2>
-        <p>The installation guide, the Settings reference, implemented capabilities, the roadmap and the product vision are published unchanged from Moguri's <a href="https://github.com/moguri-dev/moguri">source repository</a> at commit <code>{{COMMIT}}</code>. Links to files that aren't on this site open them on GitHub at that commit. The task guides are written for this website and link to the reference for full detail.</p>
       </section>
     </article>
   </main>
