@@ -189,6 +189,12 @@ explain that it is a mock-up; the privacy page covers what happens to questions.
 - Settings lists the app's nine pages with a few options each and links to the
   full reference. Name, theme, palette and the session controls work until the
   page closes. Labels must match `docs/settings/`.
+- The session list has the app's tabs: Sessions, Archived and Issues. A folder's
+  `data-list` puts it in Archived or Issues. Search, status filters, order and
+  saved filters work on whatever the open tab and profile show, and last until
+  the page closes. A session's status comes from the text next to its name.
+- The rail has the app's eight panels in the app's order. Files, Plan, Side chat,
+  Work item and Code change describe the `tidewater` session and follow its approval.
 - The bar at the bottom of the sidebar holds the profile menu, plan usage, Ask
   Moguri and Settings. A folder's `data-profiles` lists the profiles that show it.
   The User guide and Developers sessions are in `scripts/guides.mjs`, and their

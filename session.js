@@ -44,10 +44,64 @@ function startSession() {
   let profile = "default";
   const profilesOf = (name) => sessionLink(name).closest("[data-profiles]").dataset.profiles.split(" ");
   const inProfile = (turn) => profilesOf(turn.dataset.session).includes(profile);
+  // The session list: its tab, search words, status filters and order.
+  const filters = { list: "sessions", search: "", statuses: [], order: "default" };
+  const folders = [...sidebar.querySelectorAll("[data-profiles]")];
+  const rows = new Map(folders.map((folder) => [find("ul", folder), [...find("ul", folder).children]]));
+  const promptedAt = new Map();
+  const statusOf = (link) => {
+    const text = find("small", link).textContent;
+    if (/^Needs/.test(text)) return "attention";
+    if (/^Waiting/.test(text)) return "progress";
+    return text === "Active" && !link.classList.contains("opened") ? "new" : "finished";
+  };
+  const filtering = () => Boolean(filters.search || filters.statuses.length);
+  const showList = () => {
+    const words = filters.search.toLowerCase();
+    let shown = 0;
+    for (const folder of folders) {
+      const open = folder.dataset.profiles.split(" ").includes(profile) && (folder.dataset.list ?? "sessions") === filters.list;
+      const project = find("summary", folder).textContent.toLowerCase().includes(words);
+      let matches = 0;
+      // Children come first, so a parent stays visible above a match.
+      for (const item of [...folder.querySelectorAll("li")].reverse()) {
+        const link = item.querySelector("[data-open-session]");
+        const own = (project || find(".session-name", item).textContent.toLowerCase().includes(words))
+          && (!filters.statuses.length || Boolean(link && filters.statuses.includes(statusOf(link))));
+        item.hidden = !own && !item.querySelector("li:not([hidden])");
+        if (own) matches += 1;
+      }
+      folder.hidden = !open || !matches;
+      if (open) shown += matches;
+    }
+    for (const [parent, items] of rows) {
+      const time = (item) => promptedAt.get(item.querySelector("[data-open-session]")?.dataset.openSession) ?? 0;
+      const sorted = filters.order === "default" ? items : [...items].sort((a, b) => time(b) - time(a));
+      if (filters.order === "oldest") sorted.reverse();
+      if (sorted.some((item, index) => parent.children[index] !== item)) parent.replaceChildren(...sorted);
+    }
+    find("[data-list-status]").textContent = filtering() ? (shown ? `${shown} found` : "No matches") : shown ? "" : `No ${filters.list === "issues" ? "issues" : "archived sessions"} in this profile`;
+    find("[data-list-reset]").hidden = !filters.statuses.length && filters.order === "default";
+    const press = (selector, on) => sidebar.querySelectorAll(selector).forEach((button) => button.setAttribute("aria-pressed", String(on(button.dataset))));
+    press("[data-list-tab]", ({ listTab }) => listTab === filters.list);
+    press("[data-status]", ({ status }) => filters.statuses.includes(status));
+    press("[data-order]", ({ order }) => order === filters.order);
+    find("[data-save-filter]").hidden = !filtering() && filters.order === "default";
+  };
+  const setFilters = (change) => {
+    Object.assign(filters, change);
+    find("#session-search").value = filters.search;
+    if (filters.search) setSearch(true);
+    showList();
+  };
+  const setSearch = (open) => {
+    find("#session-search").hidden = !open;
+    find("[data-search-toggle]").setAttribute("aria-expanded", String(open));
+  };
   const setProfile = (name) => {
     profile = name;
     sidebar.dataset.profile = name;
-    sidebar.querySelectorAll("[data-profiles]").forEach((folder) => { folder.hidden = !folder.dataset.profiles.split(" ").includes(name); });
+    showList();
     sidebar.querySelectorAll("[data-profile]").forEach((option) => option.setAttribute("aria-checked", String(option.dataset.profile === name)));
     const label = find(`button[data-profile="${name}"] .choice-name`).textContent;
     find("[data-profile-name]").textContent = label;
@@ -131,6 +185,7 @@ function startSession() {
     const link = sessionLink(name);
     link.classList.toggle("attention", attention);
     find("small", link).textContent = text;
+    showList();
     showState();
   };
 
@@ -142,6 +197,9 @@ function startSession() {
     if (name) {
       const link = sessionLink(name);
       link.classList.add("opened");
+      const { list: tab = "sessions" } = link.closest("[data-profiles]").dataset;
+      if (filters.list !== "issues") filters.list = tab;
+      showList();
       if (name === "warnings") status(name, "Read");
     }
     heading.textContent = name ? sessionName(name) : "New session";
@@ -168,6 +226,7 @@ function startSession() {
     if (questions.has(turn)) title(turn).textContent = text ?? questions.get(turn);
     else turn.dataset.session = current ?? "";
     turn.classList.add("asked");
+    promptedAt.set(turn.dataset.session, questionCount + 1);
     list.append(turn);
     questionCount += 1;
     count.textContent = String(questionCount);
@@ -320,19 +379,95 @@ function startSession() {
   for (const option of sidebar.querySelectorAll("button[data-profile]")) {
     option.addEventListener("click", () => {
       find("#menu-profile").hidePopover();
+      setSearch(false);
+      setFilters({ list: "sessions", search: "", statuses: [], order: "default" });
       setProfile(option.dataset.profile);
       find("[data-profiles]:not([hidden]) [data-open-session]", sidebar).click();
     });
   }
 
-  // Composer menus open above their button and close after a choice.
+  const search = find("#session-search");
+  find("[data-search-toggle]").addEventListener("click", () => {
+    const open = search.hidden;
+    setFilters({ search: "" });
+    setSearch(open);
+    if (open) search.focus();
+  });
+  search.addEventListener("input", () => setFilters({ search: search.value.trim() ? search.value : "" }));
+  search.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (search.value) return setFilters({ search: "" });
+    setSearch(false);
+    find("[data-search-toggle]").focus();
+  });
+  sidebar.querySelectorAll("[data-list-tab]").forEach((tab) => tab.addEventListener("click", () => setFilters({ list: tab.dataset.listTab })));
+  sidebar.querySelectorAll("[data-status]").forEach((option) => option.addEventListener("click", () => {
+    const { status: value } = option.dataset;
+    setFilters({ statuses: filters.statuses.includes(value) ? filters.statuses.filter((item) => item !== value) : [...filters.statuses, value] });
+  }));
+  sidebar.querySelectorAll("[data-order]").forEach((option) => option.addEventListener("click", () => {
+    setFilters({ order: option.dataset.order });
+    option.closest(".menu").hidePopover();
+  }));
+  find("[data-list-reset]").addEventListener("click", () => {
+    setFilters({ statuses: [], order: "default" });
+    find('[data-menu="filter"]').focus();
+  });
+  sidebar.querySelectorAll("[data-folders]").forEach((option) => option.addEventListener("click", () => {
+    folders.forEach((folder) => { folder.open = option.dataset.folders === "open"; });
+    option.closest(".menu").hidePopover();
+  }));
+  const saveFilter = (name, filter) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.textContent = name;
+    option.addEventListener("click", () => {
+      setFilters(filter);
+      option.closest(".menu").hidePopover();
+    });
+    find("[data-saved-list]").append(option);
+  };
+  saveFilter("Waiting for me", { search: "", statuses: ["attention"], order: "default" });
+  saveFilter("Latest first", { search: "", statuses: [], order: "newest" });
+  find("[data-save-filter]").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = find("input", event.target);
+    const name = input.value.trim();
+    if (!name) return;
+    const { search: words, statuses, order } = filters;
+    saveFilter(name, { search: words, statuses, order });
+    input.value = "";
+    find("#menu-saved").hidePopover();
+    announce.textContent = `Saved the filter ${name}.`;
+  });
+  find("[data-open-issues]").addEventListener("click", () => {
+    setFilters({ list: "issues" });
+    find('[data-list-tab="issues"]').focus();
+  });
+  sidebar.querySelectorAll("[data-issue]").forEach((option) => option.addEventListener("click", () => {
+    document.querySelectorAll("[data-issue-detail]").forEach((detail) => { detail.hidden = detail.dataset.issueDetail !== option.dataset.issue; });
+    setMenu(false);
+    openPanelFrom("work", small.matches ? menu : option);
+  }));
+  document.querySelectorAll("[data-side]").forEach((question) => question.addEventListener("click", () => {
+    const answer = find(`[data-side-answer="${question.dataset.side}"]`);
+    answer.hidden = false;
+    question.hidden = true;
+    answer.focus();
+  }));
+
+  // Menus open next to their button, on the side with more room, and close after a choice.
   for (const trigger of document.querySelectorAll("[data-menu]")) {
     const popover = find(`#${trigger.getAttribute("popovertarget")}`);
     popover.addEventListener("beforetoggle", (event) => {
       if (event.newState !== "open") return;
       const box = trigger.getBoundingClientRect();
       const width = Math.min(320, innerWidth - 16);
-      popover.style.bottom = `${innerHeight - box.top + 8}px`;
+      const below = box.bottom < innerHeight / 2;
+      popover.style.top = below ? `${box.bottom + 4}px` : "auto";
+      popover.style.bottom = below ? "auto" : `${innerHeight - box.top + 8}px`;
       popover.style.left = `${Math.max(8, Math.min(box.left, innerWidth - width - 8))}px`;
     });
     popover.addEventListener("toggle", (event) => {
@@ -448,6 +583,8 @@ function startSession() {
     prNext.hidden = !prSteps[step].next;
     if (prSteps[step].next) prNext.textContent = prSteps[step].next;
     if (step === "merged") status("tides", "Merged");
+    const phase = step === "merged" ? "Done" : find("[data-pr]").dataset.demo === "allowed" ? "In review" : "In progress";
+    document.querySelectorAll("[data-issue-phase]").forEach((item) => { item.textContent = phase; });
   };
   prNext.addEventListener("click", () => setPr(find("[data-pr]").dataset.pr === "draft" ? "open" : "merged"));
 
@@ -484,7 +621,8 @@ function startSession() {
 
   const tabs = [...document.querySelectorAll("[data-settings-tab]")];
   const showTab = (tab) => {
-    tabs.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
+    find("[data-settings-link]").addEventListener("click", ({ currentTarget }) => tabs.find((tab) => tab.dataset.settingsTab === currentTarget.dataset.settingsLink).click());
+  tabs.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
     document.querySelectorAll("[data-settings-page]").forEach((section) => { section.hidden = section.dataset.settingsPage !== tab.dataset.settingsTab; });
   };
   tabs.forEach((tab) => tab.addEventListener("click", () => showTab(tab)));

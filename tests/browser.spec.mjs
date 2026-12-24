@@ -16,6 +16,7 @@ const sessions = [
   ["Mobile", "Can I use it from my phone?"], ["Beta", "How ready is it?"], ["Warnings", "What should I know before I install?"],
   ["Fix tide times after clock change", "Tide times are an hour off after the clocks change. Find out why and fix it."],
   ["Add a July test", "Add a test for a date in July, then report back."], ["Draft the release notes", "When CI is done on the pull request, draft the release notes."],
+  ["Why clocks change", "Why do the clocks change twice a year?"],
 ];
 const views = ["Dashboard", "Inbox", "Automations", "Capabilities", "Artifacts", "Settings"];
 const guideSessions = {
@@ -33,7 +34,7 @@ test.beforeEach(({ page }) => github(page, releaseAnswer(releases.releases[0].ve
 
 const sessionList = (page) => page.getByRole("navigation", { name: "Sessions" });
 async function openSession(page, name) {
-  const menu = page.getByRole("button", { name: "Menu" });
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
   if (await menu.isVisible() && await menu.getAttribute("aria-expanded") === "false") await menu.click();
   await sessionList(page).getByRole("link", { name }).click();
 }
@@ -48,7 +49,7 @@ async function askMoguri(page, text) {
 
 async function overlaps(page) {
   return page.evaluate(() => {
-    const groups = [".site-header", ".titlebar", ".rail", ".composer-bar", ".suggestions", ".phone", ".hero-actions", ".answer-actions", ".approval-actions", ".choices", ".site-footer nav", ".docs-nav"];
+    const groups = [".site-header", ".titlebar", ".rail", ".list-tabs", ".list-tools", ".composer-bar", ".suggestions", ".phone", ".hero-actions", ".answer-actions", ".approval-actions", ".choices", ".site-footer nav", ".docs-nav"];
     const found = [];
     for (const selector of groups) {
       for (const group of document.querySelectorAll(selector)) {
@@ -293,6 +294,20 @@ for (const theme of ["dark", "light"]) {
     await audit("plan usage");
     await page.keyboard.press("Escape");
     await switchProfile(page, "Default");
+    for (const name of ["Files", "Plan", "Side chat", "Work item"]) {
+      await page.getByRole("group", { name: "Panels" }).getByRole("button", { name }).click();
+      await audit(name);
+    }
+    for (const name of ["Archived", "Issues", "Sessions"]) {
+      await page.getByRole("group", { name: "Session list" }).getByRole("button", { name }).click();
+      await audit(name);
+    }
+    await page.getByRole("button", { name: "Search sessions" }).click();
+    for (const name of ["Filter sessions", "Order sessions", "Saved filters", "Projects menu"]) {
+      await page.getByRole("button", { name }).click();
+      await audit(name);
+      await page.keyboard.press("Escape");
+    }
     await openSession(page, "Fix tide times after clock change");
     await audit("approval");
     await page.locator("#tides").getByRole("button", { name: "Allow once" }).click();
@@ -305,6 +320,78 @@ for (const theme of ["dark", "light"]) {
     await audit("providers");
   });
 }
+
+test("the session list has archived sessions and issues", async ({ page }) => {
+  await page.goto("/#features");
+  const tabs = page.getByRole("group", { name: "Session list" });
+  await tabs.getByRole("button", { name: "Archived" }).click();
+  await expect(sessionList(page).getByRole("link")).toHaveCount(1);
+  await openSession(page, "Add station search");
+  await expect(page.locator("#station-search")).toBeVisible();
+  await tabs.getByRole("button", { name: "Sessions" }).click();
+  await sessionList(page).getByRole("button", { name: "Kanban" }).click();
+  await expect(tabs.getByRole("button", { name: "Issues" })).toHaveAttribute("aria-pressed", "true");
+  await sessionList(page).getByRole("button", { name: "Show moon phases" }).click();
+  await expect(page.getByRole("complementary", { name: "Work item" })).toContainText("No session is linked yet");
+  await sessionList(page).getByRole("button", { name: "Tide times" }).click();
+  await expect(page.getByRole("complementary", { name: "Work item" })).toContainText("In progress");
+  await page.goto("about:blank");
+  await page.goto("/#station-search");
+  await expect(tabs.getByRole("button", { name: "Archived" })).toHaveAttribute("aria-pressed", "true");
+  await switchProfile(page, "User guide");
+  await tabs.getByRole("button", { name: "Archived" }).click();
+  await expect(sessionList(page)).toContainText("No archived sessions in this profile");
+});
+
+test("sessions can be searched, filtered, ordered and saved as a filter", async ({ page }) => {
+  await page.goto("/#features");
+  const links = sessionList(page).getByRole("link");
+  await page.getByRole("button", { name: "Search sessions" }).click();
+  await page.getByRole("searchbox").fill("july");
+  await expect(links).toHaveText([/^Fix tide times/, /^Add a July test/]);
+  await page.getByRole("searchbox").fill("nothing like this");
+  await expect(sessionList(page).getByRole("status")).toHaveText("No matches");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Search sessions" })).toBeFocused();
+  await expect(links).toHaveCount(sessions.length);
+  await page.getByRole("button", { name: "Filter sessions" }).click();
+  await page.getByRole("dialog", { name: "Filter sessions" }).getByRole("button", { name: "In progress" }).click();
+  await page.keyboard.press("Escape");
+  await expect(links).toHaveText([/^Draft the release notes/]);
+  await page.getByRole("button", { name: "Saved filters" }).click();
+  await page.getByLabel("Name for the current filter").fill("Still going");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(links).toHaveCount(sessions.length);
+  await page.getByRole("button", { name: "Saved filters" }).click();
+  await page.getByRole("button", { name: "Still going" }).click();
+  await expect(links).toHaveCount(1);
+  await page.getByRole("button", { name: "Saved filters" }).click();
+  await page.getByRole("button", { name: "Latest first" }).click();
+  await expect(links.first()).toContainText("Features");
+  await page.getByRole("button", { name: "Projects menu" }).click();
+  await page.getByRole("button", { name: "Collapse all projects" }).click();
+  await expect(links).toHaveCount(0);
+});
+
+test("files, plan, side chat and work item open from the rail and follow the session", async ({ page }) => {
+  await page.goto("/#features");
+  const rail = page.getByRole("group", { name: "Panels" });
+  await expect(rail.getByRole("button")).toHaveText(["Terminal", "Browser", "Insights", "Code change", "Files", "Plan", "Side chat", "Work item"]);
+  await rail.getByRole("button", { name: "Files" }).click();
+  await expect(page.getByRole("complementary", { name: "Files" })).toContainText("station.timeZone");
+  await rail.getByRole("button", { name: "Side chat" }).click();
+  await page.getByRole("button", { name: "Does anything else use the offset?" }).click();
+  await expect(page.getByRole("complementary", { name: "Side chat" })).toContainText("was the only file");
+  await rail.getByRole("button", { name: "Plan" }).click();
+  const plan = page.getByRole("complementary", { name: "Plan" });
+  await expect(plan.getByRole("listitem").filter({ hasText: "Run the tests" })).toContainText("Needs approval");
+  await plan.getByRole("button", { name: "Allow once" }).click();
+  await expect(plan).not.toContainText("Needs approval", { useInnerText: true });
+  await rail.getByRole("button", { name: "Work item" }).click();
+  await expect(page.getByRole("complementary", { name: "Work item" })).toContainText("In review");
+});
 
 test("switching profile changes the active sessions", async ({ page }) => {
   await page.goto("/");
@@ -378,7 +465,7 @@ for (const [name, answer] of [["is still uploading", releaseAnswer("99.1.0")], [
 test("small screens open sessions and panels from symbols and close them with Escape", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
-  const menu = page.getByRole("button", { name: "Menu" });
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
   await menu.click();
   await page.keyboard.press("Escape");
   await expect(sessionList(page)).toBeHidden();
