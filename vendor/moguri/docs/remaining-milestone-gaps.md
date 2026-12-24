@@ -174,7 +174,15 @@ moguri-dev/moguri.synctune.it#7 shows the published releases. #93 closed on
 unfinished owner step, the launch blog post, stays a draft outside this
 repository by the owner's decision (D75 closure).
 
-Requests filed after this closure are tracked on their own.
+Requests filed after this closure are tracked on their own, with
+[#131](https://github.com/moguri-dev/moguri/issues/131) as the Milestone 2
+entry point.
+[#176](https://github.com/moguri-dev/moguri/issues/176) (watch and steer agent
+sessions started outside Moguri, Claude Code first) is open and not started as
+of the 2026-12-19 audit of desktop `main`
+([`c3bddb0`](https://github.com/moguri-dev/moguri/commit/c3bddb07c0ce759ddf753d61c275c027b1ae1499), SDK
+0.32.24). Its feasibility research is in the issue; it needs a new decision
+because D36 covers only harness processes Moguri launches and owns.
 [moguri-dev/moguri-sdk#15](https://github.com/moguri-dev/moguri-sdk/issues/15)
 tracks a standalone developer preview: a TypeScript starter, token-free
 installation pending npm release policy approval, and a supported public SDK
@@ -316,10 +324,12 @@ and the Kupo workflows and personas that cover specialized modes (D56, D67)
 have since shipped as their own decisions, as has the session group overview
 with combined progress, usage and Stop group
 ([D84](architecture/decisions.md#d84-session-group-overview-and-stop-group)).
-The rest of broader session groups (an orchestrator session, agent-assigned
-work, group budgets and group-level persona tagging), linked per-repository
-PRs for group chats (group chats themselves shipped in
-[D92](architecture/decisions.md#d92-group-chats-across-repositories)),
+Group chats ([D92](architecture/decisions.md#d92-group-chats-across-repositories)),
+their linked draft pull request per repository and one orchestrator chat per
+project group ([D93](architecture/decisions.md#d93-one-view-for-every-repository-of-a-group-chat))
+shipped too. The rest of broader session groups (group budgets and group-level
+persona tagging), pull request follow-ups and merging linked pull requests
+together in group chats, Sandbox and Remote group worktrees,
 Porto/database plugins and managed cloud provisioning remain separate deferred
 work. Do not silently make them new first-milestone blockers.
 The [cloud fleet on Agent Substrate analysis](architecture/cloud-fleet-substrate.md)

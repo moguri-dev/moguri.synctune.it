@@ -131,7 +131,7 @@ Files, Changes, and Plan use the real SSH root. Remote user terminals also keep 
 
 ## Set up Sandbox
 
-Managed setup currently targets supported Apple-silicon macOS with Apple Containerization. The app bundles SendBox 0.2.7 and a compatible pinned Linux worker image.
+Sandbox works only on Macs with Apple silicon, through Apple Containerization. On Linux and Windows the Env picker says that it is unsupported, and a Sandbox chat never runs as Local there. The app bundles SendBox 0.2.7 and a compatible pinned Linux worker image.
 
 1. Choose Sandbox in Env.
 2. Review Set up SendBox, including workspace and network policy.

@@ -47,7 +47,7 @@ test("the homepage loads local assets without runtime errors", async ({ page }, 
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coding agents on your terms");
-  await expect(page.getByText(/^macOS beta, \d+\.\d+\.\d+/).first()).toBeVisible();
+  await expect(page.getByText(/^Beta \d+\.\d+\.\d+ for macOS, Linux and Windows$/).first()).toBeVisible();
   const loadVisibleImages = async () => {
     for (const image of await page.locator("img[loading='lazy']:visible").all()) {
       await image.scrollIntoViewIfNeeded();
@@ -155,12 +155,16 @@ test("the download page offers the latest release and is honest about first laun
   const [latest] = releases.releases;
   await page.goto("/download/");
   await expect(page.getByRole("heading", { name: `Moguri ${latest.version}` })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Download the DMG" })).toHaveAttribute("href", `https://github.com/${releases.repository}/releases/download/v${latest.version}/Moguri-${latest.version}-macos-arm64.dmg`);
+  for (const [system, file] of [["macOS", "macos-arm64.dmg"], ["Linux", "linux-x64.deb"], ["Windows", "windows-x64.exe"]]) {
+    await expect(page.getByRole("link", { name: `Download for ${system}` })).toHaveAttribute("href", `https://github.com/${releases.repository}/releases/download/v${latest.version}/Moguri-${latest.version}-${file}`);
+  }
   await expect(page.getByText("brew install --cask mbianchidev/tap/moguri", { exact: true })).toBeVisible();
   await expect(page.getByText("shasum -a 256 --check --ignore-missing SHA256SUMS")).toBeVisible();
   await expect(page.getByRole("link", { name: "Apple's guidance for opening apps that aren't notarized" })).toHaveAttribute("href", "https://support.apple.com/en-us/102445");
-  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Open it the first time" }).click();
-  await expect(page.getByRole("heading", { name: "Open it the first time" })).toBeInViewport();
+  for (const name of ["Install on Linux", "Install on Windows", "Install on macOS"]) {
+    await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { name })).toBeInViewport();
+  }
   await page.getByRole("link", { name: "macOS launch troubleshooting" }).click();
   await expect(page).toHaveURL(/\/docs\/installation#macos-launch-troubleshooting$/);
   await expect(page.getByRole("heading", { name: "macOS launch troubleshooting" })).toBeInViewport();

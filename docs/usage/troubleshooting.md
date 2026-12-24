@@ -24,7 +24,7 @@ An event-protocol negotiation error is different from finding the service. Insta
 
 ## Inspect state safely
 
-On macOS, the default state directory is `~/Library/Application Support/Moguri`. `MOGURI_STATE_DIR` selects an explicit private directory, which must be user-owned, non-symlink, and mode 0700.
+The default state directory is `~/Library/Application Support/Moguri` on macOS, `$XDG_STATE_HOME/moguri` or `~/.local/state/moguri` on Linux, and `%LOCALAPPDATA%\Moguri` on Windows. `MOGURI_STATE_DIR` selects an explicit private directory, which must be user-owned, non-symlink, and mode 0700.
 
 Connection metadata, SQLite, and lock files belong to the service. Do not commit them, edit the live database, or include connection tokens in diagnostic reports.
 

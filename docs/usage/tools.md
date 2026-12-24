@@ -35,7 +35,7 @@ Rollback creates a new revert commit. It does not mean reset-hard, clean, stash,
 
 Local Git mutation adapters do not borrow a controller checkout for unsupported Remote, Sandbox, folder-group, or Home scopes.
 
-### Choose how pushes leave your Mac
+### Choose how pushes leave your computer
 
 **Settings / Integrations / GitHub / Git pushes** sets the method for every push, by you or an agent:
 
@@ -279,13 +279,13 @@ System-prompt edits require the displayed risk acknowledgement and affect later 
 
 ### Settings file
 
-**Settings / General / Settings file** keeps every setting in `~/.moguri/settings.json`. On a new Mac, copy that file to `~/.moguri` before Moguri's first start, or use **Import** and review it. API keys, sign-ins, and phone pairings are never in the file.
+**Settings / General / Settings file** keeps every setting in `~/.moguri/settings.json`. On a new computer, copy that file to `~/.moguri` before Moguri's first start, or use **Import** and review it. API keys, sign-ins, and phone pairings are never in the file.
 
 **Settings / Instructions / User guidance / Instructions from Git** keeps your main instructions equal to one file of a Git repository. Offline, the last copy stays in use.
 
 In-app and OS notifications have separate settings. Marking attention read does not answer a question, approve a tool, resume work, or clear the underlying failure.
 
-Updates come from public GitHub Releases and need no token. Every merge to Moguri's main branch ships a stable release. By default the app downloads and verifies a new release in the background, then offers **Restart now** or a snooze; **Settings / General / [GitHub updates](../../vendor/moguri/docs/settings/general.md#github-updates)** also has explicit check, install and restart steps. Installation has an exact old/new app review and an explicit restart. Integrity checks do not imply Apple notarization. An app installed with the Homebrew cask only reports new releases; quit it and run `brew upgrade --cask mbianchidev/tap/moguri` instead.
+Updates come from public GitHub Releases and need no token. Every merge to Moguri's main branch ships a stable release. By default the app downloads and verifies a new release in the background, then offers **Restart now** or a snooze; **Settings / General / [GitHub updates](../../vendor/moguri/docs/settings/general.md#github-updates)** also has explicit check, install and restart steps. Installation has an exact old/new app review and an explicit restart. Integrity checks do not imply Apple notarization. An app installed with the Homebrew cask only reports new releases; quit it and run `brew upgrade --cask mbianchidev/tap/moguri` instead. On Linux, an AppImage in a folder you can write updates itself, and a `.deb` install shows the command to run. On Windows, Moguri does not check for updates: run the newer installer over the old version.
 
 Storage relocation reviews all profiles, saved artifacts, active owners, and original resource roots. Use **Settings / Sessions / Retention / Change storage location** rather than copying a live database.
 

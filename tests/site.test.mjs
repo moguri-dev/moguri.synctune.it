@@ -73,7 +73,7 @@ test("every product page states the beta status and current version, and none st
   const { version } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
   for (const page of pages.filter((page) => !["404.html", "privacy.html"].includes(page))) {
     const html = await read(page);
-    assert.ok(html.includes(`macOS beta, ${version}`), `${page} doesn't state the beta status`);
+    assert.ok(html.includes(`Beta ${version} for macOS, Linux and Windows`), `${page} doesn't state the beta status`);
     if (!canonicalPages.some((entry) => entry.route === page)) {
       // Only the phone client is alpha.
       const text = html.replace(/<[^>]+>/g, " ");
@@ -126,6 +126,12 @@ test("the download page links the latest release's assets and every install chan
   assert.match(html, /<strong>Open Anyway<\/strong>/);
   assert.match(html, /href="https:\/\/support\.apple\.com\/en-us\/102445"/);
   assert.match(html, /macOS on Apple silicon \(arm64\)/);
+  for (const [name, label] of [["macos-arm64.dmg", "macOS"], ["linux-x64.deb", "Linux"], ["windows-x64.exe", "Windows"]]) {
+    assert.ok(html.includes(`/Moguri-${latest.version}-${name}">Download for ${label} <`), label);
+  }
+  assert.ok(html.includes(`sudo apt install ./Moguri-${latest.version}-linux-x64.deb`));
+  assert.ok(html.includes(`Get-FileHash .\\Moguri-${latest.version}-windows-x64.exe`));
+  assert.match(html, /<strong>Run anyway<\/strong>/);
 });
 
 test("all website fonts are local and retain their license notices", async () => {

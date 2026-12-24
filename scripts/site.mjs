@@ -28,7 +28,7 @@ export function siteHeader(root, route) {
 
 export function siteFooter(root) {
   return `<footer class="site-footer shell">
-    <div><a class="footer-brand" href="${home(root)}"><img src="${root}assets/wordmark.svg" width="128" height="40" alt="Moguri home"></a><p>Coding agents on your terms. A macOS beta.</p></div>
+    <div><a class="footer-brand" href="${home(root)}"><img src="${root}assets/wordmark.svg" width="128" height="40" alt="Moguri home"></a><p>Coding agents on your terms. A beta for macOS, Linux and Windows.</p></div>
     <nav aria-label="Footer"><a href="${root}download/">Download</a><a href="${root}docs/">User guide</a><a href="${root}developers/">Developers</a><a href="${root}developers/#source">Source code</a><a href="${root}developers/security">Security</a><a href="${root}developers/license">MIT License</a><a href="${root}privacy">Privacy and cookies</a><a href="https://github.com/moguri-dev/moguri.synctune.it">Site source ${external}</a><a href="https://synctune.it">A Synctune project ${external}</a></nav>
   </footer>`;
 }
@@ -127,22 +127,36 @@ export function renderDownloads(data) {
     return `<div class="release-status">
         <p class="section-label">Release status</p>
         <h2 id="release-title">No public release yet</h2>
-        <p>The first Moguri release hasn't been published, so there's nothing to download from this site yet. The release process is ready: each release will publish a DMG, an updater ZIP, its manifest, a provenance record and <code>SHA256SUMS</code> to GitHub Releases. Builds are not available from any other source.</p>
+        <p>The first Moguri release hasn't been published, so there's nothing to download from this site yet. The release process is ready: each release will publish installers for macOS, Linux and Windows with their checksums to GitHub Releases. Builds are not available from any other source.</p>
         <p>Follow <a href="https://github.com/moguri-dev">Moguri on GitHub</a> for the release. Until then, read the <a href="../docs/installation">installation guide</a> to see exactly what installing will involve.</p>
       </div>`;
   }
-  checkPublicRepository(data.repository);
-  data.releases.forEach((release, index) => checkRelease(release, `Release ${index}`));
-  const [latest] = data.releases;
-  const base = `https://github.com/${data.repository}/releases`;
-  const assets = releaseAssets(latest.version).map((asset) => `<tr><td><a href="${base}/download/v${latest.version}/${asset.file}">${escapeHtml(asset.file)}</a></td><td>${escapeHtml(asset.purpose)}</td></tr>`).join("");
+  const { latest, base, href } = latestRelease(data);
+  const file = (name) => href(`Moguri-${latest.version}-${name}`);
+  const button = (name, label) => `<a class="button button-primary" href="${file(name)}">${label} <span aria-hidden="true">&darr;</span></a>`;
   return `<div class="release-status">
         <p class="section-label">Latest release</p>
         <h2 id="release-title">Moguri ${escapeHtml(latest.version)}</h2>
-        <p>Published ${escapeHtml(latest.date)}${latest.prerelease ? ". This is a prerelease." : "."} macOS on Apple silicon only. Ad-hoc signed, not notarized.</p>
-        <div class="hero-actions"><a class="button button-primary" href="${base}/download/v${latest.version}/Moguri-${latest.version}-macos-arm64.dmg">Download the DMG <span aria-hidden="true">&darr;</span></a><a class="text-link" href="${base}/tag/v${latest.version}">Release notes ${external}</a><a class="text-link" href="${base}">All releases ${external}</a></div>
-        <div class="docs-table"><table><thead><tr><th>Asset</th><th>Purpose</th></tr></thead><tbody>${assets}</tbody></table></div>
+        <p>Published ${escapeHtml(latest.date)}${latest.prerelease ? ". This is a prerelease." : "."} For Macs with Apple silicon, Linux on x64 and arm64, and Windows 11 on x64.</p>
+        <div class="hero-actions">${button("macos-arm64.dmg", "Download for macOS")}${button("linux-x64.deb", "Download for Linux")}${button("windows-x64.exe", "Download for Windows")}</div>
+        <p>The Linux button is the <code>.deb</code> for Debian and Ubuntu on x64. Also for Linux: <a href="${file("linux-arm64.deb")}">.deb for arm64</a>, <a href="${file("linux-x64.AppImage")}">AppImage for x64</a> and <a href="${file("linux-arm64.AppImage")}">AppImage for arm64</a>.</p>
+        <div class="hero-actions"><a class="text-link" href="${base}/tag/v${latest.version}">Release notes ${external}</a><a class="text-link" href="${base}">All releases ${external}</a></div>
       </div>`;
+}
+
+function latestRelease(data) {
+  checkPublicRepository(data.repository);
+  data.releases.forEach((release, index) => checkRelease(release, `Release ${index}`));
+  const [latest] = data.releases, base = `https://github.com/${data.repository}/releases`;
+  return { latest, base, href: (name) => `${base}/download/v${latest.version}/${name}` };
+}
+
+// Every file of the latest release, with a link and what it is for.
+export function renderReleaseFiles(data) {
+  if (!data.releases.length) return "<p>There are no release files yet.</p>";
+  const { latest, href } = latestRelease(data);
+  const rows = releaseAssets(latest.version).map((asset) => `<tr><td>${escapeHtml(asset.system)}</td><td><a href="${href(asset.file)}">${escapeHtml(asset.file)}</a></td><td>${escapeHtml(asset.purpose)}</td></tr>`).join("");
+  return `<div class="docs-table"><table><thead><tr><th>System</th><th>File</th><th>Purpose</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // The published npm packages (terminal UI, SDK) from data/releases.json, each checked like a desktop release.

@@ -36,7 +36,7 @@ export const guidePages = [
 }));
 
 const settingsGroups = [
-  ["General", ["general", "repositories", "project"]],
+  ["General", ["general", "ask-moguri", "experimental", "repositories", "project"]],
   ["Models", ["providers", "local-models", "kupo-routing", "decision-providers"]],
   ["Integrations", ["github-workflows", "linear-workflows", "mcp-gateway", "phone", "sql-not-so-lite", "stainless", "plugins"]],
   ["Execution and permissions", ["guardrails", "sandbox", "remote-ssh", "subagents", "scripts", "lifecycle-hooks", "dependency-cache"]],
@@ -50,7 +50,7 @@ const specification = "This is the target specification. It includes requirement
 
 // Moguri's canonical documents, synced unchanged into vendor/moguri/ by scripts/sync-moguri.mjs.
 export const canonicalPages = [
-  { upstream: "docs/installation.md", route: "docs/installation.html", section: "user", group: "Start", title: "Installation", description: "Install from a release or Homebrew, verify, first launch, upgrade, data location and removal." },
+  { upstream: "docs/installation.md", route: "docs/installation.html", section: "user", group: "Start", title: "Installation", description: "Install on macOS, Linux or Windows, verify, first launch, upgrade, data location and removal." },
   { upstream: "docs/settings/README.md", route: "docs/settings/index.html", section: "user", group: "Reference", title: "Settings reference", description: "What each desktop Settings page does, its defaults and its safeguards." },
   { upstream: "docs/features.md", route: "docs/features.html", section: "user", group: "Reference", title: "Implemented capabilities", description: "What the current Moguri beta implements, by protocol checkpoint." },
   { upstream: "docs/remaining-milestone-gaps.md", route: "docs/roadmap.html", section: "user", group: "Reference", title: "Roadmap and acceptance", description: "First-milestone acceptance, what is not available yet and the ordered roadmap." },
@@ -150,9 +150,19 @@ export const screenshotFiles = (shot) => [[shot.capture, ""], [shot.narrow, "-na
   .map(([capture, suffix]) => ({ capture, suffix, png: `assets/screenshots/moguri-${shot.name}${suffix}.png` }));
 
 export const releaseAssets = (version) => [
-  { file: `Moguri-${version}-macos-arm64.dmg`, label: "Disk image (DMG)", purpose: "Install Moguri by dragging it to Applications." },
-  { file: "SHA256SUMS", label: "SHA256SUMS", purpose: "Checksums for every asset. Verify the DMG before opening it." },
-  { file: `Moguri-${version}-macos-arm64.zip`, label: "Updater ZIP", purpose: "The archive the in-app updater downloads and verifies." },
-  { file: `Moguri-${version}-macos-arm64.manifest.json`, label: "Update manifest", purpose: "The updater's integrity manifest for the ZIP." },
-  { file: `Moguri-${version}-provenance.json`, label: "Provenance", purpose: "The exact source commit and each asset's SHA-256." },
+  { system: "macOS", file: `Moguri-${version}-macos-arm64.dmg`, purpose: "The disk image you install from." },
+  { system: "macOS", file: "SHA256SUMS", purpose: "Checksums of the macOS files." },
+  { system: "macOS", file: `Moguri-${version}-macos-arm64.zip`, purpose: "The archive the in-app updater downloads and verifies." },
+  { system: "macOS", file: `Moguri-${version}-macos-arm64.manifest.json`, purpose: "The updater's integrity manifest for the ZIP." },
+  { system: "macOS", file: `Moguri-${version}-provenance.json`, purpose: "The exact source commit and each macOS file's SHA-256." },
+  ...["x64", "arm64"].flatMap((arch) => [
+    { system: `Linux ${arch}`, file: `Moguri-${version}-linux-${arch}.deb`, purpose: "The package for Debian and Ubuntu." },
+    { system: `Linux ${arch}`, file: `Moguri-${version}-linux-${arch}.AppImage`, purpose: "The AppImage for other distributions." },
+    { system: `Linux ${arch}`, file: `Moguri-${version}-linux-${arch}.SHA256SUMS`, purpose: "Checksums of the two packages." },
+    { system: `Linux ${arch}`, file: `Moguri-${version}-linux-${arch}.manifest.json`, purpose: "The updater's integrity manifest for the two packages." },
+    { system: `Linux ${arch}`, file: `Moguri-${version}-linux-${arch}.sigstore.json`, purpose: "The signed build attestation the updater checks." },
+  ]),
+  { system: "Windows x64", file: `Moguri-${version}-windows-x64.exe`, purpose: "The installer." },
+  { system: "Windows x64", file: `Moguri-${version}-windows-x64.SHA256SUMS`, purpose: "The installer's checksum." },
+  { system: "Windows x64", file: `Moguri-${version}-windows-x64.sigstore.json`, purpose: "The installer's signed build attestation." },
 ];

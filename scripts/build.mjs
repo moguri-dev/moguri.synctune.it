@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { canonicalPages, guidePages, templatePages as templates } from "./catalogue.mjs";
 import { checkLocalLinks } from "./links.mjs";
 import { escapeHtml, renderMarkdown, routeHref } from "./markdown.mjs";
-import { canonicalUrl, cards, docsNavigation, fill, packageVersion, renderDownloads, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
+import { canonicalUrl, cards, docsNavigation, fill, packageVersion, renderDownloads, renderReleaseFiles, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
 import { readVendor } from "./vendor.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -56,12 +56,14 @@ try {
       HEADER: siteHeader(base, route),
       FOOTER: siteFooter(base),
       VERSION: escapeHtml(record.version),
-      STATUS: `macOS beta, ${escapeHtml(record.version)}`,
+      STATUS: `Beta ${escapeHtml(record.version)} for macOS, Linux and Windows`,
       CANONICAL: canonicalUrl(route),
       NAVIGATION: docsNavigation({ route, titles }),
       CARDS: (argument) => cards(route, titles, ...argument.split(":")),
       SCREENSHOT: (argument) => screenshotFigure(argument.split(":")[0], { root: base, record, eager: argument.endsWith(":eager") }),
       DOWNLOADS: renderDownloads(releases),
+      RELEASE_FILES: renderReleaseFiles(releases),
+      RELEASE: escapeHtml(releases.releases[0]?.version ?? "VERSION"),
       PACKAGES: renderPackages(releases),
       PACKAGE: (name) => packageVersion(releases, name),
     };

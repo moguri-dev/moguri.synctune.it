@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Download the Moguri macOS beta or install it with Homebrew, verify the checksum, open it the first time and install the terminal UI or SDK.">
+  <meta name="description" content="Download the Moguri beta for macOS, Linux or Windows, verify it, open it the first time and install the terminal UI or SDK.">
   <meta name="theme-color" content="#F4EFE9">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Download Moguri">
-  <meta property="og:description" content="Moguri is a beta for macOS on Apple silicon. Download the latest release or install it with Homebrew, verify it and open it the first time.">
+  <meta property="og:description" content="Moguri is a beta for macOS, Linux and Windows. Download the latest release, verify it and open it the first time.">
   <meta property="og:url" content="{{CANONICAL}}">
   <meta property="og:image" content="https://moguri.synctune.it/assets/social-card.png">
   <meta property="og:image:alt" content="Moguri's mascot and wordmark: Power on your terms.">
@@ -20,7 +20,7 @@
   <link rel="preload" href="{{ROOT}}assets/fonts/WorkSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{{ROOT}}styles.css">
   <script src="{{ROOT}}app.js" defer></script>
-  <title>Download Moguri | macOS beta</title>
+  <title>Download Moguri for macOS, Linux and Windows</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,101 +29,122 @@
     <aside class="docs-nav">
       {{NAVIGATION}}
       <p class="docs-nav-label">On this page</p>
-      <nav aria-label="On this page"><a href="#release-title">Latest release</a><a href="#homebrew">Install with Homebrew</a><a href="#platforms">Supported platforms</a><a href="#assets">Release files</a><a href="#verify">Verify the download</a><a href="#first-launch">Open it the first time</a><a href="#updates">Updates</a><a href="#packages">Terminal UI and SDK</a><a href="#source">Build from source</a></nav>
+      <nav aria-label="On this page"><a href="#release-title">Latest release</a><a href="#platforms">Supported systems</a><a href="#macos">Install on macOS</a><a href="#linux">Install on Linux</a><a href="#windows">Install on Windows</a><a href="#updates">Updates</a><a href="#assets">Release files</a><a href="#packages">Terminal UI and SDK</a><a href="#source">Build from source</a></nav>
     </aside>
     <article class="docs-article">
       <span class="status"><span class="beacon" aria-hidden="true"></span>{{STATUS}}</span>
       <h1>Download Moguri</h1>
-      <p class="docs-lead">Moguri is a beta for Macs with Apple silicon, with a stable release on every merge to main. Release builds are ad-hoc signed and not notarized by Apple, so the first launch needs one extra step in System Settings.</p>
+      <p class="docs-lead">Moguri is a beta for macOS, Linux and Windows, with a stable release on every merge to main. The builds aren't signed by Apple or Microsoft yet, so verify the download, then confirm once that you want to open it.</p>
 
       <section class="docs-section" aria-labelledby="release-title">
         {{DOWNLOADS}}
       </section>
 
-      <section class="docs-section" aria-labelledby="homebrew">
-        <h2 id="homebrew">Install with Homebrew</h2>
+      <section class="docs-section" aria-labelledby="platforms">
+        <h2 id="platforms">Supported systems</h2>
+        <div class="docs-content">
+          <div class="docs-table"><table>
+            <thead><tr><th>System</th><th>What works</th></tr></thead>
+            <tbody>
+              <tr><td>macOS on Apple silicon (arm64)</td><td>Everything in the beta. There are no Intel builds.</td></tr>
+              <tr><td>Linux on x64 and arm64</td><td>New in 0.36.0. <code>.deb</code> for Debian 12 and Ubuntu 22.04 or newer, AppImage for other distributions with glibc 2.28 or newer. No Sandbox environment, virtual disks or Stainless browser.</td></tr>
+              <tr><td>Windows 11 and Windows Server 2025 on x64</td><td>New in 0.36.0. Local sessions need Git for Windows. No Sandbox environment, virtual disks, Stainless browser or updates from inside the app. There is no Arm build.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <p>Voice dictation is only qualified on macOS. The Linux and Windows builds are tested automatically on every change, but not yet on every desktop: <a href="../docs/installation#what-differs-from-macos">what differs on Linux</a> and <a href="../docs/installation#what-differs-from-macos-on-windows">on Windows</a> lists what hasn't been tried.</p>
+        <p>You also need an account or API key with a <a href="../docs/settings/providers">supported model provider</a>, or a local model you configure yourself. Moguri doesn't include a model. The Remote environment needs an SSH machine you control, and the Sandbox environment installs its own pinned runtime through a reviewed setup. Both are optional.</p>
+      </section>
+
+      <section class="docs-section" aria-labelledby="macos">
+        <h2 id="macos">Install on macOS</h2>
+        <h3 id="homebrew">With Homebrew</h3>
         <p>The Moguri cask installs the latest release DMG after checking its checksum, and links the <code>moguri</code> command. It needs macOS 13 Ventura or newer.</p>
         <div class="docs-content"><pre><code>brew install --cask mbianchidev/tap/moguri</code></pre></div>
         <p>The cask keeps macOS quarantine, so the <a href="#first-launch">first launch</a> still needs <strong>Open Anyway</strong>. Homebrew then owns upgrades: the app reports new releases but never replaces itself. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md">Moguri guide</a> covers upgrades and removal.</p>
-      </section>
-
-      <section class="docs-section" aria-labelledby="platforms">
-        <h2 id="platforms">Supported platforms</h2>
-        <div class="docs-content">
-          <div class="docs-table"><table>
-            <thead><tr><th>Platform</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>macOS on Apple silicon (arm64)</td><td>Beta. The only platform with release builds.</td></tr>
-              <tr><td>macOS on Intel</td><td>Not supported. There are no Intel builds.</td></tr>
-              <tr><td>Linux</td><td>No release builds. Contributors can run part of the test suite on Linux, which isn't release qualification.</td></tr>
-              <tr><td>Windows</td><td>Not supported.</td></tr>
-            </tbody>
-          </table></div>
-        </div>
-        <p>You also need an account or API key with a <a href="../docs/settings/providers">supported model provider</a>, or a local model you configure yourself. Moguri doesn't include a model. The Sandbox environment installs its own pinned runtime through a reviewed setup, and the Remote environment needs an SSH machine you control. Both are optional.</p>
-      </section>
-
-      <section class="docs-section" aria-labelledby="assets">
-        <h2 id="assets">Release files</h2>
-        <p>Every release publishes the same five files on GitHub Releases. Download the DMG and <code>SHA256SUMS</code> from the same release.</p>
-        <div class="docs-content">
-          <div class="docs-table"><table>
-            <thead><tr><th>File</th><th>Purpose</th></tr></thead>
-            <tbody>
-              <tr><td><code>Moguri-&lt;version&gt;-macos-arm64.dmg</code></td><td>The disk image you install from.</td></tr>
-              <tr><td><code>SHA256SUMS</code></td><td>SHA-256 checksums for every file in the release.</td></tr>
-              <tr><td><code>Moguri-&lt;version&gt;-macos-arm64.zip</code></td><td>The archive the in-app updater downloads.</td></tr>
-              <tr><td><code>Moguri-&lt;version&gt;-macos-arm64.manifest.json</code></td><td>The updater's integrity manifest for the ZIP.</td></tr>
-              <tr><td><code>Moguri-&lt;version&gt;-provenance.json</code></td><td>The exact source commit and each file's SHA-256.</td></tr>
-            </tbody>
-          </table></div>
-        </div>
-        <p>The release workflow checks that the published files are exactly the files uploaded for that tag. It doesn't prove the binaries rebuild bit for bit from source. <a href="../developers/releasing">Releasing</a> explains what each check proves.</p>
-      </section>
-
-      <section class="docs-section" aria-labelledby="verify">
-        <h2 id="verify">Verify the download</h2>
-        <p>In the folder that contains both files, run:</p>
+        <h3 id="verify">With the DMG</h3>
+        <p>Download the DMG and <code>SHA256SUMS</code> from the same release. In the folder that contains both files, run:</p>
         <div class="docs-content"><pre><code>shasum -a 256 --check --ignore-missing SHA256SUMS</code></pre></div>
-        <p>It must print <code>OK</code> for the DMG. Don't open a file that fails this check.</p>
-      </section>
-
-      <section class="docs-section" aria-labelledby="first-launch">
-        <h2 id="first-launch">Open it the first time</h2>
+        <p>It must print <code>OK</code> for the DMG. Don't open a file that fails this check. Then open the DMG and drag Moguri onto Applications.</p>
+        <h3 id="first-launch">Open it the first time</h3>
         <ol class="docs-steps">
-          <li>Open the DMG and drag Moguri onto Applications.</li>
           <li>Open Moguri from Applications. macOS blocks the first launch because the app isn't notarized.</li>
           <li>Only if the checksum check passed: open <strong>System Settings &gt; Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>, then confirm <strong>Open</strong>.</li>
         </ol>
         <p>This follows <a href="https://support.apple.com/en-us/102445">Apple's guidance for opening apps that aren't notarized</a> and saves an exception for this app only. Don't turn off Gatekeeper. If macOS says the app is damaged instead of offering Open Anyway, read <a href="../docs/installation#macos-launch-troubleshooting">macOS launch troubleshooting</a>.</p>
-        <div class="docs-callout">After the first launch, sign in to a model provider and send your first prompt. <a href="../docs/getting-started">Getting started</a> walks through it, and the <a href="../docs/installation">installation guide</a> covers the command line tool, data location and removal.</div>
+      </section>
+
+      <section class="docs-section" aria-labelledby="linux">
+        <h2 id="linux">Install on Linux</h2>
+        <p>Download the package and the <code>SHA256SUMS</code> file for your computer, <code>x64</code> or <code>arm64</code>, from the same release. Run the commands in the folder that contains both files. Each check must print <code>OK</code>.</p>
+        <h3>Debian and Ubuntu</h3>
+        <div class="docs-content"><pre><code>sha256sum --check --ignore-missing Moguri-{{RELEASE}}-linux-x64.SHA256SUMS
+sudo apt install ./Moguri-{{RELEASE}}-linux-x64.deb</code></pre></div>
+        <p>The <code>.deb</code> adds a menu entry and the <code>moguri</code> command.</p>
+        <h3>Other distributions</h3>
+        <div class="docs-content"><pre><code>sha256sum --check --ignore-missing Moguri-{{RELEASE}}-linux-x64.SHA256SUMS
+chmod +x Moguri-{{RELEASE}}-linux-x64.AppImage
+./Moguri-{{RELEASE}}-linux-x64.AppImage</code></pre></div>
+        <p>On Ubuntu, use the <code>.deb</code>: version 23.10 and newer block the AppImage's sandbox.</p>
+        <div class="docs-callout">Moguri keeps your keys in the desktop's keyring, so it needs GNOME Keyring, KWallet or KeePassXC, unlocked. It has no plain-text fallback. Sessions also need <code>git</code> and <code>rg</code> (ripgrep), which the <code>.deb</code> recommends to apt. The <a href="../docs/installation#linux-requirements">Linux requirements</a> list the other packages it uses.</div>
+      </section>
+
+      <section class="docs-section" aria-labelledby="windows">
+        <h2 id="windows">Install on Windows</h2>
+        <ol class="docs-steps">
+          <li>Install <a href="https://gitforwindows.org">Git for Windows</a> if you don't have it. Local sessions run their commands in its Bash. Searching needs ripgrep: <code>winget install BurntSushi.ripgrep.MSVC</code>.</li>
+          <li>Download the installer and its <code>SHA256SUMS</code> file from the same release.</li>
+          <li>In PowerShell, in the folder that contains both files, run the check below. It must print <code>True</code>.</li>
+          <li>Run the installer. It needs no administrator rights. SmartScreen says <strong>Windows protected your PC</strong>, because the installer isn't signed. Only if the check passed: choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        </ol>
+        <div class="docs-content"><pre><code>(Get-FileHash .\Moguri-{{RELEASE}}-windows-x64.exe).Hash -eq (Get-Content .\Moguri-{{RELEASE}}-windows-x64.SHA256SUMS).Split(' ')[0]</code></pre></div>
+        <p>To use <code>moguri</code> in a terminal, open <strong>Settings &gt; General &gt; Command line</strong> in the app and install the command. The <a href="../docs/installation#windows">Windows guide</a> covers requirements and removal.</p>
+        <div class="docs-callout">After the first launch on any system, sign in to a model provider and send your first prompt. <a href="../docs/getting-started">Getting started</a> walks through it, and the <a href="../docs/installation">installation guide</a> covers the command line tool, data location and removal.</div>
       </section>
 
       <section class="docs-section" aria-labelledby="updates">
         <h2 id="updates">Updates</h2>
-        <p>By default, Moguri checks GitHub Releases at startup and every four hours. It verifies the updater ZIP against the release's manifest and stages it, and you confirm the install and restart. Public releases need no token. You can also update by hand: quit Moguri, verify the new DMG and replace the app in Applications.</p>
-        <p>If you installed with Homebrew, the app only reports new releases. Quit Moguri, then run <code>brew upgrade --cask mbianchidev/tap/moguri</code>.</p>
-        <p>Upgrades migrate local data forward on first start, and you can't go back to an older version afterward.</p>
+        <div class="docs-content">
+          <div class="docs-table"><table>
+            <thead><tr><th>Installed with</th><th>How it updates</th></tr></thead>
+            <tbody>
+              <tr><td>DMG on macOS</td><td>Moguri checks GitHub Releases at startup and every four hours, verifies the update and stages it. You confirm the install and restart.</td></tr>
+              <tr><td>Homebrew on macOS</td><td>The app only reports new releases. Quit it, then run <code>brew upgrade --cask mbianchidev/tap/moguri</code>.</td></tr>
+              <tr><td>AppImage on Linux</td><td>It updates itself after checking the release's signed build attestation, if you can write to the file and its folder. Otherwise it shows the command that replaces the file.</td></tr>
+              <tr><td><code>.deb</code> on Linux</td><td>Moguri downloads and verifies the update, then shows the <code>apt</code> command that installs it.</td></tr>
+              <tr><td>Installer on Windows</td><td>Moguri doesn't check for updates. Run the newer installer over the old version; your data stays.</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <p>Public releases need no token. Upgrades migrate local data forward on first start, and you can't go back to an older version afterward.</p>
+      </section>
+
+      <section class="docs-section" aria-labelledby="assets">
+        <h2 id="assets">Release files</h2>
+        <p>Always take a package and its checksum file from the same release.</p>
+        <div class="docs-content">{{RELEASE_FILES}}</div>
+        <p>You can also check that Moguri's own release workflow built a Linux or Windows file, with the <a href="https://cli.github.com">GitHub CLI</a>: <code>gh attestation verify FILE --repo moguri-dev/moguri</code>. For macOS, the workflow checks that the published files are exactly the files uploaded for that tag. Neither proves the binaries rebuild bit for bit from source. <a href="../developers/releasing">Releasing</a> explains what each check proves.</p>
       </section>
 
       <section class="docs-section" aria-labelledby="packages">
         <h2 id="packages">Terminal UI and SDK</h2>
-        <p>The terminal UI and CLI (<code>@moguri-dev/tui</code>) and the SDK (<code>@moguri-dev/sdk</code>) are released separately from the app, with a stable release on every merge. Both are beta, for macOS on Apple silicon. A standalone terminal UI downloads its own updates in the background and restarts into them when you say so.</p>
+        <p>The terminal UI and CLI (<code>@moguri-dev/tui</code>) and the SDK (<code>@moguri-dev/sdk</code>) are released separately from the app, with a stable release on every merge. Both are beta, for macOS on Apple silicon, Linux and Windows on x64. The app already includes the terminal UI and the <code>moguri</code> command.</p>
         <div class="docs-content">{{PACKAGES}}</div>
-        <p>To use the terminal UI and the <code>moguri</code> command without the desktop app, install the Homebrew formula. It runs on Homebrew's Node.js, needs no token and takes about 550 MB:</p>
+        <h3>SDK</h3>
+        <p>To build your own client, add the SDK to a Node.js 26 project. It is on npmjs and needs no token. Then follow the <a href="../developers/sdk">SDK quickstart</a>:</p>
+        <div class="docs-content"><pre><code>npm install --save-exact @moguri-dev/sdk@{{PACKAGE:@moguri-dev/sdk}}</code></pre></div>
+        <h3>Terminal UI without the app</h3>
+        <p>On a Mac, install the Homebrew formula. It runs on Homebrew's Node.js, needs no token and takes about 550 MB:</p>
         <div class="docs-content"><pre><code>brew install mbianchidev/tap/moguri-tui
 moguri tui --project /absolute/path/to/project</code></pre></div>
-        <div class="docs-callout">The cask and the formula both install the <code>moguri</code> command, so install only one of them. The app's cask already includes the command. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri-tui.md">Moguri TUI guide</a> covers upgrades and removal.</div>
-        <p>Both packages are also on the GitHub Packages npm registry. Nothing is published to npmjs. GitHub Packages needs a classic token with <code>read:packages</code> even for public packages: put it in your user <code>~/.npmrc</code> as <code>//npm.pkg.github.com/:_authToken=...</code>, never in a committed file. The npm packages need Node.js 26.</p>
-        <div class="docs-content"><pre><code>npm config set @moguri-dev:registry https://npm.pkg.github.com
-npm install -g @moguri-dev/tui@{{PACKAGE:@moguri-dev/tui}}</code></pre></div>
-        <p>To build your own client, add the SDK to a Node.js 26 project, then follow the <a href="../developers/sdk">SDK quickstart</a>:</p>
-        <div class="docs-content"><pre><code>npm install --save-exact @moguri-dev/sdk@{{PACKAGE:@moguri-dev/sdk}}</code></pre></div>
+        <div class="docs-callout">The cask and the formula both install the <code>moguri</code> command, so install only one of them. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri-tui.md">Moguri TUI guide</a> covers upgrades and removal.</div>
+        <p>On any system, you can install it from the GitHub Packages npm registry with Node.js 26. That registry needs a classic token with <code>read:packages</code> even for public packages: put it in your user <code>~/.npmrc</code> as <code>//npm.pkg.github.com/:_authToken=...</code>, never in a committed file.</p>
+        <div class="docs-content"><pre><code>npm install -g @moguri-dev/tui@{{PACKAGE:@moguri-dev/tui}} --@moguri-dev:registry=https://npm.pkg.github.com</code></pre></div>
       </section>
 
       <section class="docs-section" aria-labelledby="source">
         <h2 id="source">Build from source</h2>
-        <p>Moguri's source is public at <a href="https://github.com/moguri-dev/moguri">moguri-dev/moguri</a> under the <a href="../developers/license">MIT License</a>. Building it needs a Mac with Apple silicon, Node.js 26 and the same <code>read:packages</code> token, because the app installs <code>@moguri-dev/sdk</code> and <code>@moguri-dev/tui</code> from GitHub Packages. The <a href="../developers/development">development setup</a> describes the toolchain and commands.</p>
+        <p>Moguri's source is public at <a href="https://github.com/moguri-dev/moguri">moguri-dev/moguri</a> under the <a href="../developers/license">MIT License</a>. Building it needs Node.js 26 and the same <code>read:packages</code> token, because the app installs <code>@moguri-dev/sdk</code> and <code>@moguri-dev/tui</code> from GitHub Packages. The <a href="../developers/development">development setup</a> describes the toolchain and commands.</p>
       </section>
     </article>
   </main>
