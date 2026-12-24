@@ -36,13 +36,11 @@ function markdownPages(record) {
 function sourceNote(page, record) {
   if (!page.canonical) {
     const [route, name] = page.section === "user" ? ["docs/settings/index.html", "Settings reference"] : ["developers/sdk-reference.html", "SDK and CLI reference"];
-    return `<div class="docs-source"><p>A task guide written for this website. Where it summarizes a setting or an API, the <a href="${routeHref(page.route, route)}">${name}</a> is authoritative.</p></div>`;
+    return `<div class="docs-source"><p>Full details are in the <a href="${routeHref(page.route, route)}">${name}</a>.</p></div>`;
   }
   const notice = page.notice ? `<p class="docs-notice"><strong>Not a feature list.</strong> ${escapeHtml(page.notice)}</p>` : "";
   const source = `https://github.com/${record.repository}/blob/${record.commit}/${page.upstream}`;
-  const linked = page.sourceLinks > 0 ? " Links to files that aren't on this site open them on GitHub at the same commit." : "";
-  const hidden = page.privateLinks > 0 ? " References to private repositories appear as plain text with a dotted underline." : "";
-  return `<div class="docs-source">${notice}<p>Published unchanged from <code>${escapeHtml(page.upstream)}</code> in Moguri's source repository at commit <code>${record.commit.slice(0, 7)}</code> (${escapeHtml(record.version)}). <a href="${source}">View it on GitHub</a>.${linked}${hidden}</p></div>`;
+  return `<div class="docs-source">${notice}<p>For Moguri ${escapeHtml(record.version)}. <a href="${source}">View source on GitHub</a>.</p></div>`;
 }
 
 try {
@@ -59,12 +57,10 @@ try {
       FOOTER: siteFooter(base),
       VERSION: escapeHtml(record.version),
       STATUS: `macOS beta, ${escapeHtml(record.version)}`,
-      COMMIT: record.commit.slice(0, 7),
       CANONICAL: canonicalUrl(route),
       NAVIGATION: docsNavigation({ route, titles }),
       CARDS: (argument) => cards(route, titles, ...argument.split(":")),
       SCREENSHOT: (argument) => screenshotFigure(argument.split(":")[0], { root: base, record, eager: argument.endsWith(":eager") }),
-      SCREENSHOT_VERSION: escapeHtml(record.screenshots.version),
       DOWNLOADS: renderDownloads(releases),
       PACKAGES: renderPackages(releases),
       PACKAGE: (name) => packageVersion(releases, name),

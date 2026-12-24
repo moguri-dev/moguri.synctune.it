@@ -17,7 +17,7 @@ export function siteHeader(root, route) {
   return `<header class="site-header shell">
     <a class="brand" href="${home(root)}" aria-label="Moguri home"><img class="brand-face" src="${root}assets/favicon.svg" width="36" height="36" alt=""><img class="brand-wordmark" src="${root}assets/wordmark.svg" width="128" height="40" alt=""></a>
     <nav class="site-nav" aria-label="Primary">${[
-      item(`${root}#features`, "Features", "features", null),
+      item(`${home(root)}#features`, "Features", "features", null),
       item(`${root}download/`, "Download", "download", "download/index.html"),
       item(`${root}docs/`, "User guide", "docs", "docs/index.html"),
       item(`${root}developers/`, "Developers", "developers", "developers/index.html"),
@@ -29,7 +29,7 @@ export function siteHeader(root, route) {
 export function siteFooter(root) {
   return `<footer class="site-footer shell">
     <div><a class="footer-brand" href="${home(root)}"><img src="${root}assets/wordmark.svg" width="128" height="40" alt="Moguri home"></a><p>Coding agents on your terms. A macOS beta.</p></div>
-    <nav aria-label="Footer"><a href="${root}download/">Download</a><a href="${root}docs/">User guide</a><a href="${root}developers/">Developers</a><a href="${root}developers/#source">Source code</a><a href="${root}developers/security">Security</a><a href="${root}developers/license">MIT License</a><a href="https://github.com/moguri-dev/moguri.synctune.it">Site source ${external}</a><a href="https://synctune.it">A Synctune project ${external}</a></nav>
+    <nav aria-label="Footer"><a href="${root}download/">Download</a><a href="${root}docs/">User guide</a><a href="${root}developers/">Developers</a><a href="${root}developers/#source">Source code</a><a href="${root}developers/security">Security</a><a href="${root}developers/license">MIT License</a><a href="${root}privacy">Privacy and cookies</a><a href="https://github.com/moguri-dev/moguri.synctune.it">Site source ${external}</a><a href="https://synctune.it">A Synctune project ${external}</a></nav>
   </footer>`;
 }
 
@@ -99,7 +99,7 @@ export function screenshotFigure(name, { root, record, eager = false }) {
         <picture>${sources}<img src="${wide.png}" width="${wide.width}" height="${wide.height}" ${loading} decoding="async" alt="${escapeHtml(shot.alt)}"></picture>
         <span class="visually-hidden">Open the full-size screenshot</span>
       </a>
-      <figcaption><strong>${escapeHtml(shot.title)}.</strong> Moguri ${escapeHtml(record.screenshots.version)} ${escapeHtml(shot.client)}, invented project.</figcaption>
+      <figcaption><strong>${escapeHtml(shot.title)}.</strong></figcaption>
     </figure>`;
 }
 

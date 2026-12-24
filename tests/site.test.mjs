@@ -69,9 +69,9 @@ test("the link checker resolves clean URLs and reports missing files, anchors an
   assert.deepEqual([...externals.keys()], ["https://example.test/ok"]);
 });
 
-test("every page states the beta status and current version, and none still says alpha or preview", async () => {
+test("every product page states the beta status and current version, and none still says alpha or preview", async () => {
   const { version } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
-  for (const page of pages.filter((page) => page !== "404.html")) {
+  for (const page of pages.filter((page) => !["404.html", "privacy.html"].includes(page))) {
     const html = await read(page);
     assert.ok(html.includes(`macOS beta, ${version}`), `${page} doesn't state the beta status`);
     if (!canonicalPages.some((entry) => entry.route === page)) {
@@ -100,12 +100,11 @@ test("every session control setting has its own explanation", async () => {
   for (const id of settings) assert.ok(css.includes(`.terms:has(#${id}:checked) [data-term="${id}"]`), id);
 });
 
-test("pages published from Moguri name their source and commit", async () => {
+test("pages published from Moguri link their source at the synced commit", async () => {
   const { commit } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
   for (const page of canonicalPages) {
     const html = await read(page.route);
-    assert.ok(html.includes(`Published unchanged from <code>${page.upstream}</code>`), page.route);
-    assert.ok(html.includes(`<code>${commit.slice(0, 7)}</code>`), page.route);
+    assert.ok(html.includes(`/blob/${commit}/${page.upstream}">View source on GitHub</a>`), page.route);
   }
   for (const page of ["docs/vision.html", "developers/specification.html"]) {
     assert.match(await read(page), /<strong>Not a feature list\.<\/strong>/);
@@ -166,7 +165,7 @@ test("the sitemap and custom domain use the canonical website", async () => {
 test("the build excludes source, synced Markdown, data and dependencies", async () => {
   assert.deepEqual((await readdir(root)).sort(), [
     ".nojekyll", "404.html", "CNAME", "app.js", "assets", "developers", "docs", "download",
-    "index.html", "robots.txt", "sitemap.xml", "styles.css",
+    "index.html", "privacy.html", "robots.txt", "sitemap.xml", "styles.css",
   ]);
   for (const path of ["package.json", "README.md", "node_modules", ".git", "tests", "data", "vendor", "scripts", "docs/development.md", "docs/layout.html", "docs/usage"]) {
     await assert.rejects(access(new URL(path, root)), { code: "ENOENT" });
