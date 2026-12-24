@@ -204,9 +204,9 @@ explain that it is a mock-up; the privacy page covers what happens to questions.
 
 The homepage, the download page and their metadata don't name other coding
 agents. Describe what Moguri does and link to the provider and harness lists in
-the docs, which name the integrations people need to set up. The one
-exception is the provider list in the model menu, which must match
-`docs/settings/providers.md`. The session
+the docs, which name the integrations people need to set up. The only
+exceptions are the model menu, which must match `docs/settings/providers.md`,
+and the accounts in plan usage. The session
 controls section must match `docs/usage/execution.md`.
 
 ## Writing guides

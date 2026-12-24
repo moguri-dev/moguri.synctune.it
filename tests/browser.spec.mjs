@@ -225,7 +225,8 @@ test("the model menu explains Kupo and lists the providers", async ({ page }) =>
   const menu = page.getByRole("dialog", { name: "Model" });
   await expect(menu).toContainText("Kupo is Moguri's router");
   await menu.getByRole("button", { name: "Hosted" }).click();
-  await expect(menu.getByRole("list", { name: "Supported providers" }).getByRole("listitem")).toHaveCount(13);
+  await expect(menu.getByRole("list", { name: "Your subscriptions" })).toContainText("Claude CodeCodex");
+  await expect(menu.getByRole("list", { name: "API accounts" }).getByRole("listitem")).toHaveCount(11);
   await expect(page.getByRole("complementary", { name: "Insights" })).toContainText("Hosted");
 });
 
@@ -332,9 +333,12 @@ test("the sidebar bar has plan usage, Ask Moguri and settings, and About keeps t
   await page.goto("/#features");
   await page.getByRole("button", { name: "Plan usage" }).click();
   await expect(page.getByRole("dialog", { name: "Plan usage" }).getByRole("meter")).toHaveCount(4);
-  await page.getByRole("dialog", { name: "Plan usage" }).getByRole("button", { name: "Personal" }).click();
+  await page.getByRole("dialog", { name: "Plan usage" }).getByRole("button", { name: "Codex" }).click();
   await expect(page.getByRole("dialog", { name: "Plan usage" }).getByRole("meter")).toHaveCount(2);
   await expect(page.locator('[data-menu="plan"]')).toHaveAccessibleName("Plan usage: 44% left");
+  await page.getByRole("dialog", { name: "Plan usage" }).getByRole("button", { name: "Work API" }).click();
+  await expect(page.getByRole("region", { name: "Work API" })).toContainText("Estimated cost");
+  await expect(page.locator('[data-menu="plan"]')).toHaveAccessibleName("Plan usage: No plan limit");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Ask Moguri", exact: true }).click();
   await expect(page.getByText("Ask Moguri anything")).toBeVisible();

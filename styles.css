@@ -421,7 +421,8 @@ html:not(.js) .view { grid-row: auto; }
 .provider-list { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.35rem 0; list-style: none; }
 .provider-list li { padding: 0.1rem 0.55rem; border: 1px solid var(--control-line); border-radius: 1rem; font-size: var(--text-xs); }
 .account-tabs { display: flex; gap: 0.25rem; padding: 0 0.35rem 0.35rem; }
-.menu .account-tabs button { justify-content: center; min-height: 36px; }
+.menu .account-tabs button { flex: 1 0 auto; justify-content: center; width: auto; min-height: 36px; padding-inline: 0.5rem; font-size: var(--text-xs); }
+.menu .account-name small { display: inline; padding-left: 0.35rem; }
 .menu .account-name { display: flex; justify-content: space-between; padding-top: 0.6rem; color: var(--text); font-size: var(--text-sm); }
 .choice-name { display: block; font-weight: 700; }
 .menu small, .setting small, .rows small, .artifact-list small { display: block; color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }

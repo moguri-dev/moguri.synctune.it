@@ -471,12 +471,14 @@ function startSession() {
   const accounts = document.querySelectorAll("[data-account-tab]");
   accounts.forEach((tab) => tab.addEventListener("click", () => {
     const { accountTab, left } = tab.dataset;
+    // An API account is billed per use, so it has nothing left to show.
+    const text = left ? `${left}% left` : "No plan limit";
     accounts.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
     document.querySelectorAll("[data-account]").forEach((section) => { section.hidden = accountTab !== "all" && section.dataset.account !== accountTab; });
-    find("[data-plan-left]").textContent = `${left}% left`;
-    find(".plan-left").setAttribute("stroke-dasharray", `${left} 100`);
+    find("[data-plan-left]").textContent = text;
+    find(".plan-left").setAttribute("stroke-dasharray", `${left || 0} 100`);
     const plan = find('[data-menu="plan"]');
-    plan.title = `Plan usage: ${left}% left`;
+    plan.title = `Plan usage: ${text}`;
     plan.setAttribute("aria-label", plan.title);
   }));
 
