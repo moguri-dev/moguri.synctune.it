@@ -391,7 +391,10 @@ function startSession() {
     const text = `${find(".menu-title", option.parentElement).textContent}: ${label}`;
     trigger.setAttribute("aria-label", text);
     trigger.title = text;
-    if (name === "model") find("[data-menu-text]", trigger).textContent = label;
+    if (name === "model") {
+      find("[data-menu-text]", trigger).textContent = label;
+      document.querySelectorAll("[data-detail]").forEach((detail) => { detail.hidden = detail.dataset.detail !== value; });
+    }
     else trigger.replaceChildren(find(".icon", option).cloneNode(true));
     find(`[data-control="${name}"]`).value = value;
     find(`#${name}-${value}`).checked = true;
@@ -415,7 +418,8 @@ function startSession() {
     option.addEventListener("click", () => {
       const [name, value] = option.dataset.choice.split(":");
       choose(name, value);
-      option.closest(".menu").hidePopover();
+      // The model menu stays open to explain the choice.
+      if (name !== "model") option.closest(".menu").hidePopover();
     });
   }
   allow.addEventListener("click", async () => {
@@ -463,6 +467,18 @@ function startSession() {
     });
   }
   setDemo("pending");
+
+  const accounts = document.querySelectorAll("[data-account-tab]");
+  accounts.forEach((tab) => tab.addEventListener("click", () => {
+    const { accountTab, left } = tab.dataset;
+    accounts.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
+    document.querySelectorAll("[data-account]").forEach((section) => { section.hidden = accountTab !== "all" && section.dataset.account !== accountTab; });
+    find("[data-plan-left]").textContent = `${left}% left`;
+    find(".plan-left").setAttribute("stroke-dasharray", `${left} 100`);
+    const plan = find('[data-menu="plan"]');
+    plan.title = `Plan usage: ${left}% left`;
+    plan.setAttribute("aria-label", plan.title);
+  }));
 
   const tabs = [...document.querySelectorAll("[data-settings-tab]")];
   const showTab = (tab) => {
@@ -527,7 +543,7 @@ function startSession() {
       prompt.value = text.slice(0, typed);
       if (typed > text.length + 5) finishIntro();
     }, 35);
-    for (const type of ["keydown", "pointerdown", "wheel", "input"]) window.addEventListener(type, finishIntro, { once: true, capture: true, passive: true });
+    for (const type of ["keydown", "pointerdown", "wheel", "focusin", "input"]) window.addEventListener(type, finishIntro, { once: true, capture: true, passive: true });
   }
 }
 

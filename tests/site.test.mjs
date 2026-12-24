@@ -89,7 +89,8 @@ test("every product page states the beta status and current version, and none st
 
 test("the homepage and download page describe Moguri without naming other coding agents", async () => {
   for (const page of ["index.html", "download/index.html"]) {
-    const html = await read(page);
+    // The model menu lists the providers people can connect.
+    const html = (await read(page)).replace(/<ul class="provider-list".*?<\/ul>/s, "");
     assert.doesNotMatch(html, /\b(?:Claude|Codex|Copilot|Cursor|Gemini|Antigravity|Windsurf|Aider|OpenCode)\b/i, page);
   }
 });

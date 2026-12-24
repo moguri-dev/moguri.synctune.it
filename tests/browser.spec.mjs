@@ -219,6 +219,23 @@ test("settings change the page and share the session controls", async ({ page })
   await expect(page.getByRole("button", { name: "Autonomy level: Guided" })).toBeVisible();
 });
 
+test("the model menu explains Kupo and lists the providers", async ({ page }) => {
+  await page.goto("/#features");
+  await page.getByRole("button", { name: "Model: Kupo" }).click();
+  const menu = page.getByRole("dialog", { name: "Model" });
+  await expect(menu).toContainText("Kupo is Moguri's router");
+  await menu.getByRole("button", { name: "Hosted" }).click();
+  await expect(menu.getByRole("list", { name: "Supported providers" }).getByRole("listitem")).toHaveCount(13);
+  await expect(page.getByRole("complementary", { name: "Insights" })).toContainText("Hosted");
+});
+
+test("typing during the intro never mixes with it", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByLabel("Ask about Moguri")).not.toHaveValue("");
+  await askMoguri(page, "how do i install this on my mac");
+  await expect(page.locator("#install h2")).toHaveText("how do i install this on my mac");
+});
+
 test("composer menus open next to their button, close with Escape and add attachments", async ({ page }) => {
   await page.goto("/#terms");
   for (const width of [390, 1440]) {
@@ -281,6 +298,10 @@ for (const theme of ["dark", "light"]) {
     await audit("pull request");
     await page.getByRole("button", { name: "Autonomy level" }).click();
     await audit("menu");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Model:" }).click();
+    await page.getByRole("dialog", { name: "Model" }).getByRole("button", { name: "Hosted" }).click();
+    await audit("providers");
   });
 }
 
@@ -310,7 +331,10 @@ test("switching profile changes the active sessions", async ({ page }) => {
 test("the sidebar bar has plan usage, Ask Moguri and settings, and About keeps the site links", async ({ page }) => {
   await page.goto("/#features");
   await page.getByRole("button", { name: "Plan usage" }).click();
+  await expect(page.getByRole("dialog", { name: "Plan usage" }).getByRole("meter")).toHaveCount(4);
+  await page.getByRole("dialog", { name: "Plan usage" }).getByRole("button", { name: "Personal" }).click();
   await expect(page.getByRole("dialog", { name: "Plan usage" }).getByRole("meter")).toHaveCount(2);
+  await expect(page.locator('[data-menu="plan"]')).toHaveAccessibleName("Plan usage: 44% left");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Ask Moguri", exact: true }).click();
   await expect(page.getByText("Ask Moguri anything")).toBeVisible();
