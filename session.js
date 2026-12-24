@@ -28,6 +28,17 @@ function startSession() {
   const sessionLink = (name) => find(`[data-open-session="${name}"]`);
   const sessionName = (name) => find(".session-name", sessionLink(name)).textContent;
   const heading = find("[data-session-title]");
+  const main = find("#main");
+  const views = new Map([...main.querySelectorAll(".view")].map((view) => [view.id, view]));
+  const closeView = () => {
+    delete main.dataset.view;
+    views.forEach((view) => view.classList.remove("active"));
+  };
+  const markCurrent = (link) => {
+    sidebar.querySelectorAll("[aria-current]").forEach((item) => item.removeAttribute("aria-current"));
+    link?.setAttribute("aria-current", "true");
+    link?.scrollIntoView({ block: "nearest" });
+  };
   const questions = new Map(turns.map((turn) => [turn, title(turn).textContent]));
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const small = window.matchMedia("(max-width: 63.99rem)");
@@ -45,7 +56,7 @@ function startSession() {
   const workspace = find(".workspace");
   const panels = new Map([...document.querySelectorAll(".panel")].map((panel) => [panel.id.replace("panel-", ""), panel]));
   const toggles = [...document.querySelectorAll("[data-panel-toggle]")];
-  const panelFor = { terminal: "terminal", mobile: "browser" };
+  const panelFor = { terminal: "terminal", mobile: "browser", tides: "pr" };
   let panelOpener;
   const openPanel = (name) => {
     for (const [key, panel] of panels) panel.hidden = key !== name;
@@ -94,24 +105,49 @@ function startSession() {
     next.hidden = suggestions.childElementCount === 0;
   };
 
+  // The title bar repeats what the sidebar says about a session that is waiting.
+  const showState = () => {
+    if (state.classList.contains("running")) return;
+    const text = current ? find("small", sessionLink(current)).textContent : "";
+    const waiting = /^(Needs|Waiting)/.test(text);
+    state.textContent = waiting ? text : "Completed";
+    state.classList.toggle("waiting", waiting);
+  };
+
   const status = (name, text, attention = false) => {
     const link = sessionLink(name);
     link.classList.toggle("attention", attention);
     find("small", link).textContent = text;
+    showState();
   };
 
   const openSession = (name) => {
     current = name;
-    sidebar.querySelectorAll("[aria-current]").forEach((link) => link.removeAttribute("aria-current"));
+    closeView();
+    markCurrent(name && sessionLink(name));
     if (name) {
       const link = sessionLink(name);
-      link.setAttribute("aria-current", "true");
       link.classList.add("opened");
       if (name === "warnings") status(name, "Read");
     }
     heading.textContent = name ? sessionName(name) : "New session";
     list.querySelectorAll(".turn").forEach((turn) => turn.classList.toggle("elsewhere", turn.dataset.session !== (name ?? "")));
+    main.classList.toggle("empty", !name && !list.querySelector(".turn:not(.elsewhere)"));
     suggest();
+    showState();
+  };
+
+  // Dashboard, Inbox, Settings and the other app pages replace the conversation.
+  const showView = (name) => {
+    settle();
+    closeView();
+    const view = views.get(name);
+    main.dataset.view = name;
+    view.classList.add("active");
+    markCurrent(find(`[data-open-view="${name}"]`));
+    setMenu(false);
+    view.scrollTop = 0;
+    view.focus({ preventScroll: true });
   };
 
   const add = (turn, text) => {
@@ -126,8 +162,8 @@ function startSession() {
   const settle = () => {
     clearTimeout(working);
     list.querySelectorAll(".arriving").forEach((turn) => turn.classList.remove("arriving"));
-    state.textContent = "Completed";
     state.classList.remove("running");
+    showState();
   };
 
   const show = (turn, { focus = true, smooth = true } = {}) => {
@@ -144,6 +180,7 @@ function startSession() {
       if (animate && !calm.matches) {
         turn.classList.add("arriving");
         state.textContent = "Running";
+        state.classList.remove("waiting");
         state.classList.add("running");
         working = setTimeout(settle, 1400);
       }
@@ -183,6 +220,7 @@ function startSession() {
     const text = prompt.value.trim();
     if (!text) return;
     prompt.value = "";
+    attachments.replaceChildren();
     const known = match(text);
     if (known) {
       ask(known, { text, focus: false });
@@ -205,20 +243,28 @@ function startSession() {
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.('a[href^="#"]');
-    const turn = link && byId.get(link.getAttribute("href").slice(1));
-    if (!turn || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const target = link?.getAttribute("href").slice(1);
+    const turn = byId.get(target);
+    if (!(turn || views.has(target)) || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
+    if (views.has(target)) {
+      if (location.hash !== `#${target}`) history.pushState(null, "", `#${target}`);
+      showView(target);
+      return;
+    }
     // A session opens on its latest question. Its first question is asked if there is none yet.
     const session = link.dataset.openSession;
     const last = session && [...list.querySelectorAll(".turn.asked")].findLast((item) => item.dataset.session === session);
     if (location.hash !== `#${turn.id}`) history.pushState(null, "", `#${turn.id}`);
     if (last) show(last);
     else ask(turn);
-    const panel = panelFor[turn.id];
+    const panel = link.dataset.openPanelLink ?? panelFor[turn.id];
     if (panel && wide.matches) openPanel(panel);
   });
   window.addEventListener("popstate", () => {
-    const turn = byId.get(location.hash.slice(1) || "what");
+    const target = location.hash.slice(1) || "what";
+    const turn = byId.get(target);
+    if (views.has(target)) showView(target);
     if (turn) ask(turn, { animate: false });
   });
 
@@ -252,7 +298,55 @@ function startSession() {
     prompt.focus();
   });
 
-  // The selects under the prompt, the radio buttons in the answer and Insights show the same four controls.
+  // Composer menus open above their button and close after a choice.
+  for (const trigger of document.querySelectorAll("[data-menu]")) {
+    const popover = find(`#${trigger.getAttribute("popovertarget")}`);
+    popover.addEventListener("beforetoggle", (event) => {
+      if (event.newState !== "open") return;
+      const box = trigger.getBoundingClientRect();
+      const width = Math.min(320, innerWidth - 16);
+      popover.style.bottom = `${innerHeight - box.top + 8}px`;
+      popover.style.left = `${Math.max(8, Math.min(box.left, innerWidth - width - 8))}px`;
+    });
+    popover.addEventListener("toggle", (event) => {
+      const open = event.newState === "open";
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) (popover.querySelector('[aria-pressed="true"]') ?? popover.querySelector("button"))?.focus();
+    });
+  }
+  window.addEventListener("resize", () => document.querySelectorAll(".menu:popover-open").forEach((popover) => popover.hidePopover()));
+
+  const attachments = find(".attachments");
+  for (const option of document.querySelectorAll("[data-attach]")) {
+    option.addEventListener("click", () => {
+      const item = document.createElement("li");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = option.dataset.attach;
+      remove.setAttribute("aria-label", `Remove ${option.dataset.attach}`);
+      remove.append(find(".panel-close .icon").cloneNode(true));
+      remove.addEventListener("click", () => { item.remove(); prompt.focus(); });
+      item.append(remove);
+      attachments.append(item);
+      find("#menu-attach").hidePopover();
+      prompt.focus();
+    });
+  }
+  const mode = find(".mode");
+  mode.addEventListener("click", () => {
+    const agent = mode.getAttribute("aria-checked") !== "true";
+    mode.setAttribute("aria-checked", String(agent));
+    find("span", mode).textContent = agent ? "Agent" : "Read-only";
+    find('[data-value="mode"]').textContent = agent ? "Agent" : "Read-only";
+  });
+  const enlarge = find(".enlarge");
+  enlarge.addEventListener("click", () => {
+    const large = composer.classList.toggle("large");
+    enlarge.setAttribute("aria-pressed", String(large));
+    prompt.focus();
+  });
+
+  // The composer menus, the radio buttons in the answer, Settings and Insights show the same four controls.
   const approval = find("[data-approval]");
   const allow = find("[data-allow]", approval);
   const deny = find("[data-deny]", approval);
@@ -263,10 +357,18 @@ function startSession() {
     remote: "Runs on your SSH machine.",
   };
   const choose = (name, value) => {
-    const select = find(`[data-control="${name}"]`);
-    select.value = value;
+    const option = find(`[data-choice="${name}:${value}"]`);
+    const label = find(".choice-name", option).textContent;
+    document.querySelectorAll(`[data-choice^="${name}:"]`).forEach((item) => item.setAttribute("aria-pressed", String(item === option)));
+    const trigger = find(`[data-menu="${name}"]`);
+    const text = `${find(".menu-title", option.parentElement).textContent}: ${label}`;
+    trigger.setAttribute("aria-label", text);
+    trigger.title = text;
+    if (name === "model") find("[data-menu-text]", trigger).textContent = label;
+    else trigger.replaceChildren(find(".icon", option).cloneNode(true));
+    find(`[data-control="${name}"]`).value = value;
     find(`#${name}-${value}`).checked = true;
-    find(`[data-value="${name}"]`).textContent = select.selectedOptions[0].textContent;
+    find(`[data-value="${name}"]`).textContent = label;
     if (name === "env") find("[data-approval-boundary]", approval).textContent = boundaries[value];
     if (name === "autonomy") {
       const automatic = value === "autonomous" || value === "autopilot";
@@ -282,6 +384,13 @@ function startSession() {
     document.querySelectorAll(`input[name="${name}"]`).forEach((radio) => radio.addEventListener("change", () => choose(name, radio.value)));
     choose(name, find(`input[name="${name}"]:checked`).value);
   }
+  for (const option of document.querySelectorAll("[data-choice]")) {
+    option.addEventListener("click", () => {
+      const [name, value] = option.dataset.choice.split(":");
+      choose(name, value);
+      option.closest(".menu").hidePopover();
+    });
+  }
   allow.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(find("code", approval).textContent);
@@ -294,9 +403,30 @@ function startSession() {
   });
   deny.addEventListener("click", () => { result.textContent = "Denied. Nothing ran."; status("downloads", "Denied"); });
 
-  // One simulated session, shown in the TUI and on the phone. Answering in either updates both.
+  // One simulated session, shown in the conversation, the TUI, the phone and the pull request. Answering in one updates all.
+  const prSteps = {
+    draft: { label: "Draft", next: "Mark ready for review", note: "" },
+    open: { label: "Open", next: "Merge", note: "Ready for review." },
+    merged: { label: "Merged", note: "Merged. The session detaches the pull request, and its worktree can go." },
+  };
+  const prNext = find("[data-pr-next]");
+  const setPr = (step) => {
+    find("[data-pr]").dataset.pr = step;
+    find("[data-pr-state]").textContent = prSteps[step].label;
+    find("[data-pr-note]").textContent = prSteps[step].note;
+    prNext.hidden = !prSteps[step].next;
+    if (prSteps[step].next) prNext.textContent = prSteps[step].next;
+    if (step === "merged") status("tides", "Merged");
+  };
+  prNext.addEventListener("click", () => setPr(find("[data-pr]").dataset.pr === "draft" ? "open" : "merged"));
+
   const demos = document.querySelectorAll("[data-demo]");
-  const setDemo = (value) => demos.forEach((demo) => { demo.dataset.demo = value; });
+  const setDemo = (value) => {
+    demos.forEach((demo) => { demo.dataset.demo = value; });
+    status("tides", value === "pending" ? "Needs approval" : "Completed", value === "pending");
+    find("[data-waiting]").textContent = value === "pending" ? "1" : "0";
+    setPr("draft");
+  };
   for (const button of document.querySelectorAll("[data-demo-set]")) {
     button.addEventListener("click", () => {
       const demo = button.closest("[data-demo]");
@@ -306,6 +436,18 @@ function startSession() {
     });
   }
   setDemo("pending");
+
+  const tabs = [...document.querySelectorAll("[data-settings-tab]")];
+  tabs.forEach((tab) => tab.addEventListener("click", () => {
+    tabs.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
+    document.querySelectorAll("[data-settings-page]").forEach((section) => { section.hidden = section.dataset.settingsPage !== tab.dataset.settingsTab; });
+  }));
+  find("[data-theme-mode]").addEventListener("change", (event) => { page.dataset.theme = event.target.value; });
+  find("[data-theme-palette]").addEventListener("change", (event) => { page.dataset.palette = event.target.value; });
+  find("[data-name]").addEventListener("input", (event) => {
+    const name = event.target.value.trim();
+    find(".blank-title").textContent = name ? `What are we working on, ${name}?` : "What are we working on?";
+  });
 
   const phone = find(".phone");
   const phoneTabs = [...phone.querySelectorAll("[data-phone-tab]")];
@@ -337,12 +479,14 @@ function startSession() {
   for (const element of [composer, menu, fresh, find(".rail"), find(".approval-actions", approval)]) element.hidden = false;
 
   if (wide.matches) openPanel("insights");
+  const linkedView = views.has(location.hash.slice(1));
   const linked = byId.get(location.hash.slice(1));
   if (linked) {
     ask(byId.get("what"), { focus: false, animate: false });
     if (linked.id !== "what") ask(linked, { animate: false });
   } else if (calm.matches || location.hash) {
     ask(byId.get("what"), { focus: false, animate: false });
+    if (linkedView) showView(location.hash.slice(1));
   } else {
     // The visitor's first question types itself. Any key, click or scroll skips to the answer.
     openSession("start");

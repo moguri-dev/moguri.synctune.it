@@ -14,12 +14,19 @@ const sessions = [
   ["What is Moguri?", "What is Moguri?"], ["Features", "What works in the beta?"], ["Downloads", "How do I install it?"],
   ["User guide", "How do I start my first session?"], ["Developer guide", "Can I script it?"], ["Terminal", "Can I stay in the terminal?"],
   ["Mobile", "Can I use it from my phone?"], ["Beta", "How ready is it?"], ["Warnings", "What should I know before I install?"],
+  ["Fix tide times after clock change", "Tide times are an hour off after the clocks change. Find out why and fix it."],
+  ["Add a July test", "Add a test for a date in July, then report back."], ["Draft the release notes", "When CI is done on the pull request, draft the release notes."],
 ];
+const views = ["Dashboard", "Inbox", "Automations", "Capabilities", "Artifacts", "Settings"];
 const sessionList = (page) => page.getByRole("navigation", { name: "Sessions" });
 async function openSession(page, name) {
   const menu = page.getByRole("button", { name: "Menu" });
   if (await menu.isVisible() && await menu.getAttribute("aria-expanded") === "false") await menu.click();
   await sessionList(page).getByRole("link", { name }).click();
+}
+async function choose(page, control, option) {
+  await page.getByRole("button", { name: `${control}:` }).click();
+  await page.getByRole("dialog", { name: control }).getByRole("button", { name: option }).click();
 }
 async function askMoguri(page, text) {
   await page.getByLabel("Ask about Moguri").fill(text);
@@ -109,7 +116,7 @@ test("each session opens its own conversation", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 2, name: question })).toBeInViewport();
   }
   await page.goBack();
-  await expect(page.locator("[data-session-title]")).toHaveText("Beta");
+  await expect(page.locator("[data-session-title]")).toHaveText(sessions.at(-2)[0]);
   await page.getByRole("button", { name: "New", exact: true }).click();
   await expect(page.locator(".turn:visible")).toHaveCount(0);
   await expect(page.getByLabel("Ask about Moguri")).toBeFocused();
@@ -148,6 +155,110 @@ test("an approval answered in the TUI or on the phone settles in both", async ({
   await page.getByRole("group", { name: "Panels" }).getByRole("button", { name: "Terminal" }).click();
   await expect(terminal.getByText("Run command / Denied")).toBeVisible();
 });
+
+test("the sample project goes from an approval to a merged pull request", async ({ page }) => {
+  await page.goto("/");
+  await openSession(page, "Fix tide times after clock change");
+  const pull = page.getByRole("complementary", { name: "Code change" });
+  await expect(pull).toContainText("No pull request yet");
+  await page.locator("#tides").getByRole("button", { name: "Allow once" }).click();
+  await expect(pull).toContainText("station.timeZone");
+  await expect(sessionList(page).getByRole("link", { name: "Fix tide times" })).toContainText("Completed");
+  await pull.getByRole("button", { name: "Mark ready for review" }).click();
+  await pull.getByRole("button", { name: "Merge" }).click();
+  await expect(pull.getByRole("status")).toContainText("Merged");
+  await expect(sessionList(page).getByRole("link", { name: "Fix tide times" })).toContainText("Merged");
+  await page.locator("#tides").getByRole("link", { name: "Open the subsession" }).click();
+  await expect(page.locator("#july")).toBeFocused();
+});
+
+test("app pages open from the sidebar, by address and with the back button", async ({ page }) => {
+  await page.goto("/");
+  for (const name of views) {
+    await page.getByRole("link", { name }).first().click();
+    await expect(page.locator(".view.active")).toBeFocused();
+    await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
+    await expect(page.locator(".transcript")).toBeHidden();
+  }
+  await page.goBack();
+  await expect(page.locator("#artifacts")).toBeVisible();
+  await openSession(page, "Features");
+  await expect(page.locator("#features")).toBeVisible();
+  await expect(page.locator(".view.active")).toHaveCount(0);
+  await page.goto("about:blank");
+  await page.goto("/#settings");
+  await expect(page.locator("#settings")).toBeVisible();
+});
+
+test("settings change the page and share the session controls", async ({ page }) => {
+  await page.goto("/#settings");
+  const settings = page.locator("#settings");
+  await settings.getByLabel("Your name").fill("Sam");
+  await settings.getByRole("button", { name: "Sessions" }).click();
+  await settings.getByLabel("Autonomy").selectOption("Guided");
+  await expect(page.getByRole("complementary", { name: "Insights" })).toContainText("Guided");
+  await settings.getByRole("button", { name: "Interface" }).click();
+  await settings.getByLabel("Theme").selectOption("Light");
+  await settings.getByLabel("Palette").selectOption("Ocean");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(247, 247, 248)");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await expect(page.getByText("What are we working on, Sam?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Autonomy level: Guided" })).toBeVisible();
+});
+
+test("composer menus open next to their button, close with Escape and add attachments", async ({ page }) => {
+  await page.goto("/#terms");
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const name of ["Attach", "Execution environment", "Model", "Autonomy level", "Budget and usage"]) {
+      const button = page.locator(".composer-bar").getByRole("button", { name });
+      await button.click();
+      const menu = page.getByRole("dialog", { name });
+      await expect(menu).toBeVisible();
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+      const [box, anchor] = [await menu.boundingBox(), await button.boundingBox()];
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(Math.abs(anchor.y - box.y - box.height - 8)).toBeLessThan(2);
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+      await expect(button).toBeFocused();
+    }
+  }
+  await page.getByRole("button", { name: "Attach", exact: true }).click();
+  await page.getByRole("dialog", { name: "Attach" }).getByRole("button", { name: "Image" }).click();
+  await page.getByRole("button", { name: "Remove tide-chart.png" }).click();
+  await expect(page.getByRole("list", { name: "Attachments" }).getByRole("listitem")).toHaveCount(0);
+  await page.getByRole("switch", { name: "Agent mode" }).click();
+  await expect(page.getByRole("complementary", { name: "Insights" })).toContainText("Read-only");
+});
+
+for (const theme of ["dark", "light"]) {
+  test(`app pages, settings and the pull request meet WCAG AA in the ${theme} theme`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#settings");
+    const audit = async (label) => {
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(violations, label).toEqual([]);
+    };
+    await page.getByRole("button", { name: "Interface" }).click();
+    for (const palette of ["amber", "ocean", "orchid", "rose", "terminal", "moguri"]) {
+      await page.locator("[data-theme-mode]").selectOption(theme);
+      await page.locator("[data-theme-palette]").selectOption(palette);
+      await audit(palette);
+    }
+    for (const name of views.slice(0, -1)) {
+      await page.getByRole("link", { name }).first().click();
+      await audit(name);
+    }
+    await openSession(page, "Fix tide times after clock change");
+    await audit("approval");
+    await page.locator("#tides").getByRole("button", { name: "Allow once" }).click();
+    await audit("pull request");
+    await page.getByRole("button", { name: "Autonomy level" }).click();
+    await audit("menu");
+  });
+}
 
 test("small screens open sessions and panels from symbols and close them with Escape", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
@@ -361,7 +472,7 @@ test("the session controls explain each choice with a mouse or keyboard", async 
   await expect(contract).toHaveCount(4);
   const insights = page.getByRole("complementary", { name: "Insights" });
   await expect(insights).toContainText("Autonomous");
-  await page.getByRole("combobox", { name: "Env" }).selectOption("Remote host");
+  await choose(page, "Execution environment", "Remote host");
   await expect(contract.nth(0)).toContainText("SSH machine you own");
   await expect(insights).toContainText("Remote host");
 });
@@ -375,7 +486,7 @@ test("approving the install command copies it", async ({ page, context }) => {
   await approval.getByRole("button", { name: "Allow once" }).click();
   await expect(approval.getByRole("status")).toContainText("it's on your clipboard");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("brew install --cask mbianchidev/tap/moguri");
-  await page.getByRole("combobox", { name: "Autonomy" }).selectOption("Autonomous");
+  await choose(page, "Autonomy level", "Autonomous");
   await expect(approval).toContainText("allowed without asking");
 });
 

@@ -172,8 +172,20 @@ No model runs, and nothing a visitor types leaves the page.
   show one session, so an approval answered in one settles in the other. The
   phone simulation shows the planned layout: symbols for navigation and the
   prompt at the bottom. The screenshots next to it are real captures.
-- Without JavaScript, every question and answer is visible and the simulations
-  and prompt are hidden.
+- The `tidewater` folder is a sample project: a session, its subsession, a
+  waiting session and a mock pull request in the Code change panel. The approval
+  is the one in the TUI and phone simulations. All its data is made up.
+- Dashboard, Inbox, Automations, Capabilities, Artifacts and Settings are
+  `<section class="view">` elements that replace the conversation. A sidebar link
+  opens one through `data-open-view`, and its `id` is its address.
+- Settings lists the app's nine pages with a few options each and links to the
+  full reference. Name, theme, palette and the session controls work until the
+  page closes. Labels must match `docs/settings/`.
+- Composer icons open menus. A `data-choice="control:value"` option, the radio
+  buttons in the answer, Settings and Insights always show the same value. Icons
+  are in `iconPaths` in `scripts/site.mjs`.
+- Without JavaScript, every question and answer is visible and the simulations,
+  app pages and prompt are hidden.
 
 ### Homepage copy
 
