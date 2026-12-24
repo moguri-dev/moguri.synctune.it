@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Lexer } from "marked";
 import { guidePages, releaseAssets } from "../scripts/catalogue.mjs";
 import { createSlugger, renderMarkdown, routeHref } from "../scripts/markdown.mjs";
-import { fill, packageVersion, renderDownloads, renderPackages, renderSitemap } from "../scripts/site.mjs";
+import { fill, packageVersion, renderDownloads, renderPackages, renderReleaseFiles, renderSitemap } from "../scripts/site.mjs";
 
 const routes = new Map([
   ["docs/usage/getting-started.md", "docs/getting-started.html"],
@@ -109,9 +109,13 @@ test("downloads render only real assets of a published release in a public repos
   assert.doesNotMatch(empty, /releases\/download/);
   const release = { version: "1.2.0-alpha.1", date: "2027-01-15", prerelease: true };
   const html = renderDownloads({ repository: "example/moguri", releases: [release] });
-  const links = [...html.matchAll(/href="([^"]+\/releases\/download\/[^"]+)"/g)].map((match) => match[1]);
+  const files = renderReleaseFiles({ repository: "example/moguri", releases: [release] });
+  const links = (source) => [...source.matchAll(/href="([^"]+\/releases\/download\/[^"]+)"/g)].map((match) => match[1]);
   const expected = releaseAssets(release.version).map((asset) => `https://github.com/example/moguri/releases/download/v1.2.0-alpha.1/${asset.file}`);
-  assert.deepEqual([...new Set(links)].sort(), expected.sort());
+  assert.deepEqual(links(files), expected);
+  assert.deepEqual(links(html).filter((link) => !expected.includes(link)), []);
+  for (const installer of expected.filter((link) => /\.(?:dmg|deb|AppImage|exe)$/.test(link))) assert.ok(links(html).includes(installer), installer);
+  assert.doesNotMatch(renderReleaseFiles({ repository: "example/moguri", releases: [] }), /releases\/download/);
   assert.match(html, /This is a prerelease/);
   assert.throws(() => renderDownloads({ repository: "mbianchidev/vslocal", releases: [release] }), /private/);
   assert.throws(() => renderDownloads({ repository: "MBianchiDev/VSLocal", releases: [release] }), /private/);

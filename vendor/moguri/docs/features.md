@@ -81,8 +81,14 @@ existing group (groups never nest). A group's visible **New chat** button
 starts a group chat in which every Git member gets its own worktree, so any
 agent (Moguri's loop, Claude Agent, Codex Agent or an ACP agent) can edit,
 commit and run commands across the repositories; the button names any blocker
-first, the group shows per-repository preparation, and a group chat's menu
-adds another repository (D92). Fuzzy
+first, and a group chat's menu adds another repository (D92). The chat opens at
+once: a worktree is prepared only before the first prompt that names its
+repository (or every one when the first prompt names none), and the chat itself
+shows that preparation (SDK D112). **Code change** lists every repository of the
+chat with its branch, changes and pull request, and opens one linked draft pull
+request per changed repository in one step. One chat per group can be its
+**orchestrator**: it follows the group's other chats and sends them work (D93).
+Fuzzy
 session/settings search and compact settings controls share the
 [session reliability contract](architecture/session-reliability.md).
 The [Dashboard](setup.md#workspace-experience-and-skill-gateway) starts with what
@@ -92,6 +98,10 @@ Overview page answers where cost and tokens went and whether work merged; its
 [Live](architecture/session-analytics.md) page draws running and
 recent turns on a zoomable lane timeline, kept in memory for an hour only. Project settings select
 registered projects; project-group menus fold only their member folders.
+Ask a chat for a **new repository** and it becomes a project: Moguri asks first
+and names the owner, the name and the visibility (private unless you said
+"public"), creates it, and moves the chat under the new project. See
+[Starting a project from a chat](setup.md#starting-a-project-from-a-chat) (SDK D114).
 **Settings / Repositories** accepts reviewed URL/bullet lists for bulk import, and
 [workspace folders](setup.md#adding-a-workspace-folder): trust a folder such as
 `~/workspace` and Moguri adds its Git repositories as read-only projects, optionally
@@ -561,7 +571,13 @@ under **Chats**. `/suggestions` previews scoped prior prompts before model analy
 the docs and code bundled with the app (no project folder, any harness); the
 desktop also opens a new one when no non-Kanban chat is left to select. It reads
 redacted diagnostics to find what isn't working and drafts a bug report you edit
-and open on GitHub yourself.
+and open on GitHub yourself. It knows every setting: its answers link to the
+exact one, and the link opens Settings there with the setting marked. Ask it to
+change any setting and it shows a card with the value now and after; nothing
+changes until you choose **Apply change**, and **Undo** puts it back. A change
+that weakens protection or can cost money explains itself and asks twice, and a
+token or key is only ever typed in Settings. It can also prepare an MCP server, which
+you review and add in Settings yourself.
 Pushes use SSH by default; **Git pushes** in Settings picks SSH, HTTPS or the
 `gh` CLI, globally and per project, and never falls back to another method.
 `/meta` opens a settings chat whose changes require exact human review.
@@ -569,7 +585,8 @@ The session header's **play button** runs the project's run script in a
 terminal; project settings suggest one from package.json, Makefile, Python,
 Cargo, Go or Docker Compose files. A **cleanup script** runs before a session
 is deleted. `/project-session PROJECT TASK` starts a linked session in another
-project that the current session can message and wait for.
+project that the current session can message and wait for. Agents ask before
+starting one, unless your prompt names that project.
 MCP HTTP servers support explicit **OAuth with PKCE**, resource-bound keychain
 credentials and refresh. Shared question, approval and done indicators appear
 in both clients. Desktop OS banners are off by default and use generic content
@@ -747,6 +764,8 @@ directly in Single, and multiple models support task-based Single, gated
 Cascade, read-only Critique by a model from a different AI lab, or a Council of
 models from at least three labs, each with bounded revisions. Declared capability
 categories guide routing, including pools of three through twenty models.
+You can [choose the model that decides](settings/kupo-routing.md#decision-model);
+local ones carry a speed warning, and each turn shows how long its decision took.
 Only the selected response reaches normal approvals; every actual role is
 metered. AI labs come from model names, not proof of independent training
 (D56); mode-less legacy selections still need reviewed lineage for Critique. Finite
@@ -828,14 +847,18 @@ The explicit 30-minute cap is removed; GitHub-hosted jobs still have the
 
 The in-app updater follows the upstream `moguri-dev/moguri` GitHub Releases
 (formerly `mbianchidev/moguri`).
-A Homebrew-managed app is updated with `brew upgrade --cask moguri` instead.
+A Homebrew-managed app shows `brew update && brew upgrade --cask moguri`
+instead. On Linux an AppImage updates itself; a `.deb` or an AppImage in a
+folder you cannot write shows the command to run.
 Public releases are checked, verified and staged without a token, so once the
 repository is public, packaged apps update automatically, and installs still
 wait for your confirmation. An optional read-only token covers the private
 period and GitHub's rate limit; see [GitHub updates](settings/general.md#github-updates).
 
 Settings has one rail entry per page: General, Models, Integrations, Execution
-& permissions, Sessions, Instructions and Interface. Each page shows all of its
+& permissions, Sessions, Instructions, Interface, Experimental and About.
+**Experimental** lists early features as switches that start off; none ships
+in this version, so it shows an empty state. Each page shows all of its
 sections on one scrolling page instead of separate entries or tabs; search
 narrows the rail to the pages with a match. See
 [Settings rail structure](design.md#settings-rail-structure).

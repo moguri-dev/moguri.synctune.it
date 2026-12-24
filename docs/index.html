@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#F4EFE9">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Moguri user guide">
-  <meta property="og:description" content="Install the macOS beta, start a first session and look up every setting.">
+  <meta property="og:description" content="Install the beta on macOS, Linux or Windows, start a first session and look up every setting.">
   <meta property="og:url" content="{{CANONICAL}}">
   <meta property="og:image" content="https://moguri.synctune.it/assets/social-card.png">
   <meta property="og:image:alt" content="Moguri's mascot and wordmark: Power on your terms.">
@@ -58,9 +58,9 @@
         <p>The desktop app, terminal UI and CLI connect through the SDK to one local service. The service keeps session history and decides what tools may do.</p>
         <p>Each session has four controls: <strong>Env</strong>, <strong>Model</strong>, <strong>Autonomy level</strong> and <strong>Budget</strong>. A new session starts with Local execution, no model until you sign in or configure a local one, Manual autonomy and an Unlimited budget. Global, profile and project settings can change those defaults.</p>
         <dl class="docs-definitions">
-          <dt>Local</dt><dd>Runs on your Mac. Workspace and tool permissions apply, but Local isn't isolated from the rest of the system.</dd>
+          <dt>Local</dt><dd>Runs on your computer. Workspace and tool permissions apply, but Local isn't isolated from the rest of the system.</dd>
           <dt>Remote</dt><dd>Runs the agent, model calls and commands on an SSH machine you configure. SSH alone isn't a sandbox.</dd>
-          <dt>Sandbox</dt><dd>Runs in a SendBox VM after a separate, reviewed setup. If containment isn't available, work stops instead of moving to Local.</dd>
+          <dt>Sandbox</dt><dd>Macs only. Runs in a SendBox VM after a separate, reviewed setup. If containment isn't available, work stops instead of moving to Local.</dd>
         </dl>
         <div class="docs-callout">Choosing a model doesn't grant tool permissions, and switching profiles doesn't bypass global restrictions. Higher autonomy never overrides hard denials, read-only mode, environment policy or budgets.</div>
         {{SCREENSHOT:autonomy}}
@@ -68,14 +68,15 @@
 
       <section class="docs-section" id="availability" aria-labelledby="availability-title">
         <h2 id="availability-title">What's available</h2>
-        <p>Moguri {{VERSION}} is a beta for macOS on Apple silicon. The desktop app, terminal UI, CLI and SDK are beta, and the phone client is alpha. <a href="features">Implemented capabilities</a> records what works, and the <a href="roadmap">roadmap</a> lists what's still missing. The <a href="vision">product vision</a> describes much more than the app does today; don't read it as a feature list.</p>
-        <div class="docs-callout">Every merge to Moguri's main branch ships a stable release. The <a href="../download/">download page</a> has the latest version, the Homebrew commands and first-launch steps.</div>
+        <p>Moguri {{VERSION}} is a beta for Macs with Apple silicon, Linux and Windows. The desktop app, terminal UI, CLI and SDK are beta, and the phone client is alpha. <a href="features">Implemented capabilities</a> records what works, and the <a href="roadmap">roadmap</a> lists what's still missing. The <a href="vision">product vision</a> describes much more than the app does today; don't read it as a feature list.</p>
+        <div class="docs-callout">Every merge to Moguri's main branch ships a stable release. The <a href="../download/">download page</a> has the latest version and the install steps for each system.</div>
         <h3>Common questions</h3>
         <details class="faq"><summary>Can I use the coding agent CLI I already have?</summary><p>Often, yes. Moguri can run several installed agent CLIs inside a session. Each keeps its own sign-in, and Moguri approves its tool calls. They start off, run Local only and have no session budget. <a href="settings/providers#agent-harnesses">Agent harnesses</a> lists the supported ones.</p></details>
         <details class="faq"><summary>Can I use Moguri from my phone?</summary><p>Yes, in alpha. Turn on the phone gateway, publish it to your own tailnet with Tailscale Serve and pair the phone with a one-time code. The mobile web app can send prompts, answer questions, allow or deny a tool call and stop work. See <a href="settings/phone">Phone</a>.</p></details>
         <details class="faq"><summary>Can I use a local model?</summary><p>Yes. Start an OpenAI-compatible server yourself, such as Ollama or llama.cpp, then add its endpoint and declare the model's limits. Moguri never scans hosts, downloads weights or picks a model for you. See <a href="settings/local-models">Local models</a>.</p></details>
         <details class="faq"><summary>Is remote execution sandboxed?</summary><p>No. Remote runs on the SSH machine you chose, with that machine's access. Sandbox containment needs the separate Sandbox environment and its reviewed setup. See <a href="execution">permissions and execution</a>.</p></details>
-        <details class="faq"><summary>Does Moguri work on Intel Macs, Linux or Windows?</summary><p>Not as a release. Builds exist only for macOS on Apple silicon.</p></details>
+        <details class="faq"><summary>Does Moguri work on Linux and Windows?</summary><p>Yes, since 0.36.0: on Linux with x64 or arm64, and on Windows 11 and Windows Server 2025 with x64. The Sandbox environment, virtual disks and the Stainless browser work only on a Mac. See what differs on <a href="installation#what-differs-from-macos">Linux</a> and on <a href="installation#what-differs-from-macos-on-windows">Windows</a>.</p></details>
+        <details class="faq"><summary>Does Moguri work on Intel Macs?</summary><p>No. Mac builds exist only for Apple silicon.</p></details>
       </section>
     </article>
   </main>

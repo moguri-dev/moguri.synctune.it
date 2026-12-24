@@ -68,7 +68,7 @@ Session actions include `organize`, `model-settings`, `context`, `spawn`, `from-
 
 ## Drive sessions from a script
 
-These commands always print JSON and use fixed exit codes, so a shell script, a CI job on your Mac or another agent can start a session and wait for it:
+These commands always print JSON and use fixed exit codes, so a shell script, a CI job on your computer or another agent can start a session and wait for it:
 
 ```sh
 moguri agent-context

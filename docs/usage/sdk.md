@@ -4,14 +4,15 @@ The SDK powers Moguri's desktop app, CLI, and TUI. Use it to build a client or i
 
 ## Install the SDK
 
-`@moguri-dev/sdk` is published from [moguri-sdk](https://github.com/moguri-dev/moguri-sdk) to the GitHub Packages npm registry, not to npmjs. GitHub Packages needs a classic token with `read:packages` even for public packages. Put it in your user `~/.npmrc` as `//npm.pkg.github.com/:_authToken=...` or in `NODE_AUTH_TOKEN`, never in a committed file.
+`@moguri-dev/sdk` is published from [moguri-sdk](https://github.com/moguri-dev/moguri-sdk) to [npmjs](https://www.npmjs.com/package/@moguri-dev/sdk), so installing it needs no account or token. It works on macOS with Apple silicon, Linux and Windows on x64.
 
-In a Node 26 consumer, map the scope and install an exact version. Replace `VERSION` with the current SDK version from the [download page](../../download/index.html#packages):
+In a Node 26 project, install an exact version. Replace `VERSION` with the current SDK version from the [download page](../../download/index.html#packages):
 
 ```sh
-echo "@moguri-dev:registry=https://npm.pkg.github.com" >> .npmrc
 npm install --save-exact @moguri-dev/sdk@VERSION
 ```
+
+The same package is on the GitHub Packages npm registry, which needs a classic token with `read:packages` even for public packages. npm uses it when your `.npmrc` maps `@moguri-dev:registry` there; remove that line to install from npmjs.
 
 Native dependencies must match the consumer platform. Operational CLI/native setup needs the normal reviewed lifecycle steps, not `--ignore-scripts`.
 
