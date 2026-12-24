@@ -3,6 +3,33 @@ import { escapeHtml, routeHref } from "./markdown.mjs";
 
 const external = '<span aria-hidden="true">&#8599;</span>';
 
+const iconPaths = {
+  menu: "M4 7h16M4 12h16M4 17h16",
+  plus: "M12 5v14M5 12h14",
+  terminal: "M4 4h16v16H4ZM8 9l3 3-3 3M13 15h3",
+  file: "M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6",
+  shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6ZM12 8v5M12 16v.5",
+  download: "M12 4v11M7 11l5 5 5-5M4 20h16",
+  close: "M6 6l12 12M18 6L6 18",
+  check: "M5 12.5l4.5 4.5L19 7",
+  replay: "M5 12a7 7 0 1 0 2-5M5 4v4h4",
+  chat: "M4 5h16v11H10l-5 4v-4H4Z",
+  diff: "M12 4v8M8 8h8M8 18h8",
+  browser: "M3 5h18v14H3ZM3 9h18",
+  chart: "M4 4v16h16M8 16v-4M12 16V8M16 16v-6",
+  env: "M4 11l8-7 8 7v9H4ZM10 20v-6h4v6",
+  model: "M7 7h10v10H7ZM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  autonomy: "M8 12V6a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v8c0 4-2 6-5 6-4 0-5-2-7-6 0-2 2-3 3-1",
+  budget: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15 9c-1-2-6-2-6 0s6 1.5 6 4-5 2.5-6 .5M12 6v12",
+  send: "M4 5l16 7-16 7 3-7ZM7 12h13",
+};
+
+export function icon(name) {
+  const path = iconPaths[name];
+  if (!path) throw new Error(`Unknown icon: ${name}`);
+  return `<svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 // "" for the root, "../" one level down. The 404 page is served at any depth, so it uses "/".
 export const rootFor = (route) => "../".repeat(route.split("/").length - 1);
 const home = (root) => root || "./";
@@ -15,7 +42,7 @@ export function siteHeader(root, route) {
     return `<a href="${href}"${current}>${label}</a>`;
   };
   return `<header class="site-header shell">
-    <a class="brand" href="${home(root)}" aria-label="Moguri home"><img class="brand-face" src="${root}assets/favicon.svg" width="36" height="36" alt=""><img class="brand-wordmark" src="${root}assets/wordmark.svg" width="128" height="40" alt=""></a>
+    <a class="brand" href="${home(root)}" aria-label="Moguri home"><img class="brand-face" src="${root}assets/mascot.svg" width="36" height="36" alt=""><img class="brand-wordmark" src="${root}assets/wordmark.svg" width="128" height="40" alt=""></a>
     <nav class="site-nav" aria-label="Primary">${[
       item(`${home(root)}#features`, "Features", "features", null),
       item(`${root}download/`, "Download", "download", "download/index.html"),

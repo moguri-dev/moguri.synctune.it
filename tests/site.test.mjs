@@ -100,6 +100,14 @@ test("every session control setting has its own explanation", async () => {
   for (const id of settings) assert.ok(css.includes(`.terms:has(#${id}:checked) [data-term="${id}"]`), id);
 });
 
+test("every homepage session opens an answer and every answer belongs to a session", async () => {
+  const html = await read("index.html");
+  const sessions = [...html.matchAll(/<a href="#([^"]+)" data-open-session="([^"]+)"/g)].map((match) => ({ first: match[1], name: match[2] }));
+  const turns = [...html.matchAll(/<section class="turn" id="([^"]+)" data-session="([^"]+)"/g)].map((match) => ({ id: match[1], session: match[2] }));
+  for (const { first, name } of sessions) assert.equal(turns.find((turn) => turn.session === name)?.id, first, name);
+  for (const turn of turns) assert.ok(sessions.some(({ name }) => name === turn.session), turn.id);
+});
+
 test("pages published from Moguri link their source at the synced commit", async () => {
   const { commit } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
   for (const page of canonicalPages) {
@@ -147,7 +155,7 @@ test("all website fonts are local and retain their license notices", async () =>
 });
 
 test("website code makes no third-party network or tracking requests", async () => {
-  const js = await read("app.js");
+  const js = await read("app.js") + await read("session.js");
   assert.doesNotMatch(js, /\b(?:fetch|XMLHttpRequest|WebSocket)\b|document\.cookie|localStorage/);
   for (const page of pages) {
     const html = await read(page);
@@ -171,12 +179,12 @@ test("the sitemap and custom domain use the canonical website", async () => {
 test("the build excludes source, synced Markdown, data and dependencies", async () => {
   assert.deepEqual((await readdir(root)).sort(), [
     ".nojekyll", "404.html", "CNAME", "app.js", "assets", "developers", "docs", "download",
-    "index.html", "privacy.html", "robots.txt", "sitemap.xml", "styles.css",
+    "index.html", "privacy.html", "robots.txt", "session.js", "sitemap.xml", "styles.css",
   ]);
   for (const path of ["package.json", "README.md", "node_modules", ".git", "tests", "data", "vendor", "scripts", "docs/development.md", "docs/layout.html", "docs/usage"]) {
     await assert.rejects(access(new URL(path, root)), { code: "ENOENT" });
   }
-  for (const path of ["styles.css", "app.js", "CNAME", "assets/mascot.svg"]) {
+  for (const path of ["styles.css", "app.js", "session.js", "CNAME", "assets/mascot.svg"]) {
     assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL(`../${path}`, import.meta.url)));
   }
 });

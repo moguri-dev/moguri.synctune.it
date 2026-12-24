@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 import { canonicalPages, guidePages, templatePages as templates } from "./catalogue.mjs";
 import { checkLocalLinks } from "./links.mjs";
 import { escapeHtml, renderMarkdown, routeHref } from "./markdown.mjs";
-import { canonicalUrl, cards, docsNavigation, fill, packageVersion, renderDownloads, renderReleaseFiles, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
+import { canonicalUrl, cards, docsNavigation, fill, icon, packageVersion, renderDownloads, renderReleaseFiles, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
 import { readVendor } from "./vendor.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "dist");
-const copied = ["styles.css", "app.js", "CNAME", ".nojekyll", "robots.txt"];
+const copied = ["styles.css", "app.js", "session.js", "CNAME", ".nojekyll", "robots.txt"];
 const read = (path) => readFile(join(root, path), "utf8");
 let staging;
 let previous;
@@ -61,6 +61,7 @@ try {
       NAVIGATION: docsNavigation({ route, titles }),
       CARDS: (argument) => cards(route, titles, ...argument.split(":")),
       SCREENSHOT: (argument) => screenshotFigure(argument.split(":")[0], { root: base, record, eager: argument.endsWith(":eager") }),
+      ICON: icon,
       DOWNLOADS: renderDownloads(releases),
       RELEASE_FILES: renderReleaseFiles(releases),
       RELEASE: escapeHtml(releases.releases[0]?.version ?? "VERSION"),

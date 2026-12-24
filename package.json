@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "npm run build && node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
-    "test": "node --check app.js && npm run build && node --test tests/*.test.mjs",
+    "test": "node --check app.js && node --check session.js && npm run build && node --test tests/*.test.mjs",
     "test:browser": "playwright test",
     "check:links": "npm run build && node scripts/check-links.mjs",
     "sync:moguri": "node scripts/sync-moguri.mjs"

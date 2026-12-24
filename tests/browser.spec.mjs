@@ -10,9 +10,25 @@ const url = (route) => `/${route.replace(/(^|\/)index\.html$/, "$1").replace(/\.
 const pages = [...templatePages.filter((route) => route !== "404.html"), ...guidePages.map((page) => page.route), ...canonicalPages.map((page) => page.route)].map(url);
 const representative = ["/", "/download/", "/docs/", "/developers/", "/docs/getting-started", "/docs/installation", "/docs/settings/", "/docs/settings/general", "/docs/features", "/developers/sdk", "/developers/sdk-reference", "/404.html"];
 
+const sessions = [
+  ["What is Moguri?", "What is Moguri?"], ["Features", "What works in the beta?"], ["Downloads", "How do I install it?"],
+  ["User guide", "How do I start my first session?"], ["Developer guide", "Can I script it?"], ["Terminal", "Can I stay in the terminal?"],
+  ["Mobile", "Can I use it from my phone?"], ["Beta", "How ready is it?"], ["Warnings", "What should I know before I install?"],
+];
+const sessionList = (page) => page.getByRole("navigation", { name: "Sessions" });
+async function openSession(page, name) {
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible() && await menu.getAttribute("aria-expanded") === "false") await menu.click();
+  await sessionList(page).getByRole("link", { name }).click();
+}
+async function askMoguri(page, text) {
+  await page.getByLabel("Ask about Moguri").fill(text);
+  await page.getByLabel("Ask about Moguri").press("Enter");
+}
+
 async function overlaps(page) {
   return page.evaluate(() => {
-    const groups = [".site-header", ".hero-actions", ".install", ".choices", ".follow-actions", ".site-footer nav", ".interface-tabs", ".docs-nav"];
+    const groups = [".site-header", ".titlebar", ".rail", ".composer-bar", ".suggestions", ".phone", ".hero-actions", ".answer-actions", ".approval-actions", ".choices", ".site-footer nav", ".docs-nav"];
     const found = [];
     for (const selector of groups) {
       for (const group of document.querySelectorAll(selector)) {
@@ -48,22 +64,18 @@ test("the homepage loads local assets without runtime errors", async ({ page }, 
   await page.evaluate(() => document.fonts.ready);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coding agents on your terms");
   await expect(page.getByText(/^Beta \d+\.\d+\.\d+ for macOS, Linux and Windows$/).first()).toBeVisible();
-  const loadVisibleImages = async () => {
+  await expect(page.locator(".turn.asked")).toHaveCount(1);
+  for (const [name] of sessions) {
+    await openSession(page, name);
     for (const image of await page.locator("img[loading='lazy']:visible").all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
     }
-  };
-  for (const name of ["Terminal", "SDK", "Phone", "Desktop"]) {
-    await page.getByRole("tab", { name, exact: true }).click();
-    await loadVisibleImages();
   }
-  expect(await page.locator("img").evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
   expect(errors).toEqual([]);
   expect(failed).toEqual([]);
   expect(requests.every((request) => request.startsWith("http://127.0.0.1:4187/"))).toBe(true);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: testInfo.outputPath("moguri-home-desktop.png"), fullPage: true, animations: "disabled" });
+  await page.screenshot({ path: testInfo.outputPath("moguri-home-desktop.png"), animations: "disabled" });
 });
 
 test("the header reaches every section with the keyboard", async ({ page }) => {
@@ -73,6 +85,8 @@ test("the header reaches every section with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
   const primary = page.getByRole("navigation", { name: "Primary", exact: true });
+  await page.locator(".titlebar-link").focus();
+  await page.keyboard.press("Enter");
   for (const [name, path, heading] of [["Download", /\/download\/$/, "Download Moguri"], ["User guide", /\/docs\/$/, "Moguri user guide"], ["Developers", /\/developers\/$/, "Developer docs"]]) {
     await primary.getByRole("link", { name, exact: true }).focus();
     await page.keyboard.press("Enter");
@@ -82,40 +96,73 @@ test("the header reaches every section with the keyboard", async ({ page }) => {
   }
   await primary.getByRole("link", { name: "Features", exact: true }).click();
   await expect(page).toHaveURL(/\/#features$/);
-  await expect(page.getByRole("heading", { name: "What works in the beta" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "What works in the beta?" })).toBeInViewport();
 });
 
-test("interface tabs support mouse and the complete keyboard pattern", async ({ page }) => {
+test("each session opens its own conversation", async ({ page }) => {
   await page.goto("/");
-  const desktop = page.getByRole("tab", { name: "Desktop", exact: true });
-  const terminal = page.getByRole("tab", { name: "Terminal", exact: true });
-  const sdk = page.getByRole("tab", { name: "SDK", exact: true });
-  const phone = page.getByRole("tab", { name: "Phone", exact: true });
-  await expect(desktop).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toHaveCount(1);
-  await terminal.click();
-  await expect(terminal).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toContainText("The terminal UI");
-  await terminal.press("ArrowRight");
-  await expect(sdk).toBeFocused();
-  await expect(sdk).toHaveAttribute("aria-selected", "true");
-  await sdk.press("ArrowRight");
-  await expect(phone).toBeFocused();
-  await expect(page.getByRole("tabpanel")).toContainText("alpha");
-  await phone.press("ArrowRight");
-  await expect(desktop).toBeFocused();
-  await desktop.press("ArrowLeft");
-  await expect(phone).toBeFocused();
-  await phone.press("Home");
-  await expect(desktop).toBeFocused();
-  await desktop.press("End");
-  await expect(phone).toBeFocused();
-  await phone.press("ArrowLeft");
-  await expect(sdk).toBeFocused();
-  await sdk.press("Tab");
-  await expect(page.getByRole("tabpanel")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "SDK quickstart" })).toBeFocused();
+  for (const [name, question] of sessions) {
+    await openSession(page, name);
+    await expect(sessionList(page).getByRole("link", { name })).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("[data-session-title]")).toHaveText(name);
+    await expect(page.locator(".turn:visible")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 2, name: question })).toBeInViewport();
+  }
+  await page.goBack();
+  await expect(page.locator("[data-session-title]")).toHaveText("Beta");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await expect(page.locator(".turn:visible")).toHaveCount(0);
+  await expect(page.getByLabel("Ask about Moguri")).toBeFocused();
+});
+
+test("typed questions open the matching answer and unknown ones say so", async ({ page }) => {
+  await page.goto("/");
+  for (const [text, id] of [["how do i install this on my mac", "install"], ["does it work on my phone", "mobile"], ["is my code private?", "data"], ["how much is it", "price"], ["who are you, moguri", "what"], ["can i use my own model", "models"], ["can I run it in a sandbox", "terms"]]) {
+    await askMoguri(page, text);
+    await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator(`#${id} h2`)).toHaveText(text);
+  }
+  await askMoguri(page, "<b>bake</b> a cake");
+  await expect(page.getByRole("heading", { level: 2, name: "<b>bake</b> a cake" })).toBeVisible();
+  await expect(page.getByText("I don't have an answer for that.")).toBeVisible();
+});
+
+test("an approval answered in the TUI or on the phone settles in both", async ({ page }) => {
+  await page.goto("/#terminal");
+  const terminal = page.getByRole("complementary", { name: "Terminal" });
+  const browser = page.getByRole("complementary", { name: "Browser" });
+  await expect(terminal.getByText("Approval required: run_command")).toBeVisible();
+  await terminal.getByRole("button", { name: "Ctrl+Y approve" }).click();
+  await expect(terminal.getByText("Fixed. Every station")).toBeVisible();
+  await openSession(page, "Mobile");
+  await expect(terminal).toBeHidden();
+  await expect(browser.getByText("Fixed. Every station")).toBeVisible();
+  await browser.getByRole("button", { name: "Run it again" }).click();
+  await browser.getByRole("button", { name: "Deny" }).click();
+  await expect(browser.getByText("I couldn't run the tests")).toBeVisible();
+  await browser.getByLabel("Message Moguri from the phone").fill("what does it cost");
+  await browser.getByRole("button", { name: "Send from the phone" }).click();
+  await expect(browser.getByText("Moguri is free and MIT licensed")).toBeVisible();
+  await browser.getByRole("button", { name: "Changes" }).click();
+  await expect(browser.getByText("src/tides.ts", { exact: true })).toBeVisible();
+  await page.getByRole("group", { name: "Panels" }).getByRole("button", { name: "Terminal" }).click();
+  await expect(terminal.getByText("Run command / Denied")).toBeVisible();
+});
+
+test("small screens open sessions and panels from symbols and close them with Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.click();
+  await page.keyboard.press("Escape");
+  await expect(sessionList(page)).toBeHidden();
+  await expect(menu).toBeFocused();
+  const toggle = page.getByRole("group", { name: "Panels" }).getByRole("button", { name: "Browser" });
+  await toggle.click();
+  await expect(page.getByRole("group", { name: "Simulated phone" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("group", { name: "Simulated phone" })).toBeHidden();
+  await expect(toggle).toBeFocused();
 });
 
 test("docs sidebars open on wide screens, collapse on small ones and work with a keyboard", async ({ page }) => {
@@ -198,11 +245,13 @@ for (const width of [320, 375, 767, 768, 1024, 1440, 2560]) {
         }
       }
       if (path === "/" && width === 375) {
-        for (const name of ["Terminal", "SDK", "Phone", "Desktop"]) {
-          await page.getByRole("tab", { name, exact: true }).click();
+        for (const [name] of sessions) {
+          await openSession(page, name);
+          expect(await overlaps(page), name).toEqual([]);
+          expect(await page.locator(".transcript").evaluate((element) => element.scrollWidth - element.clientWidth), name).toBe(0);
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         }
-        await page.screenshot({ path: testInfo.outputPath("moguri-home-mobile.png"), fullPage: true, animations: "disabled" });
+        await page.screenshot({ path: testInfo.outputPath("moguri-home-mobile.png"), animations: "disabled" });
       }
     }
   });
@@ -213,10 +262,9 @@ test("all content and navigation remain available without JavaScript", async ({ 
   try {
     const page = await context.newPage();
     await page.goto("http://127.0.0.1:4187/");
-    await expect(page.locator(".interface-tabs")).toBeHidden();
-    await expect(page.locator(".interface-panel")).toHaveCount(4);
-    for (const panel of await page.locator(".interface-panel").all()) await expect(panel).toBeVisible();
-    await page.locator("label", { hasText: "Remote host" }).click();
+    await expect(page.locator(".composer")).toBeHidden();
+    for (const turn of await page.locator(".turn").all()) await expect(turn).toBeVisible();
+    await page.locator(".choice", { hasText: "Remote host" }).click();
     await expect(page.locator(".contract dd:visible").first()).toContainText("SSH machine you own");
     await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { name: "User guide", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Moguri user guide");
@@ -228,39 +276,32 @@ test("all content and navigation remain available without JavaScript", async ({ 
   }
 });
 
-test("reduced motion removes arrival animation and smooth scrolling", async ({ page }) => {
+test("reduced motion shows the first answer at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const motion = await page.locator(".hero-shot").evaluate((shot) => ({
-    animation: getComputedStyle(shot).animationName,
-    scroll: getComputedStyle(document.documentElement).scrollBehavior,
-  }));
-  expect(motion).toEqual({ animation: "none", scroll: "auto" });
+  await expect(page.locator("#what")).toBeVisible();
+  await expect(page.locator(".arriving")).toHaveCount(0);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
 });
 
-test("hero arrival never fades the screenshot", async ({ page }) => {
+test("the first question types itself and any key skips to the answer", async ({ page }) => {
   await page.goto("/");
-  const opacities = await page.locator(".hero-shot").evaluate((shot) => {
-    const animation = shot.getAnimations()[0];
-    if (!animation) throw new Error("The hero arrival animation is missing.");
-    animation.pause();
-    return [0, 300, 600].map((time) => {
-      animation.currentTime = time;
-      return getComputedStyle(shot).opacity;
-    });
-  });
-  expect(opacities).toEqual(["1", "1", "1"]);
+  await page.keyboard.press("Shift");
+  await expect(page.locator("#what")).toBeVisible();
+  await expect(page.getByLabel("Ask about Moguri")).toHaveValue("");
 });
 
 for (const path of [...pages, "/404.html"]) {
   test(`${path} meets automated WCAG AA checks`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     const audit = () => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect((await audit()).violations).toEqual([]);
     if (path === "/") {
-      for (const name of ["Terminal", "SDK", "Phone"]) {
-        await page.getByRole("tab", { name, exact: true }).click();
+      test.setTimeout(60_000);
+      for (const [name] of sessions) {
+        await openSession(page, name);
         expect((await audit()).violations).toEqual([]);
       }
     }
@@ -268,6 +309,7 @@ for (const path of [...pages, "/404.html"]) {
 }
 
 test("small-screen layouts meet automated WCAG AA checks", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 800 });
   for (const path of ["/", "/download/", "/docs/", "/docs/settings/general", "/developers/"]) {
     await page.goto(path);
@@ -304,7 +346,7 @@ test("the preview serves correct errors and never publishes source files", async
 });
 
 test("the session controls explain each choice with a mouse or keyboard", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#terms");
   const form = page.getByRole("form", { name: "Example session controls" });
   const contract = page.locator(".contract dd:visible");
   await expect(contract).toHaveCount(4);
@@ -317,16 +359,24 @@ test("the session controls explain each choice with a mouse or keyboard", async 
   await expect(form.getByRole("radio", { name: "Autonomous" })).toBeChecked();
   await expect(contract.nth(2)).toContainText("No tool or command");
   await expect(contract).toHaveCount(4);
+  const insights = page.getByRole("complementary", { name: "Insights" });
+  await expect(insights).toContainText("Autonomous");
+  await page.getByRole("combobox", { name: "Env" }).selectOption("Remote host");
+  await expect(contract.nth(0)).toContainText("SSH machine you own");
+  await expect(insights).toContainText("Remote host");
 });
 
-test("the install command copies to the clipboard", async ({ page, context }) => {
+test("approving the install command copies it", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
-  const install = page.locator(".install");
-  await install.getByRole("button", { name: "Copy" }).click();
-  await expect(install.getByRole("button")).toHaveText("Copied");
+  await page.goto("/#install");
+  const approval = page.locator("[data-approval]");
+  await approval.getByRole("button", { name: "Deny" }).click();
+  await expect(approval.getByRole("status")).toHaveText("Denied. Nothing ran.");
+  await approval.getByRole("button", { name: "Allow once" }).click();
+  await expect(approval.getByRole("status")).toContainText("it's on your clipboard");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("brew install --cask mbianchidev/tap/moguri");
-  await expect(install.getByRole("button")).toHaveText("Copy");
+  await page.getByRole("combobox", { name: "Autonomy" }).selectOption("Autonomous");
+  await expect(approval).toContainText("allowed without asking");
 });
 
 test("real app screenshots load responsively and open at full size", async ({ page }) => {
@@ -336,13 +386,9 @@ test("real app screenshots load responsively and open at full size", async ({ pa
   await expect(links).toHaveCount(9);
   const hero = page.locator(".hero-shot img");
   await expect.poll(() => hero.evaluate((image) => image.currentSrc)).toContain("moguri-approval-narrow.webp");
-  for (const name of ["Desktop", "Terminal", "Phone"]) {
-    await page.getByRole("tab", { name, exact: true }).click();
-    const image = page.getByRole("tabpanel").locator("img");
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
-  }
-  for (const link of await links.all()) {
+  // Asked questions move to the end of the conversation, so find each screenshot by its address.
+  for (const href of await links.evaluateAll((elements) => elements.map((element) => element.getAttribute("href")))) {
+    const link = page.locator(`.screenshot-link[href="${href}"]`);
     const image = link.locator("img");
     await expect(image).toHaveAttribute("alt", /.{60,}/);
     const size = [Number(await image.getAttribute("width")), Number(await image.getAttribute("height"))];
@@ -351,13 +397,16 @@ test("real app screenshots load responsively and open at full size", async ({ pa
     expect(response.headers()["content-type"]).toContain("image/png");
     const bytes = await response.body();
     expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual(size);
-    if (!await link.isVisible()) continue;
+    const id = await link.evaluate((element) => element.closest(".turn").id);
+    if (!await link.isVisible()) await page.goto(`/#${id}`);
+    await expect(link).toBeVisible();
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
     expect(await image.evaluate((element) => element.currentSrc)).toMatch(/\.webp$/);
     await link.focus();
     await expect(link).toBeFocused();
   }
+  await page.goto("/#features");
   await page.locator(".showcase .screenshot-link").first().press("Enter");
   await expect(page).toHaveURL(/\/assets\/screenshots\/moguri-code-change\.png$/);
 });

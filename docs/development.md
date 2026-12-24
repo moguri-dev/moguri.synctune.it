@@ -9,6 +9,7 @@ checks. Marked is a build-time dev dependency that renders Markdown.
 | Path | What it is |
 | --- | --- |
 | `index.html`, `download/index.html`, `docs/index.html`, `developers/index.html`, `404.html` | Page templates with `{{MARKERS}}` for the shared header, footer, sidebar, cards and screenshots |
+| `session.js` | The homepage session: opening sessions, matching typed questions, the panels and the simulations |
 | `docs/usage/*.md` | Task guides written for this website (Getting started, sessions, models, execution, tools, CLI, troubleshooting, SDK quickstart) |
 | `docs/layout.html` | The page shell for every Markdown page |
 | `vendor/moguri/` | Moguri's own documents, synced unchanged. Never edit these by hand |
@@ -68,7 +69,7 @@ page's release assets and install commands, the Markdown renderer, release and
 package rendering, and the integrity of `vendor/moguri/` against `SOURCE.json`.
 
 `npm run test:browser` starts its own loopback preview on port 4187. It checks
-keyboard navigation, the session controls, the interface tabs, the docs sidebars, layouts from 320px
+keyboard navigation, the homepage sessions, panels and session controls, the docs sidebars, layouts from 320px
 to 2560px without overflow or overlapping controls, no-JavaScript fallbacks,
 reduced motion, screenshots, HTTP errors, and axe WCAG 2.2 AA rules on every
 page. It needs Playwright's headless Chromium once:
@@ -158,7 +159,23 @@ package's version with `{{PACKAGE:@moguri-dev/tui}}`, so install commands never
 hard-code one. With an empty `releases` array, the download page shows "No
 public release yet" instead of download links.
 
-## Homepage copy
+## Homepage
+
+The homepage is a Moguri session that fills the window. Each sidebar entry is a
+session, and each session holds one or more questions with prepared answers.
+No model runs, and nothing a visitor types leaves the page.
+
+- A question is a `<section class="turn">` in `index.html`. `data-session` names
+  its session and `data-words` lists the words that match a typed question. The
+  first turn of a session opens it, so its `id` must match the sidebar link.
+- The Terminal and Browser panels simulate the TUI and the phone client. They
+  show one session, so an approval answered in one settles in the other. The
+  phone simulation shows the planned layout: symbols for navigation and the
+  prompt at the bottom. The screenshots next to it are real captures.
+- Without JavaScript, every question and answer is visible and the simulations
+  and prompt are hidden.
+
+### Homepage copy
 
 The homepage, the download page and their metadata don't name other coding
 agents. Describe what Moguri does and link to the provider and harness lists in
@@ -203,8 +220,10 @@ works on the custom domain at any URL depth.
 
 ## Artwork
 
-The mascot, wordmark, icons, social card, colors and typefaces come from
-Synctune's approved Moguri branding and are copied without modification.
+The mascot, wordmark, icons, social card and typefaces come from Synctune's
+approved Moguri branding and are copied without modification. CSS shows the
+wordmark in white. The site uses the desktop app's default dark colors.
 Typography: Outfit for headings, Work Sans for body text and Geist Mono for
 small technical labels. Fonts are self-hosted; keep the SIL Open Font License
-notices in `assets/fonts/licenses/`. Every product image is a real capture.
+notices in `assets/fonts/licenses/`. Every product image is a real capture. The interface symbols
+are drawn in `scripts/site.mjs`.
