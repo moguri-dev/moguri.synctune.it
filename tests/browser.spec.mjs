@@ -265,17 +265,21 @@ test("composer menus open next to their button, close with Escape and add attach
   await expect(page.getByRole("complementary", { name: "Insights" })).toContainText("Read-only");
 });
 
+const strictAudit = (page) => async (label) => {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations, label).toEqual([]);
+};
+async function useTheme(page, theme) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#settings");
+  await page.locator("#settings").getByRole("button", { name: "Interface" }).click();
+  await page.locator("[data-theme-mode]").selectOption(theme);
+}
 for (const theme of ["dark", "light"]) {
-  test(`app pages, settings and the pull request meet WCAG AA in the ${theme} theme`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#settings");
-    const audit = async (label) => {
-      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-      expect(violations, label).toEqual([]);
-    };
-    await page.getByRole("button", { name: "Interface" }).click();
+  test(`app pages, settings and profiles meet WCAG AA in the ${theme} theme`, async ({ page }) => {
+    const audit = strictAudit(page);
+    await useTheme(page, theme);
     for (const palette of ["amber", "ocean", "orchid", "rose", "terminal", "moguri"]) {
-      await page.locator("[data-theme-mode]").selectOption(theme);
       await page.locator("[data-theme-palette]").selectOption(palette);
       await audit(palette);
     }
@@ -293,7 +297,11 @@ for (const theme of ["dark", "light"]) {
     await page.getByRole("button", { name: "Plan usage" }).click();
     await audit("plan usage");
     await page.keyboard.press("Escape");
-    await switchProfile(page, "Default");
+  });
+
+  test(`panels and the session list meet WCAG AA in the ${theme} theme`, async ({ page }) => {
+    const audit = strictAudit(page);
+    await useTheme(page, theme);
     for (const name of ["Files", "Plan", "Side chat", "Work item"]) {
       await page.getByRole("group", { name: "Panels" }).getByRole("button", { name }).click();
       await audit(name);
@@ -308,6 +316,11 @@ for (const theme of ["dark", "light"]) {
       await audit(name);
       await page.keyboard.press("Escape");
     }
+  });
+
+  test(`the pull request and the composer menus meet WCAG AA in the ${theme} theme`, async ({ page }) => {
+    const audit = strictAudit(page);
+    await useTheme(page, theme);
     await openSession(page, "Fix tide times after clock change");
     await audit("approval");
     await page.locator("#tides").getByRole("button", { name: "Allow once" }).click();
