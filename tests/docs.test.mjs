@@ -131,7 +131,7 @@ test("package releases render versions and links only for valid public packages"
   const html = renderPackages(data);
   assert.ok(html.includes('href="https://github.com/example/tui/releases/tag/v1.0.0-alpha.2"'));
   assert.match(html, /\(prerelease\)/);
-  assert.equal(packageVersion(data, "@example/tui"), "1.0.0-alpha.2");
+  assert.equal(packageVersion(data, "@example/tui"), '<span data-release="example/tui">1.0.0-alpha.2</span>');
   assert.throws(() => packageVersion(data, "@example/sdk"), /no package named @example\/sdk/);
   const broken = (change) => ({ packages: [{ ...data.packages[0], ...change }] });
   assert.throws(() => renderPackages(broken({ repository: "mbianchidev/vslocal" })), /private/);

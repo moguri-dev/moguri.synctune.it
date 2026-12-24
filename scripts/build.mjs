@@ -3,14 +3,15 @@ import { randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalPages, guidePages, templatePages as templates } from "./catalogue.mjs";
+import { guideFolders, guideTurns } from "./guides.mjs";
 import { checkLocalLinks } from "./links.mjs";
 import { escapeHtml, renderMarkdown, routeHref } from "./markdown.mjs";
-import { canonicalUrl, cards, docsNavigation, fill, icon, packageVersion, renderDownloads, renderReleaseFiles, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
+import { canonicalUrl, cards, docsNavigation, fill, icon, packageVersion, releaseNumber, renderDownloads, renderReleaseFiles, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
 import { readVendor } from "./vendor.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "dist");
-const copied = ["styles.css", "app.js", "session.js", "CNAME", ".nojekyll", "robots.txt"];
+const copied = ["styles.css", "app.js", "session.js", "release.js", "CNAME", ".nojekyll", "robots.txt"];
 const read = (path) => readFile(join(root, path), "utf8");
 let staging;
 let previous;
@@ -55,8 +56,8 @@ try {
       ROOT: base,
       HEADER: siteHeader(base, route),
       FOOTER: siteFooter(base),
-      VERSION: escapeHtml(record.version),
-      STATUS: `Beta ${escapeHtml(record.version)} for macOS, Linux and Windows`,
+      VERSION: releaseNumber(releases.repository, record.version),
+      STATUS: `<span>Beta ${releaseNumber(releases.repository, record.version)} for macOS, Linux and Windows</span>`,
       CANONICAL: canonicalUrl(route),
       NAVIGATION: docsNavigation({ route, titles }),
       CARDS: (argument) => cards(route, titles, ...argument.split(":")),
@@ -64,7 +65,9 @@ try {
       ICON: icon,
       DOWNLOADS: renderDownloads(releases),
       RELEASE_FILES: renderReleaseFiles(releases),
-      RELEASE: escapeHtml(releases.releases[0]?.version ?? "VERSION"),
+      RELEASE: releases.releases.length ? releaseNumber(releases.repository, releases.releases[0].version) : "VERSION",
+      GUIDE_FOLDERS: guideFolders,
+      GUIDE_TURNS: () => guideTurns(pages, (name) => packageVersion(releases, name)),
       PACKAGES: renderPackages(releases),
       PACKAGE: (name) => packageVersion(releases, name),
     };

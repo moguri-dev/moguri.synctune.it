@@ -9,6 +9,7 @@ checks. Marked is a build-time dev dependency that renders Markdown.
 | Path | What it is |
 | --- | --- |
 | `index.html`, `download/index.html`, `docs/index.html`, `developers/index.html`, `404.html` | Page templates with `{{MARKERS}}` for the shared header, footer, sidebar, cards and screenshots |
+| `release.js` | Asks GitHub for the latest release and updates the version numbers and download links on the page |
 | `session.js` | The homepage session: opening sessions, matching typed questions, the panels and the simulations |
 | `docs/usage/*.md` | Task guides written for this website (Getting started, sessions, models, execution, tools, CLI, troubleshooting, SDK quickstart) |
 | `docs/layout.html` | The page shell for every Markdown page |
@@ -149,6 +150,12 @@ GitHub, add it at the top of `releases`, or update the package's `version` and
 }
 ```
 
+`release.js` also asks GitHub for the latest stable release of each repository when
+a page opens, so a new release shows up without a deploy. `data/releases.json` is
+what visitors see if GitHub can't be reached, a file is missing or JavaScript is
+off, so keep it reasonably current. Wrap a new version number with
+`releaseNumber` and put its links inside `data-release-links`.
+
 Use the date GitHub shows for the published release (UTC) and skip draft
 releases. For a desktop release, also sync the docs from that release's commit
 or a later `main`, then run `npm test` and `npm run check:links`. The build
@@ -163,7 +170,8 @@ public release yet" instead of download links.
 
 The homepage is a Moguri session that fills the window. Each sidebar entry is a
 session, and each session holds one or more questions with prepared answers.
-No model runs, and nothing a visitor types leaves the page.
+No model runs, and nothing a visitor types leaves the page. The page doesn't
+explain that it is a mock-up; the privacy page covers what happens to questions.
 
 - A question is a `<section class="turn">` in `index.html`. `data-session` names
   its session and `data-words` lists the words that match a typed question. The
@@ -181,6 +189,11 @@ No model runs, and nothing a visitor types leaves the page.
 - Settings lists the app's nine pages with a few options each and links to the
   full reference. Name, theme, palette and the session controls work until the
   page closes. Labels must match `docs/settings/`.
+- The bar at the bottom of the sidebar holds the profile menu, plan usage, Ask
+  Moguri and Settings. A folder's `data-profiles` lists the profiles that show it.
+  The User guide and Developers sessions are in `scripts/guides.mjs`, and their
+  section lists come from the guides at build time.
+- Site links such as Security and Privacy are in Settings, under About.
 - Composer icons open menus. A `data-choice="control:value"` option, the radio
   buttons in the answer, Settings and Insights always show the same value. Icons
   are in `iconPaths` in `scripts/site.mjs`.

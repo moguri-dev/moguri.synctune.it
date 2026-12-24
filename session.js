@@ -40,6 +40,19 @@ function startSession() {
     link?.scrollIntoView({ block: "nearest" });
   };
   const questions = new Map(turns.map((turn) => [turn, title(turn).textContent]));
+  // A profile shows its own folders of sessions. Opening a session from another profile switches to it.
+  let profile = "default";
+  const profilesOf = (name) => sessionLink(name).closest("[data-profiles]").dataset.profiles.split(" ");
+  const inProfile = (turn) => profilesOf(turn.dataset.session).includes(profile);
+  const setProfile = (name) => {
+    profile = name;
+    sidebar.dataset.profile = name;
+    sidebar.querySelectorAll("[data-profiles]").forEach((folder) => { folder.hidden = !folder.dataset.profiles.split(" ").includes(name); });
+    sidebar.querySelectorAll("[data-profile]").forEach((option) => option.setAttribute("aria-checked", String(option.dataset.profile === name)));
+    const label = find(`button[data-profile="${name}"] .choice-name`).textContent;
+    find("[data-profile-name]").textContent = label;
+    find('[data-menu="profile"]').setAttribute("aria-label", `Current profile: ${label}`);
+  };
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const small = window.matchMedia("(max-width: 63.99rem)");
   let current;
@@ -95,7 +108,7 @@ function startSession() {
   const suggest = () => {
     const open = turns.filter((turn) => !turn.classList.contains("asked"));
     const here = open.filter((turn) => turn.dataset.session === current);
-    const others = open.filter((turn) => turn.dataset.session !== current && sessionLink(turn.dataset.session).hash === `#${turn.id}`);
+    const others = open.filter((turn) => turn.dataset.session !== current && inProfile(turn) && sessionLink(turn.dataset.session).hash === `#${turn.id}`);
     suggestions.replaceChildren(...[...here, ...others].slice(0, 3).map((turn) => {
       const link = document.createElement("a");
       link.href = `#${turn.id}`;
@@ -123,6 +136,7 @@ function startSession() {
 
   const openSession = (name) => {
     current = name;
+    if (name && !profilesOf(name).includes(profile)) setProfile(profilesOf(name)[0]);
     closeView();
     markCurrent(name && sessionLink(name));
     if (name) {
@@ -200,7 +214,8 @@ function startSession() {
     if (exact) return exact;
     let best;
     let bestScore = 0;
-    for (const [turn, words] of vocabulary) {
+    // Answers from the open profile win a tie.
+    for (const [turn, words] of [...vocabulary].sort(([a], [b]) => inProfile(b) - inProfile(a))) {
       const score = [...new Set(wordsOf(text))].reduce((sum, word) => sum + (words.has(word) ? (common.has(word) ? 1 : 5) : 0), 0);
       if (score > bestScore) [best, bestScore] = [turn, score];
     }
@@ -270,7 +285,7 @@ function startSession() {
 
   menu.addEventListener("click", () => setMenu(!sidebar.classList.contains("open")));
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || document.querySelector(".menu:popover-open")) return;
     if (sidebar.classList.contains("open")) {
       setMenu(false);
       menu.focus();
@@ -283,7 +298,8 @@ function startSession() {
   });
   small.addEventListener("change", () => setMenu(false));
 
-  fresh.addEventListener("click", () => {
+  let greeting = "What are we working on?";
+  const startSession = (name, welcome) => {
     settle();
     list.querySelectorAll(".turn").forEach((turn) => {
       if (questions.has(turn)) turn.classList.remove("asked");
@@ -293,10 +309,21 @@ function startSession() {
     count.textContent = "0";
     history.replaceState(null, "", location.pathname);
     openSession();
+    heading.textContent = name;
+    find(".blank-title").textContent = welcome;
     setMenu(false);
-    announce.textContent = "New session";
+    announce.textContent = name;
     prompt.focus();
-  });
+  };
+  fresh.addEventListener("click", () => startSession("New session", greeting));
+  find(".ask-moguri").addEventListener("click", () => startSession("Ask Moguri", "Ask Moguri anything"));
+  for (const option of sidebar.querySelectorAll("button[data-profile]")) {
+    option.addEventListener("click", () => {
+      find("#menu-profile").hidePopover();
+      setProfile(option.dataset.profile);
+      find("[data-profiles]:not([hidden]) [data-open-session]", sidebar).click();
+    });
+  }
 
   // Composer menus open above their button and close after a choice.
   for (const trigger of document.querySelectorAll("[data-menu]")) {
@@ -311,7 +338,7 @@ function startSession() {
     popover.addEventListener("toggle", (event) => {
       const open = event.newState === "open";
       trigger.setAttribute("aria-expanded", String(open));
-      if (open) (popover.querySelector('[aria-pressed="true"]') ?? popover.querySelector("button"))?.focus();
+      if (open) (popover.querySelector('[aria-pressed="true"], [aria-checked="true"]') ?? popover.querySelector("button") ?? popover).focus();
     });
   }
   window.addEventListener("resize", () => document.querySelectorAll(".menu:popover-open").forEach((popover) => popover.hidePopover()));
@@ -394,11 +421,11 @@ function startSession() {
   allow.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(find("code", approval).textContent);
-      result.textContent = "A web page can't run this for you, so it's on your clipboard. Paste it into your terminal.";
+      result.textContent = "Copied. Paste it into your terminal.";
       status("downloads", "Approved");
     } catch (error) {
       console.error("The install command could not be copied.", error);
-      result.textContent = "A web page can't run this for you, and your browser didn't allow copying. Select the command and copy it.";
+      result.textContent = "Your browser didn't allow copying. Select the command and copy it.";
     }
   });
   deny.addEventListener("click", () => { result.textContent = "Denied. Nothing ran."; status("downloads", "Denied"); });
@@ -438,15 +465,17 @@ function startSession() {
   setDemo("pending");
 
   const tabs = [...document.querySelectorAll("[data-settings-tab]")];
-  tabs.forEach((tab) => tab.addEventListener("click", () => {
+  const showTab = (tab) => {
     tabs.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
     document.querySelectorAll("[data-settings-page]").forEach((section) => { section.hidden = section.dataset.settingsPage !== tab.dataset.settingsTab; });
-  }));
+  };
+  tabs.forEach((tab) => tab.addEventListener("click", () => showTab(tab)));
+  showTab(tabs[0]);
   find("[data-theme-mode]").addEventListener("change", (event) => { page.dataset.theme = event.target.value; });
   find("[data-theme-palette]").addEventListener("change", (event) => { page.dataset.palette = event.target.value; });
   find("[data-name]").addEventListener("input", (event) => {
     const name = event.target.value.trim();
-    find(".blank-title").textContent = name ? `What are we working on, ${name}?` : "What are we working on?";
+    greeting = name ? `What are we working on, ${name}?` : "What are we working on?";
   });
 
   const phone = find(".phone");
@@ -476,6 +505,7 @@ function startSession() {
     screen.scrollTop = screen.scrollHeight;
   });
 
+  setProfile("default");
   for (const element of [composer, menu, fresh, find(".rail"), find(".approval-actions", approval)]) element.hidden = false;
 
   if (wide.matches) openPanel("insights");

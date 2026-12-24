@@ -165,6 +165,10 @@ function checkRelease(release, label) {
 }
 
 // Download links only render for published releases in a public repository.
+// Marked numbers and links are updated in the browser by release.js.
+export const releaseNumber = (repository, version) => `<span data-release="${repository}">${escapeHtml(version)}</span>`;
+const releaseDate = (repository, date) => `<span data-release-date="${repository}">${escapeHtml(date)}</span>`;
+
 export function renderDownloads(data) {
   if (!data || typeof data.repository !== "string" || !repositoryName.test(data.repository) || !Array.isArray(data.releases)) {
     throw new Error("data/releases.json needs a repository (owner/name) and a releases array.");
@@ -180,10 +184,10 @@ export function renderDownloads(data) {
   const { latest, base, href } = latestRelease(data);
   const file = (name) => href(`Moguri-${latest.version}-${name}`);
   const button = (name, label) => `<a class="button button-primary" href="${file(name)}">${label} <span aria-hidden="true">&darr;</span></a>`;
-  return `<div class="release-status">
+  return `<div class="release-status" data-release-links>
         <p class="section-label">Latest release</p>
-        <h2 id="release-title">Moguri ${escapeHtml(latest.version)}</h2>
-        <p>Published ${escapeHtml(latest.date)}${latest.prerelease ? ". This is a prerelease." : "."} For Macs with Apple silicon, Linux on x64 and arm64, and Windows 11 on x64.</p>
+        <h2 id="release-title">Moguri ${releaseNumber(data.repository, latest.version)}</h2>
+        <p>Published ${releaseDate(data.repository, latest.date)}${latest.prerelease ? ". This is a prerelease." : "."} For Macs with Apple silicon, Linux on x64 and arm64, and Windows 11 on x64.</p>
         <div class="hero-actions">${button("macos-arm64.dmg", "Download for macOS")}${button("linux-x64.deb", "Download for Linux")}${button("windows-x64.exe", "Download for Windows")}</div>
         <p>The Linux button is the <code>.deb</code> for Debian and Ubuntu on x64. Also for Linux: <a href="${file("linux-arm64.deb")}">.deb for arm64</a>, <a href="${file("linux-x64.AppImage")}">AppImage for x64</a> and <a href="${file("linux-arm64.AppImage")}">AppImage for arm64</a>.</p>
         <div class="hero-actions"><a class="text-link" href="${base}/tag/v${latest.version}">Release notes ${external}</a><a class="text-link" href="${base}">All releases ${external}</a></div>
@@ -201,8 +205,8 @@ function latestRelease(data) {
 export function renderReleaseFiles(data) {
   if (!data.releases.length) return "<p>There are no release files yet.</p>";
   const { latest, href } = latestRelease(data);
-  const rows = releaseAssets(latest.version).map((asset) => `<tr><td>${escapeHtml(asset.system)}</td><td><a href="${href(asset.file)}">${escapeHtml(asset.file)}</a></td><td>${escapeHtml(asset.purpose)}</td></tr>`).join("");
-  return `<div class="docs-table"><table><thead><tr><th>System</th><th>File</th><th>Purpose</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rows = releaseAssets(latest.version).map((asset) => `<tr><td>${escapeHtml(asset.system)}</td><td><a href="${href(asset.file)}">${escapeHtml(asset.file).replace(latest.version, releaseNumber(data.repository, latest.version))}</a></td><td>${escapeHtml(asset.purpose)}</td></tr>`).join("");
+  return `<div class="docs-table" data-release-links><table><thead><tr><th>System</th><th>File</th><th>Purpose</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // The published npm packages (terminal UI, SDK) from data/releases.json, each checked like a desktop release.
@@ -218,15 +222,15 @@ export function packageReleases(data) {
 }
 
 export function renderPackages(data) {
-  const rows = packageReleases(data).map((entry) => `<tr><td><a href="https://github.com/${entry.repository}"><code>${escapeHtml(entry.name)}</code></a></td><td><a href="https://github.com/${entry.repository}/releases/tag/v${entry.version}">${escapeHtml(entry.version)}</a>${entry.prerelease ? " (prerelease)" : ""}</td><td>${escapeHtml(entry.date)}</td></tr>`).join("");
-  return `<div class="docs-table"><table><thead><tr><th>Package</th><th>Latest release</th><th>Published</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rows = packageReleases(data).map((entry) => `<tr><td><a href="https://github.com/${entry.repository}"><code>${escapeHtml(entry.name)}</code></a></td><td><a href="https://github.com/${entry.repository}/releases/tag/v${entry.version}">${releaseNumber(entry.repository, entry.version)}</a>${entry.prerelease ? " (prerelease)" : ""}</td><td>${releaseDate(entry.repository, entry.date)}</td></tr>`).join("");
+  return `<div class="docs-table" data-release-links><table><thead><tr><th>Package</th><th>Latest release</th><th>Published</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // The latest version of one package, for install commands such as {{PACKAGE:@moguri-dev/tui}}.
 export function packageVersion(data, name) {
   const entry = packageReleases(data).find((item) => item.name === name);
   if (!entry) throw new Error(`data/releases.json has no package named ${name}.`);
-  return escapeHtml(entry.version);
+  return releaseNumber(entry.repository, entry.version);
 }
 
 // The absolute clean URL GitHub Pages serves a route at: "docs/models.html" is /docs/models, "docs/index.html" is /docs/.

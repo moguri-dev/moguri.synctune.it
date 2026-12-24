@@ -18,6 +18,19 @@ const sessions = [
   ["Add a July test", "Add a test for a date in July, then report back."], ["Draft the release notes", "When CI is done on the pull request, draft the release notes."],
 ];
 const views = ["Dashboard", "Inbox", "Automations", "Capabilities", "Artifacts", "Settings"];
+const guideSessions = {
+  "User guide": ["Installation", "Getting started", "Projects and sessions", "Models and budgets", "Permissions and execution", "Tools and integrations", "CLI and shortcuts", "Troubleshooting"],
+  Developers: ["Development setup", "Contributing", "Architecture", "SDK quickstart", "SDK and CLI reference", "Client design", "Releasing", "Security"],
+};
+async function switchProfile(page, name) {
+  await page.getByRole("button", { name: "Current profile" }).click();
+  await page.getByRole("menuitemradio", { name: new RegExp(`^${name}`) }).click();
+}
+// GitHub's answer for the latest release. Tests never reach the real API.
+const github = (page, answer) => page.route("https://api.github.com/**", (route) => route.fulfill({ headers: { "access-control-allow-origin": "*" }, ...answer }));
+const releaseAnswer = (version, files = []) => ({ json: { tag_name: `v${version}`, published_at: "2030-01-02T03:04:05Z", assets: files.map((name) => ({ name })) } });
+test.beforeEach(({ page }) => github(page, releaseAnswer(releases.releases[0].version)));
+
 const sessionList = (page) => page.getByRole("navigation", { name: "Sessions" });
 async function openSession(page, name) {
   const menu = page.getByRole("button", { name: "Menu" });
@@ -81,7 +94,7 @@ test("the homepage loads local assets without runtime errors", async ({ page }, 
   }
   expect(errors).toEqual([]);
   expect(failed).toEqual([]);
-  expect(requests.every((request) => request.startsWith("http://127.0.0.1:4187/"))).toBe(true);
+  expect(requests.every((request) => request.startsWith("http://127.0.0.1:4187/") || /^https:\/\/api\.github\.com\/repos\/moguri-dev\/[\w-]+\/releases\/latest$/.test(request))).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("moguri-home-desktop.png"), animations: "disabled" });
 });
 
@@ -251,12 +264,86 @@ for (const theme of ["dark", "light"]) {
       await page.getByRole("link", { name }).first().click();
       await audit(name);
     }
+    for (const profile of ["User guide", "Developers"]) {
+      await switchProfile(page, profile);
+      await audit(profile);
+    }
+    await page.getByRole("button", { name: "Current profile" }).click();
+    await audit("profiles");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Plan usage" }).click();
+    await audit("plan usage");
+    await page.keyboard.press("Escape");
+    await switchProfile(page, "Default");
     await openSession(page, "Fix tide times after clock change");
     await audit("approval");
     await page.locator("#tides").getByRole("button", { name: "Allow once" }).click();
     await audit("pull request");
     await page.getByRole("button", { name: "Autonomy level" }).click();
     await audit("menu");
+  });
+}
+
+test("switching profile changes the active sessions", async ({ page }) => {
+  await page.goto("/");
+  await switchProfile(page, "User guide");
+  await expect(sessionList(page).getByRole("link")).toHaveText(guideSessions["User guide"].map((name) => new RegExp(`^${name}`)));
+  await expect(page.locator("#guide-installation")).toBeVisible();
+  await askMoguri(page, "which shortcuts are there");
+  await expect(page.locator("#guide-cli")).toBeVisible();
+  await switchProfile(page, "Developers");
+  await expect(sessionList(page).getByRole("link")).toHaveText([...guideSessions.Developers, ...guideSessions["User guide"]].map((name) => new RegExp(`^${name}`)));
+  for (const name of guideSessions.Developers) {
+    await openSession(page, name);
+    await expect(page.locator(".turn:visible")).toHaveCount(1);
+    await expect(page.locator(".turn:visible").getByRole("heading", { name: "In this guide" })).toBeVisible();
+  }
+  await openSession(page, "Troubleshooting");
+  await expect(page.getByRole("button", { name: "Current profile: Developers" })).toBeVisible();
+  await page.goto("about:blank");
+  await page.goto("/#dev-sdk");
+  await expect(page.getByRole("button", { name: "Current profile: Developers" })).toBeVisible();
+  await switchProfile(page, "Default");
+  await expect(sessionList(page).getByRole("link")).toHaveCount(sessions.length);
+});
+
+test("the sidebar bar has plan usage, Ask Moguri and settings, and About keeps the site links", async ({ page }) => {
+  await page.goto("/#features");
+  await page.getByRole("button", { name: "Plan usage" }).click();
+  await expect(page.getByRole("dialog", { name: "Plan usage" }).getByRole("meter")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Ask Moguri", exact: true }).click();
+  await expect(page.getByText("Ask Moguri anything")).toBeVisible();
+  await expect(page.getByLabel("Ask about Moguri")).toBeFocused();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "About" }).click();
+  await expect(page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Privacy and cookies" })).toBeVisible();
+});
+
+test("a newer release replaces the version and every download link without a deploy", async ({ page }) => {
+  const built = releases.releases[0].version;
+  await page.goto("/download/");
+  const files = await page.locator(`a[href*="moguri-dev/moguri/releases/download/v${built}/"]`).evaluateAll((links) => links.map((link) => link.href.split("/").pop()));
+  await github(page, releaseAnswer("99.1.0", files.map((name) => name.replace(built, "99.1.0"))));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Moguri 99.1.0" })).toBeVisible();
+  await expect(page.getByText("Published 2030-01-02")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download for macOS" })).toHaveAttribute("href", "https://github.com/moguri-dev/moguri/releases/download/v99.1.0/Moguri-99.1.0-macos-arm64.dmg");
+  await expect(page.locator(`a[href*="moguri-dev/moguri/releases/download/v${built}/"]`)).toHaveCount(0);
+  await expect(page.locator("main")).toContainText("sudo apt install ./Moguri-99.1.0-linux-x64.deb");
+  await page.goto("/");
+  await expect(page.locator(".titlebar .status")).toHaveText("Beta 99.1.0 for macOS, Linux and Windows");
+});
+
+for (const [name, answer] of [["is still uploading", releaseAnswer("99.1.0")], ["can't be read", { status: 403, json: {} }], ["is older", releaseAnswer("0.1.0")]]) {
+  test(`the built release stays when the latest one ${name}`, async ({ page }) => {
+    await github(page, answer);
+    const checked = page.waitForResponse("https://api.github.com/repos/moguri-dev/moguri/releases/latest");
+    await page.goto("/download/");
+    await checked;
+    const { version } = releases.releases[0];
+    await expect(page.getByRole("heading", { name: `Moguri ${version}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download for macOS" })).toHaveAttribute("href", new RegExp(`/v${version}/Moguri-${version}-macos`));
   });
 }
 
@@ -332,7 +419,8 @@ test("synced documents link their source and unpublished upstream files on GitHu
   await page.goto("/docs/installation");
   await expect(page.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute("href", `https://github.com/${source.repository}/blob/${source.commit}/docs/installation.md`);
   await expect(page.locator(`.docs-content a[href^="https://github.com/${source.repository}/blob/${source.commit}/"]`).first()).toBeVisible();
-  await page.goto("/");
+  await page.goto("/#settings");
+  await page.getByRole("button", { name: "About" }).click();
   await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Source code" }).click();
   await expect(page).toHaveURL(/\/developers\/#source$/);
   await expect(page.getByRole("heading", { name: "Source code" })).toBeInViewport();
@@ -375,6 +463,7 @@ test("all content and navigation remain available without JavaScript", async ({ 
     await page.goto("http://127.0.0.1:4187/");
     await expect(page.locator(".composer")).toBeHidden();
     for (const turn of await page.locator(".turn").all()) await expect(turn).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Footer" })).toBeVisible();
     await page.locator(".choice", { hasText: "Remote host" }).click();
     await expect(page.locator(".contract dd:visible").first()).toContainText("SSH machine you own");
     await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { name: "User guide", exact: true }).click();
@@ -484,7 +573,7 @@ test("approving the install command copies it", async ({ page, context }) => {
   await approval.getByRole("button", { name: "Deny" }).click();
   await expect(approval.getByRole("status")).toHaveText("Denied. Nothing ran.");
   await approval.getByRole("button", { name: "Allow once" }).click();
-  await expect(approval.getByRole("status")).toContainText("it's on your clipboard");
+  await expect(approval.getByRole("status")).toContainText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("brew install --cask mbianchidev/tap/moguri");
   await choose(page, "Autonomy level", "Autonomous");
   await expect(approval).toContainText("allowed without asking");
