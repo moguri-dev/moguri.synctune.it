@@ -300,8 +300,9 @@ in `scripts/local-ports.mjs`. Then:
   ten files (`scripts/release/linux-assets.mjs`): checksum files, manifests and
   attestations must match the packages, and `gh attestation verify` must accept
   the signer. It uploads the files the release does not have yet, the manifests
-  last, never replaces an asset, and appends a "Linux" section to the release
-  notes;
+  last, never replaces an asset, and adds Linux to every part of the release
+  notes: downloads, install, upgrade, limitations and files (`addPlatformNotes`
+  in `scripts/release/notes.mjs`);
 - `publish.mjs`'s final check accepts those ten names as optional assets.
 
 ## Windows installer
@@ -316,7 +317,7 @@ uninstalls it, and attests the installer.
 `windows-assets` then attaches the installer, its `.SHA256SUMS` and its
 `.sigstore.json` after the macOS release is published
 (`scripts/release/windows-assets.mjs`), with the same checks as on Linux, and
-adds a "Windows" section to the release notes. The two attach jobs share a
+adds Windows to the same parts of the release notes. The two attach jobs share a
 concurrency group, because both edit the notes.
 
 - The installer is **unsigned**, so SmartScreen warns. No signing certificate
@@ -429,9 +430,7 @@ The Moguri-side prerequisites are on `main` (protocol 121):
 - The bundled launcher (`Moguri.app/Contents/Resources/app/dist/moguri`)
   follows its own symlink chain before locating the app, so a cask `binary`
   symlink works.
-- The in-app updater detects a Homebrew-managed app (a `Caskroom/moguri`
-  directory under `HOMEBREW_PREFIX`, `/opt/homebrew` or `/usr/local`). It still
-  reports newer releases but downloads nothing, never replaces the app and
-  shows `brew update && brew upgrade --cask moguri` in a banner. On Linux it
-  detects an AppImage that a `Caskroom/moguri` directory links to, also under
-  `/home/linuxbrew/.linuxbrew`.
+- The in-app updater treats an app from the cask like one from the DMG, and an
+  AppImage from the cask like any AppImage
+  ([D96](architecture/decisions.md#d96-homebrew-installs-update-themselves)).
+  The cask therefore declares `auto_updates true`.

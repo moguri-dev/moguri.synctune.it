@@ -62,7 +62,7 @@
         <h3 id="homebrew">With Homebrew</h3>
         <p>The Moguri cask installs the latest release DMG after checking its checksum, and links the <code>moguri</code> command. It needs macOS 13 Ventura or newer.</p>
         <div class="docs-content"><pre><code>brew install --cask mbianchidev/tap/moguri</code></pre></div>
-        <p>The cask keeps macOS quarantine, so the <a href="#first-launch">first launch</a> still needs <strong>Open Anyway</strong>. Homebrew then owns upgrades: the app reports new releases but never replaces itself. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md">Moguri guide</a> covers upgrades and removal.</p>
+        <p>The cask keeps macOS quarantine, so the <a href="#first-launch">first launch</a> still needs <strong>Open Anyway</strong>. Moguri then <a href="#updates">updates itself</a>, like the DMG. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md">Moguri guide</a> covers upgrades and removal.</p>
         <h3 id="verify">With the DMG</h3>
         <p>Download the DMG and <code>SHA256SUMS</code> from the same release. In the folder that contains both files, run:</p>
         <div class="docs-content"><pre><code>shasum -a 256 --check --ignore-missing SHA256SUMS</code></pre></div>
@@ -87,6 +87,7 @@ sudo apt install ./Moguri-{{RELEASE}}-linux-x64.deb</code></pre></div>
 chmod +x Moguri-{{RELEASE}}-linux-x64.AppImage
 ./Moguri-{{RELEASE}}-linux-x64.AppImage</code></pre></div>
         <p>On Ubuntu, use the <code>.deb</code>: version 23.10 and newer block the AppImage's sandbox.</p>
+        <p>If you use Homebrew on Linux, <code>brew install --cask mbianchidev/tap/moguri</code> checks and installs the same AppImage and adds a menu entry. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md#linux">Moguri guide</a> lists what it needs.</p>
         <div class="docs-callout">Moguri keeps your keys in the desktop's keyring, so it needs GNOME Keyring, KWallet or KeePassXC, unlocked. It has no plain-text fallback. Sessions also need <code>git</code> and <code>rg</code> (ripgrep), which the <code>.deb</code> recommends to apt. The <a href="../docs/installation#linux-requirements">Linux requirements</a> list the other packages it uses.</div>
       </section>
 
@@ -109,9 +110,8 @@ chmod +x Moguri-{{RELEASE}}-linux-x64.AppImage
           <div class="docs-table"><table>
             <thead><tr><th>Installed with</th><th>How it updates</th></tr></thead>
             <tbody>
-              <tr><td>DMG on macOS</td><td>Moguri checks GitHub Releases at startup and every four hours, verifies the update and stages it. You confirm the install and restart.</td></tr>
-              <tr><td>Homebrew on macOS</td><td>The app only reports new releases. Quit it, then run <code>brew upgrade --cask mbianchidev/tap/moguri</code>.</td></tr>
-              <tr><td>AppImage on Linux</td><td>It updates itself after checking the release's signed build attestation, if you can write to the file and its folder. Otherwise it shows the command that replaces the file.</td></tr>
+              <tr><td>DMG or Homebrew on macOS</td><td>Moguri checks GitHub Releases at startup and every four hours, verifies the update and stages it. You confirm the install and restart.</td></tr>
+              <tr><td>AppImage or Homebrew on Linux</td><td>It updates itself after checking the release's signed build attestation, if you can write to the file and its folder. Otherwise it shows the command that replaces the file.</td></tr>
               <tr><td><code>.deb</code> on Linux</td><td>Moguri downloads and verifies the update, then shows the <code>apt</code> command that installs it.</td></tr>
               <tr><td>Installer on Windows</td><td>Moguri doesn't check for updates. Run the newer installer over the old version; your data stays.</td></tr>
             </tbody>

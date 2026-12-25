@@ -2,7 +2,7 @@
 
 Moguri has a desktop app, an OpenTUI terminal client, a CLI, and an importable SDK. They connect to the same local service, which stores sessions and handles approvals.
 
-This guide starts after installation. To install Moguri, follow [Installation](../../vendor/moguri/docs/installation.md). On a Mac, open the release DMG or run `brew install --cask mbianchidev/tap/moguri`; on Linux, install the `.deb` or run the AppImage; on Windows, run the installer. The [download page](../../download/index.html) links every file of the current release. The phone client is an alpha (see [Phone](../../vendor/moguri/docs/settings/phone.md)), and IDE tools are not available.
+This guide starts after installation. To install Moguri, follow [Installation](../../vendor/moguri/docs/installation.md). On a Mac, open the release DMG or run `brew install --cask mbianchidev/tap/moguri`; on Linux, install the `.deb`, run the AppImage or use the same Homebrew command; on Windows, run the installer. The [download page](../../download/index.html) links every file of the current release. The phone client is an alpha (see [Phone](../../vendor/moguri/docs/settings/phone.md)), and IDE tools are not available.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ The app includes the CLI, TUI, and pinned Node runtime. Whether `moguri` already
 
 | Installed with | The `moguri` command |
 | --- | --- |
-| Homebrew on a Mac | Ready. For the TUI and CLI without the app, use `brew install mbianchidev/tap/moguri-tui` instead; install only one of the two. |
+| Homebrew on a Mac or Linux | Ready. For the TUI and CLI without the app, use `brew install mbianchidev/tap/moguri-tui` instead; install only one of the two. |
 | `.deb` on Linux | Ready. |
 | DMG on a Mac | Follow the steps below. |
 | Installer on Windows | Use the same button in Settings, then open a new terminal. Moguri adds the command to your PATH; see [Windows](../../vendor/moguri/docs/installation.md#windows). |

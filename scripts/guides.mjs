@@ -24,7 +24,7 @@ const folders = [
   ] },
   { name: "User guide", profiles: "user developers", sessions: [
     { id: "guide-installation", name: "Installation", route: "docs/installation.html", question: "How do I install, upgrade or remove Moguri?", words: "installation upgrade update remove uninstall homebrew brew linux windows mac",
-      answer: "<p>On a Mac, one command installs it:</p><pre><code>brew install --cask mbianchidev/tap/moguri</code></pre><p>Linux has a <code>.deb</code> and an AppImage, and Windows has an installer. All of them are on the <a href=\"download/\">download page</a>.</p>" },
+      answer: "<p>On a Mac or Linux, one Homebrew command installs it:</p><pre><code>brew install --cask mbianchidev/tap/moguri</code></pre><p>Linux also has a <code>.deb</code> and an AppImage, and Windows has an installer. All of them are on the <a href=\"download/\">download page</a>.</p>" },
     { id: "guide-start", name: "Getting started", route: "docs/getting-started.html", question: "What do I do after installing?", words: "getting started after requirements account connect",
       answer: "<p>Connect a model, open a project and send one small task. The desktop app, the TUI, the CLI and the SDK all use the same local service, so start in whichever you like.</p>" },
     { id: "guide-sessions", name: "Projects and sessions", route: "docs/sessions.html", question: "How do projects, sessions and profiles work?", words: "projects sessions profile profiles worktrees queue draft drafts attach",
