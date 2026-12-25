@@ -8,6 +8,8 @@ import { checkLocalLinks } from "../scripts/links.mjs";
 const root = new URL("../dist/", import.meta.url);
 const pages = [...templatePages, ...guidePages.map((page) => page.route), ...canonicalPages.map((page) => page.route)];
 const read = (path) => readFile(new URL(path, root), "utf8");
+// Release numbers are wrapped so release.js can update them.
+const unmarked = (html) => html.replace(/<span data-release(?:-date)?="[^"]+">([^<]*)<\/span>/g, "$1");
 const canonicalOf = (page) => `${origin}/${page.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")}`;
 
 for (const page of pages) {
@@ -21,7 +23,8 @@ for (const page of pages) {
     assert.match(html, /href="#main"/);
     assert.match(html, /<main[^>]+id="main"[^>]+tabindex="-1"/);
     assert.match(html, /<nav class="site-nav" aria-label="Primary">/);
-    assert.match(html, /<nav aria-label="Footer">/);
+    assert.equal(html.includes("data-release="), html.includes('release.js" defer'), `${page} needs release.js exactly when it shows a release number`);
+    assert.match(html, /<nav (?:class="about-links" )?aria-label="Footer">/);
     assert.doesNotMatch(html, /\{\{[A-Z_]+(?::[^}]+)?\}\}/, `${page} has an unreplaced template marker`);
     if (!canonicalPages.some((entry) => entry.route === page)) {
       assert.doesNotMatch(html, /\b(?:TODO|lorem ipsum)\b/i);
@@ -72,7 +75,7 @@ test("the link checker resolves clean URLs and reports missing files, anchors an
 test("every product page states the beta status and current version, and none still says alpha or preview", async () => {
   const { version } = JSON.parse(await readFile(new URL("../vendor/moguri/SOURCE.json", import.meta.url), "utf8"));
   for (const page of pages.filter((page) => !["404.html", "privacy.html"].includes(page))) {
-    const html = await read(page);
+    const html = unmarked(await read(page));
     assert.ok(html.includes(`Beta ${version} for macOS, Linux and Windows`), `${page} doesn't state the beta status`);
     if (!canonicalPages.some((entry) => entry.route === page)) {
       // Only the phone client is alpha.
@@ -86,7 +89,8 @@ test("every product page states the beta status and current version, and none st
 
 test("the homepage and download page describe Moguri without naming other coding agents", async () => {
   for (const page of ["index.html", "download/index.html"]) {
-    const html = await read(page);
+    // The model menu and plan usage name the accounts people can connect.
+    const html = (await read(page)).replace(/id="menu-plan".*?\n/, "").replace(/id="menu-model".*?id="menu-autonomy"/, "");
     assert.doesNotMatch(html, /\b(?:Claude|Codex|Copilot|Cursor|Gemini|Antigravity|Windsurf|Aider|OpenCode)\b/i, page);
   }
 });
@@ -98,6 +102,14 @@ test("every session control setting has its own explanation", async () => {
   assert.equal(settings.length, 13);
   assert.deepEqual([...html.matchAll(/data-term="([^"]+)"/g)].map((match) => match[1]), settings);
   for (const id of settings) assert.ok(css.includes(`.terms:has(#${id}:checked) [data-term="${id}"]`), id);
+});
+
+test("every homepage session opens an answer and every answer belongs to a session", async () => {
+  const html = await read("index.html");
+  const sessions = [...html.matchAll(/<a href="#([^"]+)" data-open-session="([^"]+)"/g)].map((match) => ({ first: match[1], name: match[2] }));
+  const turns = [...html.matchAll(/<section class="turn" id="([^"]+)" data-session="([^"]+)"/g)].map((match) => ({ id: match[1], session: match[2] }));
+  for (const { first, name } of sessions) assert.equal(turns.find((turn) => turn.session === name)?.id, first, name);
+  for (const turn of turns) assert.ok(sessions.some(({ name }) => name === turn.session), turn.id);
 });
 
 test("pages published from Moguri link their source at the synced commit", async () => {
@@ -113,7 +125,7 @@ test("pages published from Moguri link their source at the synced commit", async
 
 test("the download page links the latest release's assets and every install channel", async () => {
   const { repository, releases: [latest], packages } = JSON.parse(await readFile(new URL("../data/releases.json", import.meta.url), "utf8"));
-  const html = await read("download/index.html");
+  const html = unmarked(await read("download/index.html"));
   assert.doesNotMatch(html, /No public release yet/);
   for (const asset of releaseAssets(latest.version)) {
     assert.ok(html.includes(`href="https://github.com/${repository}/releases/download/v${latest.version}/${asset.file}"`), asset.file);
@@ -146,9 +158,12 @@ test("all website fonts are local and retain their license notices", async () =>
   }
 });
 
-test("website code makes no third-party network or tracking requests", async () => {
-  const js = await read("app.js");
+test("website code only asks GitHub for the latest release and never tracks", async () => {
+  const js = await read("app.js") + await read("session.js");
   assert.doesNotMatch(js, /\b(?:fetch|XMLHttpRequest|WebSocket)\b|document\.cookie|localStorage/);
+  const release = await read("release.js");
+  assert.deepEqual(release.match(/fetch\([^,]+/g), ["fetch(`https://api.github.com/repos/${repository}/releases/latest`"]);
+  assert.doesNotMatch(release, /\b(?:XMLHttpRequest|WebSocket)\b|document\.cookie|localStorage/);
   for (const page of pages) {
     const html = await read(page);
     assert.doesNotMatch(html, /<(?:script|iframe)[^>]+src="https?:/);
@@ -171,12 +186,12 @@ test("the sitemap and custom domain use the canonical website", async () => {
 test("the build excludes source, synced Markdown, data and dependencies", async () => {
   assert.deepEqual((await readdir(root)).sort(), [
     ".nojekyll", "404.html", "CNAME", "app.js", "assets", "developers", "docs", "download",
-    "index.html", "privacy.html", "robots.txt", "sitemap.xml", "styles.css",
+    "index.html", "privacy.html", "release.js", "robots.txt", "session.js", "sitemap.xml", "styles.css",
   ]);
   for (const path of ["package.json", "README.md", "node_modules", ".git", "tests", "data", "vendor", "scripts", "docs/development.md", "docs/layout.html", "docs/usage"]) {
     await assert.rejects(access(new URL(path, root)), { code: "ENOENT" });
   }
-  for (const path of ["styles.css", "app.js", "CNAME", "assets/mascot.svg"]) {
+  for (const path of ["styles.css", "app.js", "session.js", "CNAME", "assets/mascot.svg"]) {
     assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL(`../${path}`, import.meta.url)));
   }
 });

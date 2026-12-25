@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Moguri runs coding agents on your computer, in a sandbox VM or on your own server. You set the model, the permissions and the budget for each session, and work from a desktop app, a terminal, your phone or the SDK. Beta for macOS, Linux and Windows.">
-  <meta name="theme-color" content="#F4EFE9">
+  <meta name="theme-color" content="#111113">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Moguri | Coding agents on your terms">
   <meta property="og:description" content="Set where an agent runs, which model it uses, what it may do without asking and when it stops. One session on your desktop, in your terminal and on your phone.">
@@ -21,158 +21,107 @@
   <link rel="preload" href="assets/fonts/Outfit-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/WorkSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script src="session.js"></script>
   <script src="app.js" defer></script>
+  <script src="release.js" defer></script>
   <title>Moguri | Coding agents on your terms</title>
 </head>
-<body>
+<body class="session-page">
   <a class="skip-link" href="#main">Skip to content</a>
-  {{HEADER}}
-
-  <main id="main" tabindex="-1">
-    <section class="hero shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div>
-          <span class="status"><span class="beacon" aria-hidden="true"></span>{{STATUS}}</span>
-          <h1 id="hero-title">Coding agents <span>on your terms</span></h1>
-        </div>
-        <div>
-          <p class="hero-lead">Give an agent a repository and a task. You decide where it runs, which model it uses, what it may do without asking and when it stops. Change any of them for the next session.</p>
-          <div class="install" data-copy>
-            <code>brew install --cask mbianchidev/tap/moguri</code>
-            <button type="button" hidden>Copy</button>
-          </div>
-          <div class="hero-actions">
-            <a class="button button-primary" href="download/">Download Moguri <span aria-hidden="true">&rarr;</span></a>
-            <a class="text-link" href="docs/getting-started">Start your first session <span aria-hidden="true">&rarr;</span></a>
-          </div>
-          <p class="hero-footnote">Free and MIT licensed. The Homebrew command works on Macs with Apple silicon and on Linux. The download page also has packages for <a href="download/#linux">Linux</a> and <a href="download/#windows">Windows</a>. The builds aren't signed by Apple or Microsoft yet, so macOS and Windows ask you to confirm once.</p>
-        </div>
+  <header class="titlebar">
+    <button type="button" class="menu-button" aria-expanded="false" aria-controls="sidebar" hidden>{{ICON:menu}}<span class="visually-hidden">Menu</span></button>
+    <a class="brand" href="./" aria-label="Moguri home"><img class="brand-face" src="assets/mascot.svg" width="36" height="36" alt=""><img class="brand-wordmark" src="assets/wordmark.svg" width="128" height="40" alt=""></a>
+    <p class="status"><span class="beacon" aria-hidden="true"></span>{{STATUS}}</p>
+    <nav class="site-nav" aria-label="Primary"><a href="docs/">User guide</a><a href="developers/">Developers</a><a href="https://github.com/moguri-dev">GitHub</a></nav>
+    <a class="titlebar-link" href="download/">{{ICON:download}}<span>Download</span></a>
+  </header>
+  <div class="workspace">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-scroll">
+      <p class="workspace-label">Workspace</p>
+      <button type="button" class="new-session" hidden>{{ICON:plus}}New</button>
+      <nav class="app-nav" aria-label="Workspace"><ul><li><a href="#dashboard" data-open-view="dashboard">{{ICON:dashboard}}Dashboard</a></li><li><a href="#inbox" data-open-view="inbox">{{ICON:inbox}}Inbox<span class="unread" title="Unread"></span></a></li><li><a href="#automations" data-open-view="automations">{{ICON:clock}}Automations</a></li><li><a href="#capabilities" data-open-view="capabilities">{{ICON:book}}Capabilities</a></li><li><a href="#artifacts" data-open-view="artifacts">{{ICON:archive}}Artifacts</a></li></ul></nav>
+      <nav class="sessions" aria-label="Sessions">
+        <div class="list-tabs" role="group" aria-label="Session list"><button type="button" data-list-tab="sessions" aria-pressed="true">Sessions</button><button type="button" data-list-tab="archived" aria-pressed="false">Archived</button><button type="button" data-list-tab="issues" aria-pressed="false">Issues</button></div>
+        <div class="list-tools"><button type="button" class="tool" data-search-toggle aria-expanded="false" aria-controls="session-search" aria-label="Search sessions" title="Search sessions">{{ICON:search}}</button><button type="button" class="tool" popovertarget="menu-filter" aria-haspopup="dialog" aria-expanded="false" data-menu="filter" aria-label="Filter sessions" title="Filter sessions">{{ICON:filter}}</button><button type="button" class="tool" popovertarget="menu-order" aria-haspopup="dialog" aria-expanded="false" data-menu="order" aria-label="Order sessions" title="Order sessions">{{ICON:sort}}</button><button type="button" class="tool" popovertarget="menu-saved" aria-haspopup="dialog" aria-expanded="false" data-menu="saved" aria-label="Saved filters" title="Saved filters">{{ICON:bookmark}}</button><button type="button" class="tool" popovertarget="menu-projects" aria-haspopup="dialog" aria-expanded="false" data-menu="projects" aria-label="Projects menu" title="Projects menu">{{ICON:more}}</button><button type="button" class="list-reset" data-list-reset hidden>Reset</button></div>
+        <input type="search" id="session-search" aria-label="Find sessions or projects" placeholder="Find sessions or projects" autocomplete="off" hidden>
+        <p class="list-status" role="status" data-list-status></p>
+        <div class="menu" id="menu-filter" popover role="dialog" aria-label="Filter sessions"><p class="menu-title">Status</p><button type="button" data-status="attention" aria-pressed="false">{{ICON:check}}Needs attention</button><button type="button" data-status="progress" aria-pressed="false">{{ICON:check}}In progress</button><button type="button" data-status="finished" aria-pressed="false">{{ICON:check}}Finished</button><button type="button" data-status="new" aria-pressed="false">{{ICON:check}}New</button></div>
+        <div class="menu" id="menu-order" popover role="dialog" aria-label="Order sessions"><p class="menu-title">Order</p><button type="button" data-order="default" aria-pressed="true">{{ICON:check}}Default order</button><button type="button" data-order="newest" aria-pressed="false">{{ICON:check}}Newest prompt first</button><button type="button" data-order="oldest" aria-pressed="false">{{ICON:check}}Oldest prompt first</button></div>
+        <div class="menu" id="menu-saved" popover role="dialog" aria-label="Saved filters"><p class="menu-title">Saved filters</p><div data-saved-list></div><form data-save-filter hidden><input type="text" maxlength="80" aria-label="Name for the current filter" placeholder="Save current filter as..." autocomplete="off" required><button type="submit">Save</button></form></div>
+        <div class="menu" id="menu-projects" popover role="dialog" aria-label="Projects menu"><button type="button" data-folders="open">{{ICON:expand}}Expand all projects</button><button type="button" data-folders="closed">{{ICON:folder}}Collapse all projects</button></div>
+        <details open data-profiles="default"><summary>{{ICON:folder}}moguri</summary><ul><li><a href="#what" data-open-session="start"><span class="dot" aria-hidden="true"></span><span><span class="session-name">What is Moguri?</span><small>Active</small></span><span class="pin" title="Pinned">{{ICON:pin}}</span></a></li><li><a href="#features" data-open-session="features"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Features</span><small>Active</small></span></a></li><li><a href="#install" data-open-session="downloads" class="attention"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Downloads</span><small>Needs approval</small></span></a></li><li><a href="#guide" data-open-session="guide"><span class="dot" aria-hidden="true"></span><span><span class="session-name">User guide</span><small>Active</small></span></a></li><li><a href="#build" data-open-session="developers"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Developer guide</span><small>Active</small></span></a></li><li><a href="#terminal" data-open-session="terminal"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Terminal</span><small>Active</small></span></a></li><li><a href="#mobile" data-open-session="mobile"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Mobile</span><small>Active</small></span></a></li><li><a href="#status" data-open-session="beta"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Beta</span><small>Active</small></span></a></li><li><a href="#warnings" data-open-session="warnings" class="attention"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Warnings</span><small>Needs attention</small></span></a></li></ul></details>
+        <details open data-profiles="default"><summary>{{ICON:folder}}tidewater</summary><ul><li><button type="button" class="issue-link" data-open-issues>{{ICON:plan}}<span><span class="session-name">Kanban</span><small>3 issues</small></span></button></li><li><a href="#tides" data-open-session="tides" class="attention"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Fix tide times after clock change</span><small>Needs approval</small></span></a><ul><li><a href="#july" data-open-session="july"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Add a July test</span><small>Subsession</small></span></a></li></ul></li><li><a href="#notes" data-open-session="notes"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Draft the release notes</span><small>Waiting for CI</small></span></a></li></ul></details>
+        <details open data-profiles="default"><summary>{{ICON:chat}}Chats</summary><ul><li><a href="#chat" data-open-session="chat"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Why clocks change</span><small>Active</small></span></a></li></ul></details>
+        <details open data-profiles="default" data-list="archived" hidden><summary>{{ICON:folder}}tidewater</summary><ul><li><a href="#station-search" data-open-session="station-search"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Add station search</span><small>Archived</small></span></a></li></ul></details>
+        <details open data-profiles="default" data-list="issues" hidden><summary>{{ICON:folder}}tidewater</summary><ul><li><button type="button" class="issue-link" data-issue="tides">{{ICON:issue}}<span><span class="session-name">Tide times are an hour off in summer</span><small data-issue-phase>In progress</small></span></button></li><li><button type="button" class="issue-link" data-issue="moon">{{ICON:issue}}<span><span class="session-name">Show moon phases next to the tides</span><small>Planned</small></span></button></li><li><button type="button" class="issue-link" data-issue="cache">{{ICON:issue}}<span><span class="session-name">Keep the station list offline</span><small>Backlog</small></span></button></li></ul></details>
+        {{GUIDE_FOLDERS}}
+      </nav>
       </div>
-      <div class="hero-shot">{{SCREENSHOT:approval:eager}}</div>
-    </section>
-
-    <section class="terms-section section-space" id="terms" aria-labelledby="terms-title">
-      <div class="shell">
-        <div class="section-intro">
-          <h2 id="terms-title">Set the terms, then read them back</h2>
-          <p>Every session has the same four controls. Pick a setting to see what it means. Moguri's local service enforces them, so they hold even when a model ignores its prompt.</p>
-        </div>
-        <div class="terms">
-          <form class="terms-controls" aria-label="Example session controls" autocomplete="off">
-            <fieldset class="term">
-              <legend><strong>Env</strong> <span>Where it runs</span></legend>
-              <div class="choices"><label class="choice"><input type="radio" name="env" value="local" id="env-local" checked><span>Local</span></label><label class="choice"><input type="radio" name="env" value="sandbox" id="env-sandbox"><span>Sandbox</span></label><label class="choice"><input type="radio" name="env" value="remote" id="env-remote"><span>Remote host</span></label></div>
-            </fieldset>
-            <fieldset class="term">
-              <legend><strong>Model</strong> <span>What it thinks with</span></legend>
-              <div class="choices"><label class="choice"><input type="radio" name="model" value="hosted" id="model-hosted" checked><span>Hosted</span></label><label class="choice"><input type="radio" name="model" value="own" id="model-own"><span>Your own server</span></label><label class="choice"><input type="radio" name="model" value="kupo" id="model-kupo"><span>Kupo</span></label></div>
-            </fieldset>
-            <fieldset class="term">
-              <legend><strong>Autonomy</strong> <span>What waits for you</span></legend>
-              <div class="choices"><label class="choice"><input type="radio" name="autonomy" value="manual" id="autonomy-manual" checked><span>Manual</span></label><label class="choice"><input type="radio" name="autonomy" value="guided" id="autonomy-guided"><span>Guided</span></label><label class="choice"><input type="radio" name="autonomy" value="autonomous" id="autonomy-autonomous"><span>Autonomous</span></label><label class="choice"><input type="radio" name="autonomy" value="autopilot" id="autonomy-autopilot"><span>Autopilot</span></label></div>
-            </fieldset>
-            <fieldset class="term">
-              <legend><strong>Budget</strong> <span>When it stops</span></legend>
-              <div class="choices"><label class="choice"><input type="radio" name="budget" value="unlimited" id="budget-unlimited" checked><span>Unlimited</span></label><label class="choice"><input type="radio" name="budget" value="tokens" id="budget-tokens"><span>Token cap</span></label><label class="choice"><input type="radio" name="budget" value="usd" id="budget-usd"><span>Dollar cap</span></label></div>
-            </fieldset>
-          </form>
-          <div class="contract" aria-live="polite">
-            <h3>What this session will do</h3>
-            <dl>
-              <div class="clause"><dt>Runs</dt><dd data-term="env-local"><strong>Local.</strong> On your computer, in the session's own Git worktree. Commands you approve run as you, with no sandbox around them.</dd><dd data-term="env-sandbox"><strong>Sandbox.</strong> In a SendBox VM with its own network rules, after a setup you review once. If the VM isn't ready, work stops. It never runs outside the VM instead. Macs only for now.</dd><dd data-term="env-remote"><strong>Remote host.</strong> On an SSH machine you own: model calls, files and commands. History and approvals stay on your computer. SSH on its own isn't a sandbox.</dd></div>
-              <div class="clause"><dt>Thinks with</dt><dd data-term="model-hosted"><strong>Hosted.</strong> One of 13 hosted providers, through your own account or key. Your prompts go to the provider you picked.</dd><dd data-term="model-own"><strong>Your own server.</strong> Any OpenAI-compatible server you run. Put it on the same computer and your prompts never leave it.</dd><dd data-term="model-kupo"><strong>Kupo.</strong> Moguri's router. It picks among the models you configured, and every call it makes is counted.</dd></div>
-              <div class="clause"><dt>Waits for you</dt><dd data-term="autonomy-manual"><strong>Manual.</strong> Shell commands and calls to external tools. Reading, searching and editing project files goes ahead, unless you add a stricter rule.</dd><dd data-term="autonomy-guided"><strong>Guided.</strong> The same as Manual, and the model may suggest an answer. You still give it.</dd><dd data-term="autonomy-autonomous"><strong>Autonomous.</strong> No tool or command. Deny rules, read-only mode and budgets still stop it.</dd><dd data-term="autonomy-autopilot"><strong>Autopilot.</strong> No tool or command, once a decision provider you configure passes its checks. Until then, Autopilot can't be selected.</dd></div>
-              <div class="clause"><dt>Stops</dt><dd data-term="budget-unlimited"><strong>Unlimited.</strong> When the work is done or you stop it. A cap on your profile or on everything still applies.</dd><dd data-term="budget-tokens"><strong>Token cap.</strong> At the number of tokens you set, counted across every model call in the session.</dd><dd data-term="budget-usd"><strong>Dollar cap.</strong> At the estimated cost you set. A call with no known price shows as unpriced, never as free.</dd></div>
-            </dl>
-            <a class="text-link" href="docs/execution">Permissions and execution <span aria-hidden="true">&rarr;</span></a>
-          </div>
-        </div>
+      <div class="profile-bar">
+        <button type="button" class="profile-button" popovertarget="menu-profile" aria-haspopup="dialog" aria-expanded="false" data-menu="profile" aria-label="Current profile: Default" title="Switch profile"><span class="profile-dot"></span><span data-profile-name>Default</span></button>
+        <button type="button" class="tool" popovertarget="menu-plan" aria-haspopup="dialog" aria-expanded="false" data-menu="plan" aria-label="Plan usage: 53% left" title="Plan usage: 53% left"><svg class="plan-ring" viewBox="0 0 18 18" width="20" height="20" aria-hidden="true"><circle cx="9" cy="9" r="7"/><circle class="plan-left" cx="9" cy="9" r="7" pathLength="100" stroke-dasharray="53 100"/></svg></button>
+        <button type="button" class="tool ask-moguri" aria-label="Ask Moguri" title="Ask Moguri"><img src="assets/mascot.svg" width="26" height="26" alt=""></button>
+        <a class="tool" href="#settings" data-open-view="settings" aria-label="Settings" title="Settings">{{ICON:gear}}</a>
+        <a class="disk" href="#settings" data-open-view="settings" data-settings-link="sessions" aria-label="Session disk: 6.2 GB used of 20 GB" title="Session disk: 6.2 GB used of 20 GB"><span></span></a>
+        <div class="menu" id="menu-profile" popover role="dialog" aria-label="Profiles"><p class="menu-title">Profiles</p><div role="menu" aria-label="Profiles"><button type="button" role="menuitemradio" data-profile="default" aria-checked="true"><span class="profile-dot"></span><span><span class="choice-name">Default</span><small>Moguri, and a project to try</small></span></button><button type="button" role="menuitemradio" data-profile="user" aria-checked="false"><span class="profile-dot"></span><span><span class="choice-name">User guide</span><small>Install it and work with it</small></span></button><button type="button" role="menuitemradio" data-profile="developers" aria-checked="false"><span class="profile-dot"></span><span><span class="choice-name">Developers</span><small>Contribute, plus the user guide</small></span></button></div></div>
+        <div class="menu" id="menu-plan" popover role="dialog" aria-label="Plan usage"><p class="menu-title" data-plan-left>53% left</p><div class="account-tabs" role="group" aria-label="Accounts"><button type="button" data-account-tab="all" data-left="53" aria-pressed="true">All</button><button type="button" data-account-tab="claude" data-left="62" aria-pressed="false">Claude Code</button><button type="button" data-account-tab="codex" data-left="44" aria-pressed="false">Codex</button><button type="button" data-account-tab="work" data-left="" aria-pressed="false">Work API</button></div><section data-account="claude" aria-label="Claude Code"><p class="account-name"><span><strong>Claude Code</strong> <small>Personal</small></span><span>62% left</span></p><div class="plan-window"><p><span>5-hour limit</span><span>38% used</span></p><div class="bar" role="meter" aria-label="Claude Code, 5-hour limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38"><span style="width:38%"></span></div><p>Resets at 18:00.</p></div><div class="plan-window"><p><span>Weekly limit</span><span>21% used</span></p><div class="bar" role="meter" aria-label="Claude Code, weekly limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="21"><span style="width:21%"></span></div><p>Resets on Monday.</p></div></section><section data-account="codex" aria-label="Codex"><p class="account-name"><span><strong>Codex</strong> <small>Personal</small></span><span>44% left</span></p><div class="plan-window"><p><span>5-hour limit</span><span>12% used</span></p><div class="bar" role="meter" aria-label="Codex, 5-hour limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><span style="width:12%"></span></div><p>Resets at 20:30.</p></div><div class="plan-window"><p><span>Weekly limit</span><span>56% used</span></p><div class="bar" role="meter" aria-label="Codex, weekly limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56"><span style="width:56%"></span></div><p>Resets on Thursday.</p></div></section><section data-account="work" aria-label="Work API"><p class="account-name"><span><strong>Work API</strong> <small>API key</small></span><span>No plan limit</span></p><div class="plan-window"><p><span>Tokens this month</span><span>3,120,000</span></p><p><span>Estimated cost</span><span>$18.40</span></p></div><p>You pay per use, so set a dollar cap from the budget icon.</p></section><p data-account="all">The average of your subscriptions, each counted the same.</p></div>
       </div>
-    </section>
+    </div>
 
-    <section class="interfaces-section section-space" id="interfaces" aria-labelledby="interfaces-title">
-      <div class="shell" data-interface-tabs>
-        <div class="interface-heading">
-          <h2 id="interfaces-title">One session, wherever you are</h2>
-          <p>Here's the same session asking for the same approval in each client. They all talk to one service on your computer, so you can start in the terminal, answer from your phone and read the change on your desktop.</p>
-        </div>
-        <div class="interface-tabs" data-tablist hidden aria-label="Moguri interfaces">
-          <button type="button" id="tab-desktop" aria-controls="panel-desktop">Desktop</button>
-          <button type="button" id="tab-terminal" aria-controls="panel-terminal">Terminal</button>
-          <button type="button" id="tab-sdk" aria-controls="panel-sdk">SDK</button>
-          <button type="button" id="tab-phone" aria-controls="panel-phone">Phone</button>
-        </div>
+    <main id="main" class="conversation" tabindex="-1">
+      <div class="conversation-title"><div><p class="session-title" data-session-title>What is Moguri?</p><h1>Coding agents on your terms</h1></div><p class="state" data-state>Completed</p></div>
+      <div class="transcript">
+        <div class="blank"><img src="assets/mascot.svg" width="120" height="120" alt=""><p class="blank-title">What are we working on?</p><p>Ask a question about Moguri, or open a session.</p></div>
+        <div class="turns">
+          <section class="turn" id="what" data-session="start" aria-labelledby="what-title" tabindex="-1" data-words="what moguri about explain mean who why agent agents harness hello hi hey">
+            <div class="ask"><p class="speaker">You</p><h2 id="what-title">What is Moguri?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/">{{ICON:file}}<span>Read file</span> <span class="path">docs/</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p class="answer-lead">Moguri runs coding agents on your terms. Give an agent a repository and a task. You decide where it runs, which model it uses, what it may do without asking and when it stops.</p>
+              <p>You can work from a desktop app, a terminal, your phone or your own script. They all talk to one service on your computer, so a session you start in one is there in the others. It's free and MIT licensed.</p>
+              <div class="answer-actions">
+                <a class="button button-primary" href="download/">Download Moguri</a>
+                <a class="button" href="#install">Install with Homebrew</a>
+              </div>
+              <div class="hero-shot">{{SCREENSHOT:approval:eager}}</div>
+            </div>
+          </section>
 
-        <section class="interface-panel" id="panel-desktop" aria-label="Desktop">
-          <div class="interface-copy">
-            <h3>The desktop app</h3>
-            <p>Approve the command and watch the answer arrive. Files, the diff, a terminal, a browser and usage sit beside the conversation.</p>
-            <ul class="interface-points">
+          <section class="turn" id="models" data-session="start" aria-labelledby="models-title" tabindex="-1" data-words="model models provider providers llm gpt openai ollama key kupo router routing offline">
+            <div class="ask"><p class="speaker">You</p><h2 id="models-title">Which models can I use?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/models">{{ICON:file}}<span>Read file</span> <span class="path">docs/models</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Moguri doesn't include a model. You connect one of 13 hosted providers through your own account or key, or any OpenAI-compatible server you run. Put that server on the same computer and your prompts never leave it.</p>
+              <p>You can also run a coding agent CLI you already have inside a session, and Moguri can approve its tool calls. Or let <strong>Kupo</strong>, Moguri's router, pick among the models you set up. Every call it makes is counted.</p>
+            </div>
+          </section>
+
+          <section class="turn" id="price" data-session="start" aria-labelledby="price-title" tabindex="-1" data-words="cost costs price pricing pay paid free license licence mit open source money subscription dollar much">
+            <div class="ask"><p class="speaker">You</p><h2 id="price-title">What does it cost?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="developers/license">{{ICON:file}}<span>Read file</span> <span class="path">developers/license</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Nothing. Moguri is free and MIT licensed, and its <a href="https://github.com/moguri-dev">source is on GitHub</a>. You pay your model provider for what you use, or nobody if you run your own model.</p>
+              <p>You can cap a session by tokens or by dollars. The dollar figure is an estimate, and your provider's bill is the real number.</p>
+            </div>
+          </section>
+
+          <section class="turn" id="features" data-session="features" aria-labelledby="features-title" tabindex="-1" data-words="feature features works beta diff review ci wait waiting screenshot markup group groups parallel dashboard timeline automation automations desktop worktree theme">
+            <div class="ask"><p class="speaker">You</p><h2 id="features-title">What works in the beta?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/features">{{ICON:file}}<span>Read file</span> <span class="path">docs/features</span></a></li><li><a href="docs/tools">{{ICON:file}}<span>Read file</span> <span class="path">docs/tools</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Approve a command and watch the answer arrive, with files, the diff, a terminal, a browser and usage beside the conversation. Select a screenshot to see it at full size.</p>
+              {{SCREENSHOT:conversation}}
+              <ul class="interface-points">
               <li>Each project session gets its own Git worktree.</li>
               <li>Queue the next prompt, steer the current one or stop it.</li>
               <li>Pick a theme, or set every color yourself.</li>
             </ul>
-            <a class="text-link" href="docs/sessions">Projects and sessions <span aria-hidden="true">&rarr;</span></a>
-          </div>
-          {{SCREENSHOT:conversation}}
-        </section>
-
-        <section class="interface-panel" id="panel-terminal" aria-label="Terminal">
-          <div class="interface-copy">
-            <h3>The terminal UI</h3>
-            <p>Run <code>moguri tui --project .</code> and stay on the keyboard. Quit it whenever you like: the service keeps the session going.</p>
-            <ul class="interface-points">
-              <li>Ctrl+Y approves, Ctrl+D denies, Ctrl+K finds any command.</li>
-              <li>It works without the desktop app. On a Mac, install it with <code>brew install mbianchidev/tap/moguri-tui</code>.</li>
-            </ul>
-            <a class="text-link" href="docs/cli#terminal-interface">CLI and shortcuts <span aria-hidden="true">&rarr;</span></a>
-          </div>
-          {{SCREENSHOT:terminal}}
-        </section>
-
-        <section class="interface-panel" id="panel-sdk" aria-label="SDK">
-          <div class="interface-copy">
-            <h3>Your own client</h3>
-            <p>The desktop app, the terminal UI and the phone gateway are built on this TypeScript SDK. This script lists the sessions that are waiting for you.</p>
-            <a class="text-link" href="developers/sdk">SDK quickstart <span aria-hidden="true">&rarr;</span></a>
-          </div>
-          <div class="code-block"><pre><code>import { connectMoguri } from "@moguri-dev/sdk/node";
-
-const sdk = await connectMoguri();
-const sessions = sdk.getState().snapshot?.sessions ?? [];
-
-for (const session of sessions) {
-  if (session.pendingApproval) {
-    console.log(`${session.title} needs an approval`);
-  }
-}
-
-sdk.disconnect();</code></pre></div>
-        </section>
-
-        <section class="interface-panel" id="panel-phone" aria-label="Phone">
-          <div class="interface-copy">
-            <h3>Your phone, in alpha</h3>
-            <p>Pair a phone over your own tailnet. Read the conversation, send a prompt, answer a question, allow one command or stop the work. It's off until you turn it on.</p>
-            <ul class="interface-points">
-              <li>The gateway listens only on your computer. You publish it with Tailscale Serve.</li>
-              <li>A pairing code works once, for five minutes. Unpair at any time.</li>
-              <li>Use the browser, or the <a href="https://github.com/moguri-dev/moguri-android#readme">Android app</a>.</li>
-            </ul>
-            <a class="text-link" href="docs/settings/phone">Phone settings <span aria-hidden="true">&rarr;</span></a>
-          </div>
-          {{SCREENSHOT:phone}}
-        </section>
-      </div>
-    </section>
-
-    <section class="features-section section-space" id="features" aria-labelledby="features-title">
-      <div class="shell">
-        <div class="section-intro">
-          <h2 id="features-title">What works in the beta</h2>
-          <p>Select a screenshot to see it at full size.</p>
-        </div>
-        <div class="showcase">
+              <div class="showcase">
           <div class="showcase-item showcase-wide">
             <div class="showcase-copy">
               <h3>Read the change before you keep it</h3>
@@ -214,17 +163,106 @@ sdk.disconnect();</code></pre></div>
             {{SCREENSHOT:live}}
           </div>
         </div>
-      </div>
-    </section>
+            </div>
+          </section>
 
-    <section class="build-section section-space" id="build" aria-labelledby="build-title">
-      <div class="shell">
-      <div class="section-intro">
-        <h2 id="build-title">Script it and take it with you</h2>
-        <p>Moguri is meant to fit the setup you have, including the coding agent CLI you may already use: Moguri can run it inside a session and approve its tool calls.</p>
-      </div>
-      <div class="build-grid">
-        <article>
+          <section class="turn" id="terms" data-session="features" aria-labelledby="terms-title" tabindex="-1" data-words="control controls permission permissions approve approval approvals ask asking autonomy autonomous autopilot manual guided env environment sandbox vm remote ssh local budget cap limit limits spend safe safety trust stop terms settings">
+            <div class="ask"><p class="speaker">You</p><h2 id="terms-title">What do I control?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/execution">{{ICON:file}}<span>Read file</span> <span class="path">docs/execution</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Four things, for every session. Pick a setting to see what it means. Moguri's local service enforces them, so they hold even when a model ignores its prompt. The same controls are symbols under the prompt box.</p>
+              <div class="terms">
+          <form class="terms-controls" aria-label="Example session controls" autocomplete="off">
+            <fieldset class="term">
+              <legend><strong>Env</strong> <span>Where it runs</span></legend>
+              <div class="choices"><label class="choice"><input type="radio" name="env" value="local" id="env-local" checked><span>Local</span></label><label class="choice"><input type="radio" name="env" value="sandbox" id="env-sandbox"><span>Sandbox</span></label><label class="choice"><input type="radio" name="env" value="remote" id="env-remote"><span>Remote host</span></label></div>
+            </fieldset>
+            <fieldset class="term">
+              <legend><strong>Model</strong> <span>What it thinks with</span></legend>
+              <div class="choices"><label class="choice"><input type="radio" name="model" value="hosted" id="model-hosted"><span>Hosted</span></label><label class="choice"><input type="radio" name="model" value="own" id="model-own"><span>Your own server</span></label><label class="choice"><input type="radio" name="model" value="kupo" id="model-kupo" checked><span>Kupo</span></label></div>
+            </fieldset>
+            <fieldset class="term">
+              <legend><strong>Autonomy</strong> <span>What waits for you</span></legend>
+              <div class="choices"><label class="choice"><input type="radio" name="autonomy" value="manual" id="autonomy-manual" checked><span>Manual</span></label><label class="choice"><input type="radio" name="autonomy" value="guided" id="autonomy-guided"><span>Guided</span></label><label class="choice"><input type="radio" name="autonomy" value="autonomous" id="autonomy-autonomous"><span>Autonomous</span></label><label class="choice"><input type="radio" name="autonomy" value="autopilot" id="autonomy-autopilot"><span>Autopilot</span></label></div>
+            </fieldset>
+            <fieldset class="term">
+              <legend><strong>Budget</strong> <span>When it stops</span></legend>
+              <div class="choices"><label class="choice"><input type="radio" name="budget" value="unlimited" id="budget-unlimited" checked><span>Unlimited</span></label><label class="choice"><input type="radio" name="budget" value="tokens" id="budget-tokens"><span>Token cap</span></label><label class="choice"><input type="radio" name="budget" value="usd" id="budget-usd"><span>Dollar cap</span></label></div>
+            </fieldset>
+          </form>
+          <div class="contract" aria-live="polite">
+            <h3>What this session will do</h3>
+            <dl>
+              <div class="clause"><dt>Runs</dt><dd data-term="env-local"><strong>Local.</strong> On your computer, in the session's own Git worktree. Commands you approve run as you, with no sandbox around them.</dd><dd data-term="env-sandbox"><strong>Sandbox.</strong> In a SendBox VM with its own network rules, after a setup you review once. If the VM isn't ready, work stops. It never runs outside the VM instead. Macs only for now.</dd><dd data-term="env-remote"><strong>Remote host.</strong> On an SSH machine you own: model calls, files and commands. History and approvals stay on your computer. SSH on its own isn't a sandbox.</dd></div>
+              <div class="clause"><dt>Thinks with</dt><dd data-term="model-hosted"><strong>Hosted.</strong> One of 13 hosted providers, through your own account or key. Your prompts go to the provider you picked.</dd><dd data-term="model-own"><strong>Your own server.</strong> Any OpenAI-compatible server you run. Put it on the same computer and your prompts never leave it.</dd><dd data-term="model-kupo"><strong>Kupo.</strong> Moguri's router. It picks among the models you configured, and every call it makes is counted.</dd></div>
+              <div class="clause"><dt>Waits for you</dt><dd data-term="autonomy-manual"><strong>Manual.</strong> Shell commands and calls to external tools. Reading, searching and editing project files goes ahead, unless you add a stricter rule.</dd><dd data-term="autonomy-guided"><strong>Guided.</strong> The same as Manual, and the model may suggest an answer. You still give it.</dd><dd data-term="autonomy-autonomous"><strong>Autonomous.</strong> No tool or command. Deny rules, read-only mode and budgets still stop it.</dd><dd data-term="autonomy-autopilot"><strong>Autopilot.</strong> No tool or command, once a decision provider you configure passes its checks. Until then, Autopilot can't be selected.</dd></div>
+              <div class="clause"><dt>Stops</dt><dd data-term="budget-unlimited"><strong>Unlimited.</strong> When the work is done or you stop it. A cap on your profile or on everything still applies.</dd><dd data-term="budget-tokens"><strong>Token cap.</strong> At the number of tokens you set, counted across every model call in the session.</dd><dd data-term="budget-usd"><strong>Dollar cap.</strong> At the estimated cost you set. A call with no known price shows as unpriced, never as free.</dd></div>
+            </dl>
+          </div>
+        </div>
+            </div>
+          </section>
+
+          <section class="turn" id="data" data-session="features" aria-labelledby="data-title" tabindex="-1" data-words="data privacy private code prompt prompts go sent send leave server cloud account telemetry tracking store stored encrypted history security secure">
+            <div class="ask"><p class="speaker">You</p><h2 id="data-title">Where do my code and prompts go?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="developers/security">{{ICON:file}}<span>Read file</span> <span class="path">developers/security</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>There's no Moguri account and no Moguri server in the middle. What leaves your computer depends on the environment and the model you picked.</p>
+              <div class="places"><div class="docs-content"><div class="docs-table"><table>
+          <thead><tr><th scope="col">What</th><th scope="col">Local</th><th scope="col">Sandbox</th><th scope="col">Remote host</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Files and commands</th><td>Your computer</td><td>A VM on your Mac</td><td>Your SSH machine</td></tr>
+            <tr><th scope="row">Prompts and context</th><td>The model provider you picked, or your own server</td><td>The same, within the VM's network rules</td><td>Your SSH machine, then the model you picked there</td></tr>
+            <tr><th scope="row">History and approvals</th><td>An encrypted store on your computer</td><td>An encrypted store on your Mac</td><td>An encrypted store on your computer</td></tr>
+            <tr><th scope="row">If it isn't available</th><td>Work stops</td><td>Work stops</td><td>Work stops</td></tr>
+          </tbody>
+        </table></div></div></div>
+            </div>
+          </section>
+
+          <section class="turn" id="install" data-session="downloads" aria-labelledby="install-title" tabindex="-1" data-words="install installation download downloads brew homebrew setup get dmg deb appimage exe mac macos linux windows upgrade">
+            <div class="ask"><p class="speaker">You</p><h2 id="install-title">How do I install it?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/installation">{{ICON:file}}<span>Read file</span> <span class="path">docs/installation</span></a></li><li><a href="download/">{{ICON:file}}<span>Read file</span> <span class="path">download/</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>On a Mac with Apple silicon or on Linux, one Homebrew command installs the app and the <code>moguri</code> command. The download page also has packages for <a href="download/#linux">Linux</a> and <a href="download/#windows">Windows</a>.</p>
+              <div class="approval" data-approval>
+                <p class="approval-title">{{ICON:shield}}<strong data-approval-title>Approval required: Run command</strong></p>
+                <pre><code>brew install --cask mbianchidev/tap/moguri</code></pre>
+                <p data-approval-boundary>Runs on your computer, with no sandbox around it.</p>
+                <div class="approval-actions" hidden><button type="button" class="button" data-deny>Deny</button><button type="button" class="button button-primary" data-allow>Allow once</button></div>
+                <p class="approval-result" role="status"></p>
+              </div>
+              <div class="answer-actions"><a class="button button-primary" href="download/">All downloads</a></div>
+              <p>Apple and Microsoft haven't signed the builds yet, so macOS and Windows ask you to confirm the first time.</p>
+            </div>
+          </section>
+
+          <section class="turn" id="guide" data-session="guide" aria-labelledby="guide-title" tabindex="-1" data-words="guide guides user docs documentation manual start started first begin session sessions learn tutorial help how troubleshoot">
+            <div class="ask"><p class="speaker">You</p><h2 id="guide-title">How do I start my first session?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/getting-started">{{ICON:file}}<span>Read file</span> <span class="path">docs/getting-started</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <ol>
+                <li>Install Moguri and connect a model. No model is selected until you pick one.</li>
+                <li>Use <strong>New</strong> to open a repository, or clone one.</li>
+                <li>Leave Env on Local and Autonomy on Manual. Moguri then asks before it runs a command.</li>
+                <li>Write a small, specific task and send it.</li>
+              </ol>
+              <p>The <a href="docs/">user guide</a> covers the rest.</p>
+              {{CARDS:user:Guides}}
+            </div>
+          </section>
+
+          <section class="turn" id="build" data-session="developers" aria-labelledby="build-title" tabindex="-1" data-words="script scripts scripting cli automate json exit integrate integration integrations github linear mcp skill skills plugin plugins config configuration move opentelemetry voice dictation">
+            <div class="ask"><p class="speaker">You</p><h2 id="build-title">Can I script it?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/cli#drive-sessions-from-a-script">{{ICON:file}}<span>Read file</span> <span class="path">docs/cli</span></a></li><li><a href="docs/tools">{{ICON:file}}<span>Read file</span> <span class="path">docs/tools</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Yes. Moguri is meant to fit the setup you have.</p>
+              <div class="build-grid"><article>
           <h3>Drive it from a script</h3>
           <p>The CLI prints JSON and uses fixed exit codes, so a shell script or another agent can start a session and know when it needs you.</p>
           <div class="code-block"><pre><code>moguri sessions create \
@@ -237,15 +275,13 @@ moguri sessions wait \
 # exit 10: it needs you
 # exit 11: it failed</code></pre></div>
           <a class="text-link" href="docs/cli#drive-sessions-from-a-script">Scripting the CLI <span aria-hidden="true">&rarr;</span></a>
-        </article>
-        <article>
+        </article><article>
           <h3>Move to a new computer with one file</h3>
           <p>Every setting you change is saved in one file. Copy it to a new computer and Moguri restores it on first start. Keys and sign-ins are never in it.</p>
           <div class="code-block"><pre><code>~/.moguri/settings.json</code></pre></div>
           <p>Your standing instructions can come from a file in a Git repository. Moguri keeps a copy up to date and uses that copy when you're offline.</p>
           <a class="text-link" href="docs/tools#settings-file">Settings file <span aria-hidden="true">&rarr;</span></a>
-        </article>
-        <article>
+        </article><article>
           <h3>Plug in the rest</h3>
           <ul>
             <li>GitHub issues, pull requests, reviews and releases</li>
@@ -256,61 +292,362 @@ moguri sessions wait \
             <li>Voice dictation that runs on your Mac, not on a server</li>
           </ul>
           <a class="text-link" href="docs/tools">All integrations <span aria-hidden="true">&rarr;</span></a>
-        </article>
-      </div>
-      </div>
-    </section>
+        </article></div>
+            </div>
+          </section>
 
-    <section class="places-section section-space" id="data" aria-labelledby="data-title">
-      <div class="shell">
-        <div class="section-intro">
-          <h2 id="data-title">Where your code and prompts go</h2>
-          <p>There's no Moguri account and no Moguri server in the middle. What leaves your computer depends on the environment and the model you picked.</p>
+          <section class="turn" id="sdk" data-session="developers" aria-labelledby="sdk-title" tabindex="-1" data-words="sdk api client typescript developer developers build architecture contribute npm package library">
+            <div class="ask"><p class="speaker">You</p><h2 id="sdk-title">Can I build my own client?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="developers/sdk">{{ICON:file}}<span>Read file</span> <span class="path">developers/sdk</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>The desktop app, the terminal UI and the phone gateway are built on a TypeScript SDK. This script lists the sessions that are waiting for you.</p>
+              <div class="code-block"><pre><code>import { connectMoguri } from "@moguri-dev/sdk/node";
+
+const sdk = await connectMoguri();
+const sessions = sdk.getState().snapshot?.sessions ?? [];
+
+for (const session of sessions) {
+  if (session.pendingApproval) {
+    console.log(`${session.title} needs an approval`);
+  }
+}
+
+sdk.disconnect();</code></pre></div>
+              <p>The <a href="developers/">developer docs</a> cover the architecture and the API.</p>
+              {{CARDS:developers:Architecture and API}}
+            </div>
+          </section>
+
+          <section class="turn" id="terminal" data-session="terminal" aria-labelledby="terminal-title" tabindex="-1" data-words="terminal tui keyboard shell console vim tmux shortcut shortcuts">
+            <div class="ask"><p class="speaker">You</p><h2 id="terminal-title">Can I stay in the terminal?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/cli#terminal-interface">{{ICON:file}}<span>Read file</span> <span class="path">docs/cli</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Yes. Run <code>moguri tui --project .</code> and stay on the keyboard. Quit it whenever you like: the service keeps the session going.</p>
+              <ul class="interface-points">
+              <li>Ctrl+Y approves, Ctrl+D denies, Ctrl+K finds any command.</li>
+              <li>It works without the desktop app. On a Mac, install it with <code>brew install mbianchidev/tap/moguri-tui</code>.</li>
+            </ul>
+              <div class="answer-actions"><button type="button" class="button" data-open-panel="terminal" hidden>Try it in the Terminal panel</button></div>
+              {{SCREENSHOT:terminal}}
+            </div>
+          </section>
+
+          <section class="turn" id="mobile" data-session="mobile" aria-labelledby="mobile-title" tabindex="-1" data-words="phone mobile android iphone ios pair tailscale tailnet away">
+            <div class="ask"><p class="speaker">You</p><h2 id="mobile-title">Can I use it from my phone?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/settings/phone">{{ICON:file}}<span>Read file</span> <span class="path">docs/settings/phone</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Yes, in alpha. Pair a phone over your own tailnet. Read the conversation, send a prompt, answer a question, allow one command or stop the work. It's off until you turn it on.</p>
+              <ul class="interface-points">
+              <li>The gateway listens only on your computer. You publish it with Tailscale Serve.</li>
+              <li>A pairing code works once, for five minutes. Unpair at any time.</li>
+              <li>Use the browser, or the <a href="https://github.com/moguri-dev/moguri-android#readme">Android app</a>.</li>
+            </ul>
+              <div class="answer-actions"><button type="button" class="button" data-open-panel="browser" hidden>Try the phone in the Browser panel</button></div>
+              {{SCREENSHOT:phone}}
+            </div>
+          </section>
+
+          <section class="turn" id="status" data-session="beta" aria-labelledby="status-title" tabindex="-1" data-words="beta alpha ready stable status missing roadmap version intel arm production mature">
+            <div class="ask"><p class="speaker">You</p><h2 id="status-title">How ready is it?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/roadmap">{{ICON:file}}<span>Read file</span> <span class="path">docs/roadmap</span></a></li><li><a href="docs/features">{{ICON:file}}<span>Read file</span> <span class="path">docs/features</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Moguri is beta software, and the phone client is alpha. The current version is {{VERSION}}.</p>
+              <ul class="limit-list"><li><strong>Linux and Windows are new.</strong> They have no Sandbox environment, virtual disks or Stainless browser yet. There are no builds for Intel Macs or Windows on Arm.</li><li><strong>No model included.</strong> Bring an account, an API key or a local server.</li><li><strong>One package needs a GitHub token.</strong> That's the terminal UI from npm. The SDK, Homebrew and the downloads need none.</li></ul>
+              <p>See <a href="docs/roadmap">what's still missing</a> and <a href="docs/features">everything that works today</a>.</p>
+            </div>
+          </section>
+
+          <section class="turn" id="warnings" data-session="warnings" aria-labelledby="warnings-title" tabindex="-1" data-words="warning warnings catch problem problems bug bugs signed unsigned gatekeeper smartscreen wrong bad drawback downside downgrade danger dangerous risk">
+            <div class="ask"><p class="speaker">You</p><h2 id="warnings-title">What should I know before I install?</h2></div>
+            <ul class="activity" aria-label="Pages this answer comes from"><li><a href="docs/installation">{{ICON:file}}<span>Read file</span> <span class="path">docs/installation</span></a></li><li><a href="docs/execution">{{ICON:file}}<span>Read file</span> <span class="path">docs/execution</span></a></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>These are the ones most likely to surprise you.</p>
+              <ul class="limit-list"><li><strong>Not signed by Apple or Microsoft.</strong> macOS asks you to allow the app the first time, and Windows warns before the installer runs.</li><li><strong>Upgrades go one way.</strong> They migrate your data, so you can't go back to an older version.</li><li><strong>Costs are estimates.</strong> Your provider's bill is the real number.</li><li><strong>Local has no sandbox.</strong> Commands you approve run as you, on your computer.</li></ul>
+            </div>
+          </section>
+          <section class="turn" id="tides" data-session="tides" aria-labelledby="tides-title" tabindex="-1" data-words="tide tides tidewater project repository pull pr merge worktree sample demo example">
+            <div class="ask"><p class="speaker">You</p><h2 id="tides-title">Tide times are an hour off after the clocks change. Find out why and fix it.</h2></div>
+            <ul class="activity" aria-label="Steps"><li><span class="step">{{ICON:search}}<span>Search/query files</span> <span class="path">offsetHours</span></span></li><li><span class="step">{{ICON:file}}<span>Read file</span> <span class="path">src/tides.ts</span></span></li><li><span class="step">{{ICON:pencil}}<span>Edit file</span> <span class="path">src/tides.ts</span></span></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <div class="demo" data-demo="allowed">
+                <div class="approval" data-when="pending">
+                  <p class="approval-title">{{ICON:shield}}<strong>Approval required: Run command</strong></p>
+                  <pre><code>npm test</code></pre>
+                  <p>Runs on your computer, with no sandbox around it.</p>
+                  <div class="approval-actions"><button type="button" class="button" data-demo-set="denied">Deny</button><button type="button" class="button button-primary" data-demo-set="allowed">Allow once</button></div>
+                </div>
+                <div data-when="allowed">
+                  <p>Fixed. Every station stored a fixed number of hours from UTC, so times were wrong for the part of the year the clocks are forward.</p>
+                  <ul>
+                    <li><code>localTime</code> now takes the station's time zone, so each date gets the right offset.</li>
+                    <li>A subsession added a test for July, and I opened a draft pull request.</li>
+                  </ul>
+                </div>
+                <p data-when="denied">The fix is in <code>src/tides.ts</code>, but I couldn't run the tests, so I didn't open a pull request.</p>
+                <div class="answer-actions" data-when="done"><button type="button" class="button" data-demo-set="pending">Run it again</button></div>
+              </div>
+              <div class="answer-actions"><button type="button" class="button" data-open-panel="pr" hidden>Open the code change</button><a class="button" href="#july">Open the subsession</a></div>
+              <p>The same approval is waiting in the Terminal and Browser panels. An answer in one settles all three.</p>
+            </div>
+          </section>
+
+          <section class="turn" id="july" data-session="july" aria-labelledby="july-title" tabindex="-1" data-words="subsession subsessions subagent subagents child july personas persona">
+            <div class="ask"><p class="speaker">You</p><h2 id="july-title">Add a test for a date in July, then report back.</h2></div>
+            <ul class="activity" aria-label="Steps"><li><span class="step">{{ICON:file}}<span>Read file</span> <span class="path">tests/tides.test.ts</span></span></li><li><span class="step">{{ICON:pencil}}<span>Edit file</span> <span class="path">tests/tides.test.ts</span></span></li><li><span class="step">{{ICON:terminal}}<span>Run command</span> <span class="path">npm test</span></span></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Added a July case for a station on summer time. It fails on the old code and passes with the fix.</p>
+              <p>This is a subsession. <a href="#tides">Fix tide times after clock change</a> started it for one part of the work and got this report back. What it uses counts toward the session that owns it.</p>
+            </div>
+          </section>
+
+          <section class="turn" id="notes" data-session="notes" aria-labelledby="notes-title" tabindex="-1" data-words="notes release releases waits later schedule timer">
+            <div class="ask"><p class="speaker">You</p><h2 id="notes-title">When CI is done on the pull request, draft the release notes.</h2></div>
+            <ul class="activity" aria-label="Steps"><li><span class="step">{{ICON:clock}}<span>Wait</span> <span class="path">CI on the pull request</span></span></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>I'll pick this up when the checks finish. My turn has ended, so waiting uses no tokens.</p>
+              <p>A session can also wait for a release or a time, such as "check again in two hours". <a href="#automations">Automations</a> lists every wait.</p>
+            </div>
+          </section>
+          <section class="turn" id="chat" data-session="chat" aria-labelledby="chat-title" tabindex="-1" data-words="chats clocks daylight saving folder">
+            <div class="ask"><p class="speaker">You</p><h2 id="chat-title">Why do the clocks change twice a year?</h2></div>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>To move an hour of daylight from the morning to the evening in summer. Not every country does it, and the dates differ, so software should store a time zone and never a fixed offset.</p>
+              <p>This chat has no project. Start one for a question that needs no repository, and attach files if you want them read.</p>
+            </div>
+          </section>
+
+          <section class="turn" id="station-search" data-session="station-search" aria-labelledby="station-search-title" tabindex="-1" data-words="archive archived restore unarchive delete">
+            <div class="ask"><p class="speaker">You</p><h2 id="station-search-title">Add a search box for stations.</h2></div>
+            <ul class="activity" aria-label="Steps"><li><span class="step">{{ICON:pencil}}<span>Edit file</span> <span class="path">src/search.ts</span></span></li><li><span class="step">{{ICON:terminal}}<span>Run command</span> <span class="path">npm test</span></span></li></ul>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>Done. You can search stations by name or by coast, and the tests pass.</p>
+              <p>This session is archived. Archiving keeps the conversation and its drafts but takes the session off your list, and you can bring it back. Your branch and its worktree stay where they are.</p>
+            </div>
+          </section>
+
+          {{GUIDE_TURNS}}
         </div>
-        <div class="docs-content"><div class="docs-table"><table>
-          <thead><tr><th scope="col">What</th><th scope="col">Local</th><th scope="col">Sandbox</th><th scope="col">Remote host</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Files and commands</th><td>Your computer</td><td>A VM on your Mac</td><td>Your SSH machine</td></tr>
-            <tr><th scope="row">Prompts and context</th><td>The model provider you picked, or your own server</td><td>The same, within the VM's network rules</td><td>Your SSH machine, then the model you picked there</td></tr>
-            <tr><th scope="row">History and approvals</th><td>An encrypted store on your computer</td><td>An encrypted store on your Mac</td><td>An encrypted store on your computer</td></tr>
-            <tr><th scope="row">If it isn't available</th><td>Work stops</td><td>Work stops</td><td>Work stops</td></tr>
-          </tbody>
-        </table></div></div>
+        <div class="next" hidden><p>Ask next</p><div class="suggestions"></div></div>
       </div>
-    </section>
+      <form class="composer" hidden>
+        <label class="visually-hidden" for="prompt">Ask about Moguri</label>
+        <textarea id="prompt" rows="2" maxlength="300" placeholder="Ask anything about Moguri..." enterkeyhint="send" autocomplete="off"></textarea>
+        <button type="button" class="enlarge" aria-pressed="false" aria-label="Enlarge the message box" title="Enlarge the message box">{{ICON:expand}}</button>
+        <ul class="attachments" aria-label="Attachments"></ul>
+        <div class="composer-bar" role="group" aria-label="Message options">
+          <button type="button" class="tool" popovertarget="menu-attach" aria-haspopup="dialog" aria-expanded="false" data-menu="attach" aria-label="Attach" title="Attach">{{ICON:plus}}</button>
+          <button type="button" class="mode" role="switch" aria-checked="true" aria-label="Agent mode">{{ICON:pencil}}<span>Agent</span></button>
+          <button type="button" class="tool" popovertarget="menu-env" aria-haspopup="dialog" aria-expanded="false" data-menu="env" aria-label="Execution environment" title="Execution environment">{{ICON:env}}</button>
+          <button type="button" class="tool tool-model" popovertarget="menu-model" aria-haspopup="dialog" aria-expanded="false" data-menu="model" aria-label="Model" title="Model"><span data-menu-text>Kupo</span></button>
+          <span class="spacer"></span>
+          <button type="button" class="tool" popovertarget="menu-autonomy" aria-haspopup="dialog" aria-expanded="false" data-menu="autonomy" aria-label="Autonomy level" title="Autonomy level">{{ICON:autonomy}}</button>
+          <button type="button" class="tool" popovertarget="menu-budget" aria-haspopup="dialog" aria-expanded="false" data-menu="budget" aria-label="Budget and usage" title="Budget and usage">{{ICON:unlimited}}</button>
+          <button type="button" class="tool tool-voice" popovertarget="menu-voice" aria-haspopup="dialog" aria-expanded="false" data-menu="voice" aria-label="Voice dictation" title="Voice dictation">{{ICON:mic}}</button>
+          <button type="submit" class="send" aria-label="Send" title="Send">{{ICON:send}}</button>
+        </div>
+        <div class="menu" id="menu-attach" popover role="dialog" aria-label="Attach"><p class="menu-title">Attach</p><button type="button" data-attach="src/tides.ts">{{ICON:file}}<span><span class="choice-name">File</span><small>A file or folder from the project</small></span></button><button type="button" data-attach="tide-chart.png">{{ICON:pencil}}<span><span class="choice-name">Image</span><small>Draw on it before you send it</small></span></button><button type="button" data-attach="Fix tide times after clock change">{{ICON:chat}}<span><span class="choice-name">Session</span><small>Context from another session</small></span></button></div>
+        <div class="menu" id="menu-env" popover role="dialog" aria-label="Execution environment"><p class="menu-title">Execution environment</p><button type="button" data-choice="env:local" aria-pressed="false">{{ICON:env}}<span><span class="choice-name">Local</span><small>Host execution, not sandboxed</small></span></button><button type="button" data-choice="env:sandbox" aria-pressed="false">{{ICON:sandbox}}<span><span class="choice-name">Sandbox</span><small>A SendBox VM on your Mac</small></span></button><button type="button" data-choice="env:remote" aria-pressed="false">{{ICON:remote}}<span><span class="choice-name">Remote host</span><small>An SSH machine you own</small></span></button></div><div class="menu" id="menu-model" popover role="dialog" aria-label="Model"><p class="menu-title">Model</p><button type="button" data-choice="model:kupo" aria-pressed="false">{{ICON:branch}}<span><span class="choice-name">Kupo</span><small>Picks a model for each task</small></span></button><div class="choice-detail" data-detail="kupo" hidden><p>Kupo is Moguri's router. It chooses among the models you enabled, so you don't have to pick one every time. Balanced is its default mode. Savings and Performance lean toward cheaper or stronger models. The calls it makes to decide count toward your budget.</p><p><a href="docs/settings/kupo-routing">How Kupo routes</a></p></div><button type="button" data-choice="model:hosted" aria-pressed="false">{{ICON:model}}<span><span class="choice-name">Hosted</span><small>Your subscriptions or API accounts</small></span></button><div class="choice-detail" data-detail="hosted" hidden><p>Your subscriptions</p><ul class="provider-list" aria-label="Your subscriptions"><li>Claude Code</li><li>Codex</li><li>Antigravity</li><li>Gemini CLI</li><li>GitHub Copilot</li><li>ChatGPT</li></ul><p>Claude Code, Codex, Antigravity and Gemini CLI run the copy you installed, with your own sign-in.</p><p>API accounts</p><ul class="provider-list" aria-label="API accounts"><li>OpenRouter</li><li>Anthropic API</li><li>OpenAI API</li><li>Google Gemini API</li><li>Vertex AI</li><li>Amazon Bedrock</li><li>Azure OpenAI</li><li>xAI API</li><li>Mistral API</li><li>Groq</li><li>DeepSeek API</li></ul><p><a href="docs/settings/providers">Connect an account</a></p></div><button type="button" data-choice="model:own" aria-pressed="false">{{ICON:terminal}}<span><span class="choice-name">Your own server</span><small>Any OpenAI-compatible server</small></span></button><div class="choice-detail" data-detail="own" hidden><p>Run it on the same computer and your prompts never leave it.</p><p><a href="docs/settings/local-models">Add a server</a></p></div></div><div class="menu" id="menu-autonomy" popover role="dialog" aria-label="Autonomy level"><p class="menu-title">Autonomy level</p><button type="button" data-choice="autonomy:manual" aria-pressed="false">{{ICON:autonomy}}<span><span class="choice-name">Manual</span><small>You approve tools or remember a grant</small></span></button><button type="button" data-choice="autonomy:guided" aria-pressed="false">{{ICON:guided}}<span><span class="choice-name">Guided</span><small>Advice, then your confirmation</small></span></button><button type="button" data-choice="autonomy:autonomous" aria-pressed="false">{{ICON:autonomous}}<span><span class="choice-name">Autonomous</span><small>Automatically approve all tools and commands</small></span></button><button type="button" data-choice="autonomy:autopilot" aria-pressed="false">{{ICON:autopilot}}<span><span class="choice-name">Autopilot</span><small>Automatic approvals, after a decision provider passes its checks</small></span></button><p>Autonomous and Autopilot are unattended. Hard deny rules, read-only mode, environment policy and budgets still apply.</p></div><div class="menu" id="menu-budget" popover role="dialog" aria-label="Budget and usage"><p class="menu-title">Budget and usage</p><button type="button" data-choice="budget:unlimited" aria-pressed="false">{{ICON:unlimited}}<span><span class="choice-name">Unlimited</span><small>Until the work is done or you stop it</small></span></button><button type="button" data-choice="budget:tokens" aria-pressed="false">{{ICON:budget}}<span><span class="choice-name">Token cap</span><small>Counts every model call in the session</small></span></button><button type="button" data-choice="budget:usd" aria-pressed="false">{{ICON:budget}}<span><span class="choice-name">Dollar cap</span><small>Uses estimated cost</small></span></button><p>Used in this session: 0 tokens, $0.00.</p></div>
+        <div class="menu" id="menu-voice" popover role="dialog" aria-label="Voice dictation"><p class="menu-title">Voice dictation</p><p>Talk and the text lands here. It runs on your Mac, not on a server.</p></div>
+      </form>
+      <p class="visually-hidden" role="status" data-announce></p>
+      <section class="view" id="dashboard" aria-labelledby="dashboard-view-title" tabindex="-1">
+        <h2 id="dashboard-view-title">Dashboard</h2>
+        <p class="view-intro">What your sessions did, what they used and what waits for you.</p>
+        <dl class="stats"><div><dt>Sessions</dt><dd>3</dd></div><div><dt>Waiting for you</dt><dd data-waiting>1</dd></div><div><dt>Tokens</dt><dd>142,300</dd></div><div><dt>Estimated cost</dt><dd>$0.61</dd></div></dl>
+        <h3>Tokens by session</h3>
+        <ul class="bars"><li><a href="#tides">Fix tide times after clock change</a><span class="bar" aria-hidden="true"><span style="width:100%"></span></span><span>98,400</span></li><li><a href="#july">Add a July test</a><span class="bar" aria-hidden="true"><span style="width:32%"></span></span><span>31,200</span></li><li><a href="#notes">Draft the release notes</a><span class="bar" aria-hidden="true"><span style="width:13%"></span></span><span>12,700</span></li></ul>
+        <p>Costs are estimates. A call with no known price shows as unpriced, never as free. <a href="docs/models">Models and budgets</a></p>
+      </section>
 
-    <section class="status-section shell section-space" id="status" aria-labelledby="status-title">
-      <div class="section-intro">
-        <h2 id="status-title">Before you install</h2>
-        <p>Moguri is beta software, and the phone client is alpha. These are the limits most likely to matter to you.</p>
-      </div>
-      <div class="limits">
-        <ul>
-          <li><strong>Linux and Windows are new.</strong> They have no Sandbox environment, virtual disks or Stainless browser yet. There are no builds for Intel Macs or Windows on Arm.</li>
-          <li><strong>Not signed by Apple or Microsoft.</strong> macOS asks you to allow the app the first time, and Windows warns before the installer runs.</li>
-          <li><strong>Upgrades go one way.</strong> They migrate your data, so you can't go back to an older version.</li>
-        </ul>
-        <ul>
-          <li><strong>No model included.</strong> Bring an account, an API key or a local server.</li>
-          <li><strong>Costs are estimates.</strong> Your provider's bill is the real number.</li>
-          <li><strong>One package needs a GitHub token.</strong> That's the terminal UI from npm. The SDK, Homebrew and the downloads need none.</li>
-        </ul>
-      </div>
-      <p class="limits-links"><a class="text-link" href="docs/roadmap">What's still missing <span aria-hidden="true">&rarr;</span></a><a class="text-link" href="docs/features">Everything that works today <span aria-hidden="true">&rarr;</span></a></p>
-    </section>
+      <section class="view" id="inbox" aria-labelledby="inbox-view-title" tabindex="-1">
+        <h2 id="inbox-view-title">Inbox</h2>
+        <p class="view-intro">Everything that waits for you, across projects.</p>
+        <div data-demo="allowed"><ul class="rows">
+          <li data-when="pending"><a href="#tides"><strong>Allow <code>npm test</code></strong><small>Fix tide times after clock change</small></a><span class="tag tag-warning">Approval</span></li>
+          <li data-when="allowed"><a href="#tides" data-open-panel-link="pr"><strong>Review the tide times pull request</strong><small>tidewater, checks passed</small></a><span class="tag">Pull request</span></li>
+          <li><a href="#install"><strong>Allow the install command</strong><small>Downloads</small></a><span class="tag tag-warning">Approval</span></li>
+          <li><a href="#warnings"><strong>Read before you install</strong><small>Warnings</small></a><span class="tag">Attention</span></li>
+        </ul></div>
+      </section>
 
-    <section class="follow-section" aria-labelledby="start-title">
-      <div class="shell follow-layout">
-        <img class="follow-mascot" src="assets/mascot.svg" width="120" height="120" alt="">
-        <div><h2 id="start-title">Give it a small task</h2><p>Install Moguri, connect a model and open a repository. Manual is the default, so it asks before it runs a command.</p></div>
-        <div class="follow-actions">
-          <a class="button button-primary" href="download/">Download Moguri <span aria-hidden="true">&rarr;</span></a>
-          <a class="text-link" href="developers/">Developer docs <span aria-hidden="true">&rarr;</span></a>
+      <section class="view" id="automations" aria-labelledby="automations-view-title" tabindex="-1">
+        <h2 id="automations-view-title">Automations</h2>
+        <p class="view-intro">Run a prompt, or a workflow of up to 10 steps, on a schedule. Each run starts a new session.</p>
+        <h3>Recurring</h3>
+        <div class="settings-list"><label class="setting"><span><strong>Dependency check</strong><small>Mondays at 09:00, tidewater</small></span><input type="checkbox" role="switch" checked></label><label class="setting"><span><strong>Summarize open issues</strong><small>Weekdays at 08:30, tidewater</small></span><input type="checkbox" role="switch"></label></div>
+        <h3>Waiting</h3>
+        <ul class="rows"><li><a href="#notes"><strong>CI on the pull request</strong><small>Draft the release notes</small></a><span class="tag">Waiting</span></li></ul>
+        <p>Nothing runs until you turn it on, and Moguri must be running. <a href="docs/sessions#run-recurring-automations">Automations guide</a></p>
+      </section>
+
+      <section class="view" id="capabilities" aria-labelledby="capabilities-view-title" tabindex="-1">
+        <h2 id="capabilities-view-title">Capabilities</h2>
+        <p class="view-intro">What your agents can use.</p>
+        <h3>Skills</h3>
+        <div class="settings-list"><label class="setting"><span><strong>release-notes</strong><small>Drafts notes from merged pull requests</small></span><input type="checkbox" role="switch" checked></label><label class="setting"><span><strong>test-first</strong><small>Writes a failing test before the fix</small></span><input type="checkbox" role="switch"></label></div>
+        <h3>Custom agents</h3>
+        <div class="settings-list"><label class="setting"><span><strong>@reviewer</strong><small>Tag it in a message. It works in a subsession and replies in the chat</small></span><input type="checkbox" role="switch"></label></div>
+        <h3>Tools</h3>
+        <ul><li>Files, search and shell</li><li>A browser the agent can use on a page you allow</li><li>GitHub and Linear</li><li>MCP servers, through a gateway that applies your approvals</li></ul>
+        <p><a href="docs/tools">Tools and integrations</a></p>
+      </section>
+
+      <section class="view" id="artifacts" aria-labelledby="artifacts-view-title" tabindex="-1">
+        <h2 id="artifacts-view-title">Artifacts</h2>
+        <p class="view-intro">Plans, answers, notes and reports, kept even if you delete the session that made them.</p>
+        <div class="artifact-list"><details><summary><strong>Plan: fix tide times</strong><small>Plan, from Fix tide times after clock change</small></summary><div><ol><li>Find where the UTC offset is stored.</li><li>Use the station's time zone instead.</li><li>Test a winter and a summer date.</li></ol></div></details><details><summary><strong>July test report</strong><small>Report, from Add a July test</small></summary><div><p>The July case fails on the old code and passes with the fix.</p></div></details><details><summary><strong>Tide chart, marked up</strong><small>Image, attached by you</small></summary><div><p>A screenshot with the wrong hour circled. <a href="#features">See image markup</a></p></div></details></div>
+      </section>
+
+      <section class="view" id="settings" aria-labelledby="settings-view-title" tabindex="-1">
+        <h2 id="settings-view-title">Settings</h2>
+        <div class="settings-layout">
+          <div class="settings-tabs" role="group" aria-label="Settings pages"><button type="button" data-settings-tab="general" aria-pressed="true">General</button><button type="button" data-settings-tab="models" aria-pressed="false">Models</button><button type="button" data-settings-tab="integrations" aria-pressed="false">Integrations</button><button type="button" data-settings-tab="boundaries" aria-pressed="false">Boundaries</button><button type="button" data-settings-tab="sessions" aria-pressed="false">Sessions</button><button type="button" data-settings-tab="instructions" aria-pressed="false">Instructions</button><button type="button" data-settings-tab="interface" aria-pressed="false">Interface</button><button type="button" data-settings-tab="experimental" aria-pressed="false">Experimental</button><button type="button" data-settings-tab="about" aria-pressed="false">About</button></div>
+          <div class="settings-pages"><section class="settings-list" data-settings-page="general" aria-label="General"><h3>General</h3><label class="setting"><span><strong>Your name</strong><small>Moguri greets you with it in a new session</small></span><input type="text" maxlength="80" autocomplete="off" data-name></label><label class="setting"><span><strong>Check for and download updates automatically</strong><small>You choose when to restart</small></span><input type="checkbox" role="switch" checked></label><div class="setting"><span><strong>Settings file</strong><small>Every setting you change, in one file you can copy to a new computer</small></span><code>~/.moguri/settings.json</code></div><p class="setting-links">Full reference: <a href="docs/settings/general">General</a>, <a href="docs/settings/repositories">Repositories</a>, <a href="docs/settings/project">Project</a></p></section><section class="settings-list" data-settings-page="models" aria-label="Models" hidden><h3>Models</h3><div class="setting"><span><strong>Providers</strong><small>Connect one of 13 hosted providers with your own account or key</small></span><span class="tag">Not connected</span></div><div class="setting"><span><strong>Local models</strong><small>Any OpenAI-compatible server you run</small></span><span class="tag">None</span></div><label class="setting"><span><strong>Kupo routing</strong><small>Pick a model per task from the ones you set up</small></span><input type="checkbox" role="switch"></label><p class="setting-links">Full reference: <a href="docs/settings/providers">Providers</a>, <a href="docs/settings/local-models">Local models</a>, <a href="docs/settings/kupo-routing">Kupo routing</a></p></section><section class="settings-list" data-settings-page="integrations" aria-label="Integrations" hidden><h3>Integrations</h3><label class="setting"><span><strong>Follow up on new reviews and failed CI</strong><small>Continue the session when its pull request needs work</small></span><input type="checkbox" role="switch"></label><div class="setting"><span><strong>Linear</strong><small>Issues, with your personal API key</small></span><span class="tag">Not connected</span></div><div class="setting"><span><strong>MCP gateway</strong><small>Servers whose tools go through your approvals</small></span><span class="tag">0 servers</span></div><label class="setting"><span><strong>Let paired phones reach Moguri</strong><small>Over your own tailnet, in alpha</small></span><input type="checkbox" role="switch"></label><p class="setting-links">Full reference: <a href="docs/settings/github-workflows">GitHub</a>, <a href="docs/settings/linear-workflows">Linear</a>, <a href="docs/settings/mcp-gateway">MCP gateway</a>, <a href="docs/settings/phone">Phone</a>, <a href="docs/settings/plugins">Plugins</a></p></section><section class="settings-list" data-settings-page="boundaries" aria-label="Boundaries" hidden><h3>Boundaries</h3><div class="setting"><span><strong>Guardrails</strong><small>Allow, ask or deny per tool and website. A hard deny always wins</small></span><span class="tag">Ask</span></div><div class="setting"><span><strong>Sandbox</strong><small>A SendBox VM with its own network rules. Macs only for now</small></span><span class="tag">Not set up</span></div><div class="setting"><span><strong>Remote SSH</strong><small>A machine you own, with a host key you checked</small></span><span class="tag">Not set up</span></div><label class="setting"><span><strong>Subagents</strong><small>Read-only helpers that share the session's model</small></span><input type="checkbox" role="switch"></label><p class="setting-links">Full reference: <a href="docs/settings/guardrails">Guardrails</a>, <a href="docs/settings/sandbox">Sandbox</a>, <a href="docs/settings/remote-ssh">Remote SSH</a>, <a href="docs/settings/subagents">Subagents</a></p></section><section class="settings-list" data-settings-page="sessions" aria-label="Sessions" hidden><h3>Sessions</h3><label class="setting"><span><strong>Env</strong><small>Where new sessions run</small></span><select data-control="env"><option value="local">Local</option><option value="sandbox">Sandbox</option><option value="remote">Remote host</option></select></label><label class="setting"><span><strong>Model</strong><small>What they think with</small></span><select data-control="model"><option value="hosted">Hosted</option><option value="own">Your own server</option><option value="kupo">Kupo</option></select></label><label class="setting"><span><strong>Autonomy</strong><small>What waits for you</small></span><select data-control="autonomy"><option value="manual">Manual</option><option value="guided">Guided</option><option value="autonomous">Autonomous</option><option value="autopilot">Autopilot</option></select></label><label class="setting"><span><strong>Budget</strong><small>When they stop</small></span><select data-control="budget"><option value="unlimited">Unlimited</option><option value="tokens">Token cap</option><option value="usd">Dollar cap</option></select></label><label class="setting"><span><strong>Send held prompts automatically</strong><small>The next one starts when a turn completes</small></span><input type="checkbox" role="switch" checked></label><p class="setting-links">Full reference: <a href="docs/settings/startup-defaults">Startup defaults</a>, <a href="docs/settings/budgets">Budgets</a>, <a href="docs/settings/retention">Retention</a>, <a href="docs/settings/context-compaction">Context compaction</a></p></section><section class="settings-list" data-settings-page="instructions" aria-label="Instructions" hidden><h3>Instructions</h3><div class="setting"><span><strong>User guidance</strong><small>Your standing instructions, typed here or kept in a Git repository</small></span><span class="tag">Empty</span></div><label class="setting"><span><strong>Repository memory</strong><small>A local index of your code. No hosted service</small></span><input type="checkbox" role="switch"></label><p class="setting-links">Full reference: <a href="docs/settings/user-guidance">User guidance</a>, <a href="docs/settings/skills">Skills</a>, <a href="docs/settings/repository-memory">Repository memory</a></p></section><section class="settings-list" data-settings-page="interface" aria-label="Interface" hidden><h3>Interface</h3><label class="setting"><span><strong>Theme</strong><small>Dark or light</small></span><select data-theme-mode><option value="dark">Dark</option><option value="light">Light</option></select></label><label class="setting"><span><strong>Palette</strong><small>Accent colors</small></span><select data-theme-palette><option value="moguri">Moguri</option><option value="amber">Amber</option><option value="ocean">Ocean</option><option value="orchid">Orchid</option><option value="rose">Rose</option><option value="terminal">Terminal</option></select></label><label class="setting"><span><strong>Sound when a session needs you</strong><small>For questions, approvals and failed work</small></span><input type="checkbox" role="switch" checked></label><label class="setting"><span><strong>Desktop banners</strong><small>They follow your system's Do Not Disturb</small></span><input type="checkbox" role="switch"></label><p class="setting-links">Full reference: <a href="docs/settings/appearance">Appearance</a>, <a href="docs/settings/keyboard-shortcuts">Keyboard shortcuts</a>, <a href="docs/settings/voice-dictation">Voice dictation</a>, <a href="docs/settings/notifications">Notifications</a></p></section><section class="settings-list" data-settings-page="experimental" aria-label="Experimental" hidden><h3>Experimental</h3><p>Early features to try before they are finished. No experiment ships in this version.</p><p class="setting-links">Full reference: <a href="docs/settings/experimental">Experimental</a></p></section><section class="settings-list" data-settings-page="about" aria-label="About"><h3>About</h3><div class="setting"><span><strong>Moguri</strong><small>{{STATUS}}</small></span><a class="button" href="download/">Download</a></div><div class="setting"><span><strong>License</strong><small>MIT, free to use</small></span><a href="developers/license">Read it</a></div><nav class="about-links" aria-label="Footer"><a href="download/">Download page</a><a href="docs/">Guide pages</a><a href="developers/">Developer pages</a><a href="developers/#source">Source code</a><a href="developers/security">Security</a><a href="developers/license">MIT License</a><a href="privacy">Privacy and cookies</a><a href="https://github.com/moguri-dev/moguri.synctune.it">Site source</a><a href="https://synctune.it">A Synctune project</a></nav></section></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel" id="panel-insights" aria-labelledby="insights-title" hidden>
+      <div class="panel-head"><h2 id="insights-title">Insights</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <div class="panel-body">
+      <h3>Execution</h3>
+      <dl><div><dt>Mode</dt><dd data-value="mode">Agent</dd></div><div><dt>Env</dt><dd data-value="env"></dd></div><div><dt>Model</dt><dd data-value="model"></dd></div><div><dt>Autonomy</dt><dd data-value="autonomy"></dd></div><div><dt>Budget</dt><dd data-value="budget"></dd></div></dl>
+      <p>Change these under the prompt box. <a href="#terms">What they mean</a></p>
+      <h3>Usage</h3>
+      <dl><div><dt>Questions</dt><dd data-value="questions">0</dd></div><div><dt>Model calls</dt><dd>0</dd></div><div><dt>Tokens</dt><dd>0</dd></div><div><dt>Cost</dt><dd>$0.00</dd></div></dl>
+      </div>
+    </aside>
+
+    <aside class="panel" id="panel-terminal" aria-labelledby="terminal-panel-title" hidden>
+      <div class="panel-head"><h2 id="terminal-panel-title">Terminal</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <div class="tui" role="group" aria-label="Simulated terminal UI" data-demo>
+        <p class="tui-dim">$ moguri tui --project .</p>
+        <p><b class="tui-accent">&lt;&gt; moguri</b> <span class="tui-dim">tidewater / Fix tide times after clock change</span></p>
+        <div class="tui-you"><p class="tui-accent"><b>You</b></p><p>Tide times are an hour off after the clocks change. Find out why and fix it.</p></div>
+        <p class="tui-dim">&gt; Search/query files / Completed  offsetHours</p><p class="tui-dim">&gt; Read file / Completed  src/tides.ts</p><p class="tui-dim">&gt; Edit file / Completed  src/tides.ts</p>
+        <div data-when="pending"><p class="tui-dim">Run command / Pending</p>
+          <div class="tui-box"><p><b>Approval required: run_command</b></p><p class="tui-text">Run command: npm test</p><p>Unsandboxed Local.</p><p><button type="button" data-demo-set="denied">Ctrl+D deny</button><button type="button" data-demo-set="allowed">Ctrl+Y approve</button></p></div></div>
+        <div data-when="allowed"><p class="tui-dim">&gt; Run command / Completed  npm test</p><p><b>Moguri</b></p><p>Fixed. Every station stored a fixed number of hours from UTC, so times were wrong for the part of the year the clocks are forward.</p></div>
+        <div data-when="denied"><p class="tui-dim">Run command / Denied  npm test</p><p><b>Moguri</b></p><p>The fix is in src/tides.ts, but I couldn't run the tests.</p></div>
+        <p data-when="done"><button type="button" data-demo-set="pending">Run it again</button></p>
+        <p class="tui-status">Env Local | Model demo-model<br>Autonomy level Manual | Budget Unlimited</p>
+      </div>
+      <p class="panel-note">Answer here and the phone in the Browser panel follows, because it's the same session.</p>
+    </aside>
+
+    <aside class="panel" id="panel-browser" aria-labelledby="browser-panel-title" hidden>
+      <div class="panel-head"><h2 id="browser-panel-title">Browser</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <p class="address">your-mac.your-tailnet.ts.net</p>
+      <div class="panel-body">
+        <div class="phone" role="group" aria-label="Simulated phone" data-demo>
+          <div class="phone-head"><h3>Fix tide times after clock change</h3><span class="phone-dot" role="img" aria-label="Needs approval" data-when="pending"></span><span class="phone-dot phone-done" role="img" aria-label="Completed" data-when="done"></span></div>
+          <div class="phone-screen" data-phone-view="chat" tabindex="0" role="region" aria-label="Phone chat">
+            <p class="phone-you">Tide times are an hour off after the clocks change. Find out why and fix it.</p>
+            <div class="phone-card" data-when="pending"><p class="phone-command">{{ICON:terminal}}<code>npm test</code></p><p><button type="button" data-demo-set="denied" aria-label="Deny" title="Deny">{{ICON:close}}</button><button type="button" class="phone-allow" data-demo-set="allowed" aria-label="Allow once" title="Allow once">{{ICON:check}}</button></p></div>
+            <p data-when="allowed">Fixed. Every station stored a fixed number of hours from UTC, so times were wrong for the part of the year the clocks are forward.</p>
+            <p data-when="denied">The fix is in src/tides.ts, but I couldn't run the tests.</p>
+            <p data-when="done"><button type="button" data-demo-set="pending" aria-label="Run it again" title="Run it again">{{ICON:replay}}</button></p>
+            <div data-phone-chat role="log" aria-label="Phone messages"></div>
+          </div>
+          <div class="phone-screen" data-phone-view="changes" tabindex="0" role="region" aria-label="Phone changes" hidden><p><code>src/tides.ts</code></p><pre><del>- localTime(tide, station.offsetHours)</del>
+<ins>+ localTime(tide, station.timeZone)</ins></pre></div>
+          <div class="phone-screen" data-phone-view="terminal" tabindex="0" role="region" aria-label="Phone terminal" hidden><pre>$ npm test
+<span data-when="pending">Waiting for your approval</span><span data-when="allowed">Tests passed</span><span data-when="denied">Denied. Nothing ran.</span></pre></div>
+          <form class="phone-composer"><input type="text" maxlength="300" aria-label="Message Moguri from the phone" placeholder="Message" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send from the phone">{{ICON:send}}</button></form>
+          <div class="phone-tabs" role="group" aria-label="Phone views"><button type="button" data-phone-tab="chat" aria-pressed="true" aria-label="Chat" title="Chat">{{ICON:chat}}</button><button type="button" data-phone-tab="changes" aria-pressed="false" aria-label="Changes" title="Changes">{{ICON:diff}}</button><button type="button" data-phone-tab="terminal" aria-pressed="false" aria-label="Terminal" title="Terminal">{{ICON:terminal}}</button></div>
         </div>
       </div>
-    </section>
-  </main>
+      <p class="panel-note">Allow the command here and the TUI in the Terminal panel follows.</p>
+    </aside>
 
-  {{FOOTER}}
+    <aside class="panel" id="panel-files" aria-labelledby="files-title" hidden>
+      <div class="panel-head"><h2 id="files-title">Files</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <div class="panel-body pr" data-demo="allowed">
+        <p class="panel-session">Fix tide times after clock change</p>
+        <h3>src</h3>
+        <details open><summary>{{ICON:file}}tides.ts <small>Changed</small></summary><pre>export function tideTime(tide, station) {
+  return localTime(tide, station.timeZone);
+}</pre></details>
+        <details><summary>{{ICON:file}}stations.ts</summary><pre>export const stations = [
+  { name: "North Pier", timeZone: "Europe/London" },
+  { name: "Old Harbour", timeZone: "Europe/Lisbon" },
+];</pre></details>
+        <h3>tests</h3>
+        <details><summary>{{ICON:file}}tides.test.ts <small>Changed</small></summary><pre>test("July uses summer time", () => {
+  assert.equal(tideTime(noonUtc, northPier), "13:00");
+});</pre></details>
+        <details><summary>{{ICON:file}}README.md</summary><pre># tidewater
+Tide times for small harbours.</pre></details>
+      </div>
+      <p class="panel-note">The session's own worktree, so your checkout stays as you left it.</p>
+    </aside>
+    <aside class="panel" id="panel-plan" aria-labelledby="plan-title" hidden>
+      <div class="panel-head"><h2 id="plan-title">Plan</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <div class="panel-body" data-demo="allowed">
+        <p class="panel-session">Fix tide times after clock change</p>
+        <ul class="plan"><li class="done">{{ICON:check}}Find where the offset is stored</li><li class="done">{{ICON:check}}Use each station's time zone</li><li class="done">{{ICON:check}}Add a test for July</li><li data-when="pending">{{ICON:clock}}Run the tests <small>Needs approval</small></li><li data-when="pending">{{ICON:issue}}Open a draft pull request</li><li class="done" data-when="allowed">{{ICON:check}}Run the tests</li><li class="done" data-when="allowed">{{ICON:check}}Open a draft pull request</li><li data-when="denied">{{ICON:close}}Run the tests <small>Denied</small></li></ul>
+        <p data-when="pending"><button type="button" class="button" data-demo-set="allowed">Allow once</button></p>
+      </div>
+      <p class="panel-note">The agent keeps this list up to date as it works.</p>
+    </aside>
+    <aside class="panel" id="panel-side" aria-labelledby="side-title" hidden>
+      <div class="panel-head"><h2 id="side-title">Side chat</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <div class="panel-body" data-demo="allowed">
+        <p class="panel-session">Fix tide times after clock change</p>
+        <p>Ask about the work without interrupting it.</p>
+        <div data-side-answer="cause" tabindex="-1" hidden><p class="speaker">You</p><p><strong>Why was it only wrong in summer?</strong></p><p class="speaker">Moguri</p><p>The stored offset was the winter one. It matches until the clocks go forward, then it's an hour behind.</p></div>
+        <div data-side-answer="others" tabindex="-1" hidden><p class="speaker">You</p><p><strong>Does anything else use the offset?</strong></p><p class="speaker">Moguri</p><p>No. <code>src/tides.ts</code> was the only file that read <code>offsetHours</code>.</p></div>
+        <div class="side-questions"><button type="button" class="button" data-side="cause">Why was it only wrong in summer?</button><button type="button" class="button" data-side="others">Does anything else use the offset?</button></div>
+      </div>
+      <p class="panel-note">Always read-only. It can't edit files or run commands.</p>
+    </aside>
+    <aside class="panel" id="panel-work" aria-labelledby="work-title" hidden>
+      <div class="panel-head"><h2 id="work-title">Work item</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <div class="panel-body" data-demo="allowed">
+        <article data-issue-detail="tides"><h3>Tide times are an hour off in summer</h3><p><span class="tag">Bug</span> <span class="tag" data-issue-phase>In progress</span></p><p>Reported for North Pier. Times are right in winter and an hour behind from spring.</p><h4>Linked</h4><ul class="plan"><li>{{ICON:chat}}<a href="#tides">Fix tide times after clock change</a></li><li data-when="allowed">{{ICON:pr}}<button type="button" class="text-button" data-open-panel="pr" hidden>Use each station's time zone for tide times</button></li></ul></article>
+        <article data-issue-detail="moon" hidden><h3>Show moon phases next to the tides</h3><p><span class="tag">Feature</span> <span class="tag">Planned</span></p><p>Show the moon phase for the day, because it explains the size of the tide.</p><p>No session is linked yet. In the app, <strong>From work item</strong> starts one with this as its task.</p></article>
+        <article data-issue-detail="cache" hidden><h3>Keep the station list offline</h3><p><span class="tag">Misc</span> <span class="tag">Backlog</span></p><p>The list rarely changes, so save it and refresh it once a day.</p><p>No session is linked yet.</p></article>
+      </div>
+      <p class="panel-note">Issues are local to the project. GitHub issues can be linked too.</p>
+    </aside>
+    <aside class="panel" id="panel-pr" aria-labelledby="pr-panel-title" hidden>
+      <div class="panel-head"><h2 id="pr-panel-title">Code change</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
+      <div class="panel-body pr" data-demo="allowed" data-pr="draft">
+        <div data-when="pending"><p>No pull request yet. The session is waiting for permission to run <code>npm test</code>.</p><p><button type="button" class="button" data-demo-set="allowed">Allow once</button></p></div>
+        <p data-when="denied">No pull request. The tests didn't run.</p>
+        <div data-when="allowed">
+          <h3>Use each station's time zone for tide times</h3>
+          <p><span class="tag" data-pr-state>Draft</span> <code>fix/tide-times</code> into <code>main</code></p>
+          <details open><summary>Description</summary><p>Tide times were an hour off while the clocks were forward, because each station stored a fixed offset from UTC. They now use the station's time zone.</p></details>
+          <details open><summary>Diff <small>src/tides.ts, 1 of 2 files</small></summary><pre><del>- localTime(tide, station.offsetHours)</del>
+<ins>+ localTime(tide, station.timeZone)</ins></pre></details>
+          <details open><summary>Checks <small>3 passed</small></summary><ul class="checks"><li>{{ICON:check}}Tests</li><li>{{ICON:check}}Types</li><li>{{ICON:check}}Lint</li></ul></details>
+          <details><summary>Reviews <small>1 comment</small></summary><p><strong>@reviewer</strong>: The July test covers the bug. Good to merge.</p></details>
+          <p><button type="button" class="button button-primary" data-pr-next>Mark ready for review</button></p>
+          <p role="status" data-pr-note></p>
+        </div>
+      </div>
+      <p class="panel-note">It stays linked to the session, and merging is always your call.</p>
+    </aside>
+
+    <div class="rail" role="group" aria-label="Panels" hidden><button type="button" data-panel-toggle="terminal" aria-controls="panel-terminal" aria-expanded="false" title="Terminal">{{ICON:terminal}}<span>Terminal</span></button><button type="button" data-panel-toggle="browser" aria-controls="panel-browser" aria-expanded="false" title="Browser">{{ICON:browser}}<span>Browser</span></button><button type="button" data-panel-toggle="insights" aria-controls="panel-insights" aria-expanded="false" title="Insights">{{ICON:chart}}<span>Insights</span></button><button type="button" data-panel-toggle="pr" aria-controls="panel-pr" aria-expanded="false" title="Code change">{{ICON:pr}}<span>Code change</span></button><button type="button" data-panel-toggle="files" aria-controls="panel-files" aria-expanded="false" title="Files">{{ICON:folder}}<span>Files</span></button><button type="button" data-panel-toggle="plan" aria-controls="panel-plan" aria-expanded="false" title="Plan">{{ICON:plan}}<span>Plan</span></button><button type="button" data-panel-toggle="side" aria-controls="panel-side" aria-expanded="false" title="Side chat">{{ICON:chat}}<span>Side chat</span></button><button type="button" data-panel-toggle="work" aria-controls="panel-work" aria-expanded="false" title="Work item">{{ICON:issue}}<span>Work item</span></button></div>
+
+  </div>
+  <template id="unknown-turn">
+    <section class="turn asked" tabindex="-1">
+      <div class="ask"><p class="speaker">You</p><h2></h2></div>
+      <div class="answer"><p class="speaker">Moguri</p><p>I don't have an answer for that. Pick a question below, or look in the <a href="docs/">user guide</a>.</p></div>
+    </section>
+  </template>
 </body>
 </html>
