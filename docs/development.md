@@ -9,6 +9,8 @@ checks. Marked is a build-time dev dependency that renders Markdown.
 | Path | What it is |
 | --- | --- |
 | `index.html`, `download/index.html`, `docs/index.html`, `developers/index.html`, `404.html` | Page templates with `{{MARKERS}}` for the shared header, footer, sidebar, cards and screenshots |
+| `release.js` | Asks GitHub for the latest release and updates the version numbers and download links on the page |
+| `session.js` | The homepage session: opening sessions, matching typed questions, the panels and the simulations |
 | `docs/usage/*.md` | Task guides written for this website (Getting started, sessions, models, execution, tools, CLI, troubleshooting, SDK quickstart) |
 | `docs/layout.html` | The page shell for every Markdown page |
 | `vendor/moguri/` | Moguri's own documents, synced unchanged. Never edit these by hand |
@@ -68,7 +70,7 @@ page's release assets and install commands, the Markdown renderer, release and
 package rendering, and the integrity of `vendor/moguri/` against `SOURCE.json`.
 
 `npm run test:browser` starts its own loopback preview on port 4187. It checks
-keyboard navigation, the session controls, the interface tabs, the docs sidebars, layouts from 320px
+keyboard navigation, the homepage sessions, panels and session controls, the docs sidebars, layouts from 320px
 to 2560px without overflow or overlapping controls, no-JavaScript fallbacks,
 reduced motion, screenshots, HTTP errors, and axe WCAG 2.2 AA rules on every
 page. It needs Playwright's headless Chromium once:
@@ -148,6 +150,12 @@ GitHub, add it at the top of `releases`, or update the package's `version` and
 }
 ```
 
+`release.js` also asks GitHub for the latest stable release of each repository when
+a page opens, so a new release shows up without a deploy. `data/releases.json` is
+what visitors see if GitHub can't be reached, a file is missing or JavaScript is
+off, so keep it reasonably current. Wrap a new version number with
+`releaseNumber` and put its links inside `data-release-links`.
+
 Use the date GitHub shows for the published release (UTC) and skip draft
 releases. For a desktop release, also sync the docs from that release's commit
 or a later `main`, then run `npm test` and `npm run check:links`. The build
@@ -158,11 +166,53 @@ package's version with `{{PACKAGE:@moguri-dev/tui}}`, so install commands never
 hard-code one. With an empty `releases` array, the download page shows "No
 public release yet" instead of download links.
 
-## Homepage copy
+## Homepage
+
+The homepage is a Moguri session that fills the window. Each sidebar entry is a
+session, and each session holds one or more questions with prepared answers.
+No model runs, and nothing a visitor types leaves the page. The page doesn't
+explain that it is a mock-up; the privacy page covers what happens to questions.
+
+- A question is a `<section class="turn">` in `index.html`. `data-session` names
+  its session and `data-words` lists the words that match a typed question. The
+  first turn of a session opens it, so its `id` must match the sidebar link.
+- The Terminal and Browser panels simulate the TUI and the phone client. They
+  show one session, so an approval answered in one settles in the other. The
+  phone simulation shows the planned layout: symbols for navigation and the
+  prompt at the bottom. The screenshots next to it are real captures.
+- The `tidewater` folder is a sample project: a session, its subsession, a
+  waiting session and a mock pull request in the Code change panel. The approval
+  is the one in the TUI and phone simulations. All its data is made up.
+- Dashboard, Inbox, Automations, Capabilities, Artifacts and Settings are
+  `<section class="view">` elements that replace the conversation. A sidebar link
+  opens one through `data-open-view`, and its `id` is its address.
+- Settings lists the app's nine pages with a few options each and links to the
+  full reference. Name, theme, palette and the session controls work until the
+  page closes. Labels must match `docs/settings/`.
+- The session list has the app's tabs: Sessions, Archived and Issues. A folder's
+  `data-list` puts it in Archived or Issues. Search, status filters, order and
+  saved filters work on whatever the open tab and profile show, and last until
+  the page closes. A session's status comes from the text next to its name.
+- The rail has the app's eight panels in the app's order. Files, Plan, Side chat,
+  Work item and Code change describe the `tidewater` session and follow its approval.
+- The bar at the bottom of the sidebar holds the profile menu, plan usage, Ask
+  Moguri and Settings. A folder's `data-profiles` lists the profiles that show it.
+  The User guide and Developers sessions are in `scripts/guides.mjs`, and their
+  section lists come from the guides at build time.
+- Site links such as Security and Privacy are in Settings, under About.
+- Composer icons open menus. A `data-choice="control:value"` option, the radio
+  buttons in the answer, Settings and Insights always show the same value. Icons
+  are in `iconPaths` in `scripts/site.mjs`.
+- Without JavaScript, every question and answer is visible and the simulations,
+  app pages and prompt are hidden.
+
+### Homepage copy
 
 The homepage, the download page and their metadata don't name other coding
 agents. Describe what Moguri does and link to the provider and harness lists in
-the docs, which name the integrations people need to set up. The session
+the docs, which name the integrations people need to set up. The only
+exceptions are the model menu, which must match `docs/settings/providers.md`,
+and the accounts in plan usage. The session
 controls section must match `docs/usage/execution.md`.
 
 ## Writing guides
@@ -203,8 +253,10 @@ works on the custom domain at any URL depth.
 
 ## Artwork
 
-The mascot, wordmark, icons, social card, colors and typefaces come from
-Synctune's approved Moguri branding and are copied without modification.
+The mascot, wordmark, icons, social card and typefaces come from Synctune's
+approved Moguri branding and are copied without modification. CSS shows the
+wordmark in white. The site uses the desktop app's default dark colors.
 Typography: Outfit for headings, Work Sans for body text and Geist Mono for
 small technical labels. Fonts are self-hosted; keep the SIL Open Font License
-notices in `assets/fonts/licenses/`. Every product image is a real capture.
+notices in `assets/fonts/licenses/`. Every product image is a real capture. The interface symbols
+are drawn in `scripts/site.mjs`.
