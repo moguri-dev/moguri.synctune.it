@@ -235,7 +235,9 @@ The Website workflow (`.github/workflows/site.yml`) runs on pull requests,
 pushes to `main` and manual runs. Draft PRs run `npm test`. Ready PRs and `main`
 also run the browser checks. Runs on `main` deploy the tested `dist/` artifact
 to GitHub Pages. PRs never deploy, and a manual run deploys only from `main`.
-External actions are pinned to full commit SHAs.
+Changes that touch only Markdown skip the workflow, except pushes to `main` that
+change the published docs in `docs/usage/` or `vendor/`. External actions are
+pinned to full commit SHAs.
 
 GitHub Pages isn't enabled yet. Before the first deployment, a repository
 admin must:
