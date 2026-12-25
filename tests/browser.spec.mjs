@@ -531,7 +531,9 @@ test("the download page offers the latest release and is honest about first laun
   for (const [system, file] of [["macOS", "macos-arm64.dmg"], ["Linux", "linux-x64.deb"], ["Windows", "windows-x64.exe"]]) {
     await expect(page.getByRole("link", { name: `Download for ${system}` })).toHaveAttribute("href", `https://github.com/${releases.repository}/releases/download/v${latest.version}/Moguri-${latest.version}-${file}`);
   }
-  await expect(page.getByText("brew install --cask mbianchidev/tap/moguri", { exact: true })).toBeVisible();
+  for (const name of ["Install on macOS", "Install on Linux"]) {
+    await expect(page.getByRole("region", { name }).getByText("brew install --cask mbianchidev/tap/moguri", { exact: true })).toBeVisible();
+  }
   await expect(page.getByText("shasum -a 256 --check --ignore-missing SHA256SUMS")).toBeVisible();
   await expect(page.getByRole("link", { name: "Apple's guidance for opening apps that aren't notarized" })).toHaveAttribute("href", "https://support.apple.com/en-us/102445");
   for (const name of ["Install on Linux", "Install on Windows", "Install on macOS"]) {
