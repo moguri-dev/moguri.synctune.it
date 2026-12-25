@@ -218,6 +218,25 @@ Closing or quitting the desktop app saves unsent drafts and open queued-prompt e
 
 Continue asks the agent to check where it left off first, then runs the waiting prompts. Nothing the agent already did is repeated, and approvals, budgets, and autonomy are unchanged. Choose whether to ask or continue automatically under **Settings / Sessions / Confirmations / Interrupted chats after a restart**.
 
+## Skim the Inbox
+
+**Inbox** lists what waits for you across projects. Unread entries are on top: questions, approvals, possible questions, failures, pull requests ready to merge, reviews, then updates. **Question** means the agent asked explicitly. **Possible question** means only its wording suggests that it waits for an answer.
+
+Open an entry to read the agent's last message beside the list. It moves to **Read**. Reply, answer, or approve there, and the next unread entry opens. The reply is the chat's own draft, so unsent text is kept.
+
+| Key | Action |
+|---|---|
+| J / K | Next or previous unread entry |
+| R | Write a reply; Enter sends it |
+| S | Snooze |
+| U | Mark read or unread |
+
+Snooze hides an entry for 1, 6 or 20 hours, until next Monday at 9:00, indefinitely, or until a time you pick. It waits under **Snoozed** and comes back as unread. Something new in the same chat still appears.
+
+**Ready to merge** opens the pull request in the chat's Code change panel. Inbox never merges. Reading, snoozing, or deleting an entry never answers a question, approves a tool, or stops work.
+
+In the terminal UI, use `/inbox` and `/inbox snooze ID 1h`.
+
 ## Answer questions
 
 A real question shows its exact choices or a freeform answer field. A Guided recommendation is advice from the current solver, not an accepted answer.
