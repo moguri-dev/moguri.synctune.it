@@ -235,6 +235,12 @@ Snooze hides an entry for 1, 6 or 20 hours, until next Monday at 9:00, indefinit
 
 **Ready to merge** opens the pull request in the chat's Code change panel. Inbox never merges. Reading, snoozing, or deleting an entry never answers a question, approves a tool, or stops work.
 
+### Check drafts and send later
+
+The **Drafts** tab lists text you wrote in any chat and did not send. Open one to check or edit it, then choose **Send**, **Send later**, or **Discard**. Discard can be undone.
+
+**Send later** offers 1 hour, 6 hours, tomorrow or next Monday at 9:00, or a time you pick. It is also beside the reply button. The **Scheduled** tab lists what waits. Send it now, change its time, or take it back to drafts. Moguri must be running at that time; an overdue message is sent once after it restarts.
+
 In the terminal UI, use `/inbox` and `/inbox snooze ID 1h`.
 
 ## Answer questions
