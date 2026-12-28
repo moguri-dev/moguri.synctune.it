@@ -1,6 +1,7 @@
 {
   "repository": "moguri-dev/moguri",
   "releases": [
+    { "version": "0.36.12", "date": "2026-12-28", "prerelease": false },
     { "version": "0.36.11", "date": "2026-12-28", "prerelease": false },
     { "version": "0.36.10", "date": "2026-12-27", "prerelease": false },
     { "version": "0.36.9", "date": "2026-12-27", "prerelease": false },
@@ -29,7 +30,7 @@
     { "version": "0.32.0-beta.2", "date": "2026-11-26", "prerelease": true }
   ],
   "packages": [
-    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.36.11", "date": "2026-12-27", "prerelease": false },
-    { "name": "@moguri-dev/sdk", "repository": "moguri-dev/moguri-sdk", "version": "0.36.22", "date": "2026-12-28", "prerelease": false }
+    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.36.12", "date": "2026-12-28", "prerelease": false },
+    { "name": "@moguri-dev/sdk", "repository": "moguri-dev/moguri-sdk", "version": "0.36.26", "date": "2026-12-28", "prerelease": false }
   ]
 }
