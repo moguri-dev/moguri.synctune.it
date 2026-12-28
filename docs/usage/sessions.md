@@ -255,6 +255,8 @@ Open an entry to read the agent's last message beside the list. It moves to **Re
 
 Snooze hides an entry for 1, 6 or 20 hours, until next Monday at 9:00, indefinitely, or until a time you pick. It waits under **Snoozed** and comes back as unread. Something new in the same chat still appears.
 
+A code review that finished, failed, or was interrupted appears too, also for a pull request without a chat. **Open the review** shows its result and notes. Opening the chat alone doesn't mark it read.
+
 **Ready to merge** opens the pull request in the chat's Code change panel. Inbox never merges. Reading, snoozing, or deleting an entry never answers a question, approves a tool, or stops work.
 
 ### Check drafts and send later
