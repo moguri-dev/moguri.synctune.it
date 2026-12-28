@@ -63,6 +63,20 @@ GitHub writes, reviews, releases, rebases, and merges keep their separate source
 
 Agents also get typed GitHub tools. `github_read` reads tags, the latest or a tagged release, check annotations, file contents, repository settings, rulesets, and branch rules. `github_write` covers comments, review replies, resolving threads, releases, and repository settings in the project's own repository, each behind a review. It opens draft pull requests only; merging, approving, and deleting stay with you.
 
+## Review a change with notes and a review agent
+
+In a Local project chat, **Code change** has a **Review** section. Hover a line and choose **Add a note on this line**, then **Send open notes to the agent** when you are ready. Nothing sends a note by itself. With a linked pull request, notes can also come from its failed checks and review threads.
+
+**Review this change** asks a separate model to review it. You first see what is sent, the model, the number of requests and the estimated cost; nothing runs before **Start review**. The review agent sees only the change, its files, the work item and the repository's rules, never the chat. Its findings become notes. They are advice, not an approval.
+
+Choose the model under **Settings / Models / Providers / Review agent**. There is no default, and agent harnesses and Kupo can't be used.
+
+### Review a pull request without a chat
+
+Select a pull request in Kanban's **GitHub PRs** or in **Dashboard / My work** and choose **Review without a chat**. **Reviewed pull requests** in Kanban keeps the result after the pull request is closed. You can send the notes to a chat, at most 50 at a time.
+
+In the terminal UI, use `/review-notes run`, or `/review-notes pr PROJECT NUMBER` for a pull request. `moguri review` does the same from the command line. Moguri doesn't post notes to GitHub.
+
 ## Watch PR CI
 
 In **Code change / Actions**, choose the actual PR and Review exact CI watch. The review binds its account, project/worktree root, and current head.

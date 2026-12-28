@@ -218,6 +218,28 @@ Closing or quitting the desktop app saves unsent drafts and open queued-prompt e
 
 Continue asks the agent to check where it left off first, then runs the waiting prompts. Nothing the agent already did is repeated, and approvals, budgets, and autonomy are unchanged. Choose whether to ask or continue automatically under **Settings / Sessions / Confirmations / Interrupted chats after a restart**.
 
+## Continue after a usage limit
+
+When a subscription limit stops an agent's turn, the chat shows **Stopped at the usage limit**.
+
+- **Continue automatically at HH:MM** continues that chat when the limit resets. It starts on; change the default under **Settings / Confirmations / Continue a chat when its usage limit resets**.
+- **Continue all at reset** turns it on for every chat a limit stopped.
+- **Continue on another account or model** lists what else the chat can run on. Nothing is switched for you.
+- **New work at reset:** schedule a prompt in a blocked chat and choose **When the usage limit resets** as its time.
+
+Moguri must be running at the reset time. A limit without a reset time, a spend or credit limit, and a turn whose tool effects are unconfirmed always wait for you. GitHub Copilot and ChatGPT report no reset time, so they offer none of this.
+
+## Follow Claude Code sessions started outside Moguri
+
+Moguri can list the Claude Code sessions you run in a terminal, answer their permission requests, send them notes, and take one over. It is off by default.
+
+1. Turn on **Settings / Models / Providers / Claude Code sessions outside Moguri**. Sessions appear in the sidebar under **External sessions**.
+2. For live activity, approvals and notes, choose **Review and install the hook…**. It shows the exact change to your Claude Code settings before anything is written.
+
+A permission request shows the tool with **Allow this call** and **Deny**, in the session and at the top of the Inbox. Only you answer it. If you don't, Claude Code asks in its own terminal after 25 seconds. **Queue note** leaves a note Claude reads when it next stops or takes a prompt. **Take over** starts a new Moguri chat from a copy of the conversation; the original keeps its history.
+
+Moguri doesn't own these sessions, so its budgets and approval rules don't apply to them. Turning the switch off removes the hook first. In the terminal UI, use `/external`.
+
 ## Skim the Inbox
 
 **Inbox** lists what waits for you across projects. Unread entries are on top: questions, approvals, possible questions, failures, pull requests ready to merge, reviews, then updates. **Question** means the agent asked explicitly. **Possible question** means only its wording suggests that it waits for an answer.
@@ -328,7 +350,7 @@ Taggable `@` personas also run as linked subsessions. They start off; enable one
 
 The Plan view shows a checklist explicitly supplied by the owning model. Checkmarks and estimates do not prove completion. A workspace plan file is a separate reviewed document.
 
-Artifacts retain plans, decisions, answers, notes, and reports independently of the original session. They preserve source and edit history without becoming instructions or permissions.
+Artifacts retain plans, decisions, answers, notes, and reports. One saved from a chat is deleted with that chat; one made without a chat stays until you delete it. Artifacts preserve source and edit history without becoming instructions or permissions.
 
 An example `document.json`:
 
@@ -356,7 +378,7 @@ Hiding Terminal does not close its shell. Use Close terminal to stop the owned c
 
 ## Archive, delete, and recover
 
-Archive preserves the conversation and drafts, stops selected owned work, and holds pending prompts. Delete removes session data but preserves external PRs, repositories, worktrees, ordinary independent artifacts, and accounting.
+Archive preserves the conversation and drafts, stops selected owned work, and holds pending prompts. Delete removes session data but preserves external PRs, repositories, worktrees, artifacts made without a chat, and accounting. The artifacts the session saved (notes, plans and kept answers) are deleted with it, so export what you want to keep first.
 
 Permanent deletion also removes candidates and generated proposals originating from that session. Child-tree actions require the configured cascade or detach choice. Unknown effects block deletion until inspection.
 

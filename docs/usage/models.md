@@ -15,7 +15,9 @@ moguri models catalogue
 moguri slash '/model MODEL_ID' --session SESSION_ID
 ```
 
-In the TUI, Ctrl+M opens the picker. Login does not automatically choose a model. A failed provider or stale selection does not silently switch to another source.
+The picker groups models by provider. A model that two providers offer is listed under each, so you choose the model and the provider together. Star a model to keep it in the **Starred** group on top. The latest version of each family comes first; older ones are under **More models**, and a search finds them all.
+
+In the TUI, Ctrl+M opens the picker and Ctrl+T stars a model. Login does not automatically choose a model. A failed provider or stale selection does not silently switch to another source.
 
 ## Use an agent harness
 
@@ -29,6 +31,18 @@ An agent harness runs a coding agent you already installed inside a Moguri chat,
 | Gemini CLI Agent | Your Gemini CLI (`gemini --acp`) over ACP. |
 
 Harnesses are off by default. Turn one on under **Settings / Models / Providers**, then refresh models and pick it in the Model control. Moguri never installs a harness or reads its credentials. Each tool call the agent asks for needs a Moguri approval, and anything it runs without asking is checked against your policy afterwards. Harnesses run Local only, with the Unlimited budget and no Kupo roles. See [Agent harnesses](../../vendor/moguri/docs/settings/providers.md#agent-harnesses).
+
+### Claude Code models, updates and Ultracode
+
+The Claude Agent models are the ones your installed Claude Code reports, with exact versions. If the version a chat uses is no longer offered, the chat says so and waits for you to choose another.
+
+**Settings / Models / Providers** shows the installed and the newest Claude Code version. **Update Claude Code** runs your own install's update command, shown beside the button. Close your Claude Code sessions first. **Update Claude Code automatically** is off by default and runs only while no Claude session is running. In the terminal, use `/models claude` or `moguri models claude`.
+
+**Ultracode** is a switch in the Model menu of a Claude Agent chat. `/ultracode on` and `/ultracode off` do the same.
+
+### Use several accounts of one agent
+
+**Settings / Models / Providers / Agent accounts** keeps up to 8 Claude or Codex accounts, each with its own usage. **Add account** creates an empty folder and shows the sign-in command to run in your own terminal. **Use this account** applies to new turns; a running turn keeps its account. Moguri never reads an account's credentials. In the terminal, use `/usage accounts`.
 
 ### See what is left of your plans
 
@@ -159,6 +173,8 @@ moguri session kupo-mode performance --session SESSION_ID
 Balanced is the default automatic mode. Savings and Performance require the appropriate reviewed model evaluation and reference-price evidence. They do not infer quality classes from a model name or treat hosted access as free usage.
 
 Review those sources in **Settings / Kupo routing / [Add model scores and prices](../../vendor/moguri/docs/settings/kupo-routing.md#add-model-scores-and-prices)**. Narrow the approved pool or hosted task-data consent there when needed.
+
+When two or more enabled providers offer the same model, **Settings / Kupo routing / Model and provider** sets which one Kupo uses.
 
 Existing explicit Single or Compound policies are not silently converted into automatic mode. Their classifier, pool, source reviews, and transport limits remain separate.
 
