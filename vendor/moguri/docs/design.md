@@ -66,6 +66,11 @@ Conversation Markdown is rendered without raw HTML, automatic remote images or
 implicit external navigation. Long transcripts progressively reveal older
 messages. The transcript follows its latest output until the reader scrolls up;
 content growth or a window resize alone never stops following.
+Two round buttons sit over the transcript, centered, and only while they have
+somewhere to go. **Go to first prompt**, at the top, shows the whole history
+and moves to its start. **Go to latest message**, at the bottom, shows once the
+reader has left the end, and reads **New messages** when something arrived
+since; it moves to the end and follows again.
 Code stays selectable and horizontally scrollable.
 Fenced code uses a quiet language caption with a stable exact-copy action
 outside its keyboard-scrollable source. Inline code stays ordinary text.
@@ -129,7 +134,7 @@ Every Settings page follows one anatomy so pages read alike:
 | Disclosures | In Settings, every `details` is a bordered row: its label on the left and a visible Show/Hide pill on the right; the opened content sits inside the same card. Elsewhere disclosures use one rotating chevron, and rows with their own chevron or folder icon opt out. |
 | Local paths | Every setting that needs a file or folder on this Mac uses `PathField`: a text field that accepts an absolute path or one starting with `~/`, plus a **Choose…** button for the native picker. Both ways always work; the typed value is kept exactly apart from `~` and surrounding quotes. |
 | Field information | A field's information button sits right after the field title on its first line, not at the end of a full-width control. |
-| Dropdowns | Every single-choice dropdown with more than 7 selectable options, anywhere in the app, opens a themed list with a search field instead of the native menu (`SelectSearch`). The count decides; there is no per-dropdown opt-in. Each query word must appear in the option text (case- and accent-insensitive). Arrow keys, Page Up/Down, Enter, Escape and type-to-search work from the closed control; the native select keeps its value and change events. |
+| Dropdowns | Every single-choice dropdown with more than 7 selectable options, anywhere in the app, opens a themed list with a search field instead of the native menu (`SelectSearch`). The count decides; there is no per-dropdown opt-in. Each query word must appear in the option text (case- and accent-insensitive); a model option also matches when the shared model search finds its model by ID, provider or AI lab. Arrow keys, Page Up/Down, Enter, Escape and type-to-search work from the closed control; the native select keeps its value and change events. |
 | Copy | One sentence per page intro and per helper; info popovers at most two short sentences; warnings only for real risk. Internal implementation detail lives in [the Settings reference](settings/README.md), not on screen. |
 | Switches | Choices that save immediately are switches with 12px row rhythm; review or consent acknowledgements stay checkboxes. |
 | Tables | Left-aligned, muted 11px headers, row dividers, no outer border. |

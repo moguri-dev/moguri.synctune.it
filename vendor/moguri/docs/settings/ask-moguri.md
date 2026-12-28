@@ -20,7 +20,7 @@ warn in one direction only: turning a safeguard back on, or clearing the value, 
 | General | Check for and download updates automatically; Enable metadata-only OTLP export; OTLP collector origin; OTLP trace sampling ratio; OTLP encoding; OTLP credential header names; Also send diagnostic logs; Add GenAI semantic conventions |
 | Repositories | Automatically remove projects whose folder is gone |
 | Project | Default project workspace; Installer when session work is done; Installer command; GitHub read access; Read-only folders; Denied folders; Remote workspace path; Play button script; Cleanup script; Project instruction override; Porto executable; Fix broken CI; Automatic conflict resolution; Project Documentation style; Project When solving merge conflicts; Project When fixing CI; Project When planning a feature; Project When debugging; Project startup control overrides; Project SendBox configuration (null inherits global); Project scripts; Reviewed project MCP servers; Import open issues and keep linked cards updated; Linked-PR GitHub read access; Repository script trust |
-| Providers | Enable Claude Agent; Claude Code executable; Enable Codex Agent; Codex executable; Enable Antigravity Agent; Antigravity CLI executable; Enable Gemini CLI Agent; Gemini CLI executable |
+| Providers | Enable Claude Agent; Claude Code executable; Enable Codex Agent; Codex executable; Enable Antigravity Agent; Antigravity CLI executable; Enable Gemini CLI Agent; Gemini CLI executable; Update Claude Code automatically |
 | Local models | Local model endpoints |
 | Kupo routing | Allow hosted or network routing data; Enable Critique; Enable Council; Council size; Advanced automatic routing policy; Complete compound routing policy |
 | Decision providers | Decision provider policy |
@@ -74,9 +74,9 @@ A group title. Its settings have their own addresses.
 | General | You; Profiles; Application; OpenTelemetry export |
 | Repositories | Clone from URLs; Workspace folders; After adding |
 | Project | User guidance overrides; Repository; New-session defaults; Folder access; Sandbox; Remote SSH workspace; Scripts; Run and cleanup; Preview port and Porto; Repository instructions and MCP; Project Kanban; Optional Linear team; Tour prompt for this repository; Isolated worktrees |
-| Providers | Agent harnesses; Local models; Chat names |
+| Providers | Agent harnesses; Agent accounts; Local models; Chat names; Review agent; Claude Code sessions outside Moguri |
 | Local models | Endpoint credentials |
-| Kupo routing | Automatic context compaction; Complete policy; Decision model; Preferences; Workflows |
+| Kupo routing | Automatic context compaction; Complete policy; Decision model; Model and provider; Preferences; Workflows |
 | GitHub | After each request; Git pushes; Branch names; Pull request automation; PR tour |
 | MCP gateway | Servers; Remote MCP access |
 | Guardrails | Allowed execution environments |
@@ -182,6 +182,7 @@ Needs a review in Settings of exactly what will change before it is saved.
 | Section | Settings |
 | --- | --- |
 | Project | Remote name; New remote URL; Change remote URL |
+| Providers | Watch Claude Code sessions started outside Moguri |
 | Kupo routing | Model profile JSON; Lineage draft model; Lineage critic model; Reviewed draft lineage; Reviewed critic lineage; Lineage source kind; Lineage source URL; Lineage source text; Lineage review expiry; Lineage review limitations; Reviewed exact lineage source; Independent model pair |
 | MCP gateway | Allow Remote MCP access forwarding; Confirm exact Remote MCP review |
 | Marketplace | Installed capabilities |

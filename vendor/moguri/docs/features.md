@@ -35,6 +35,9 @@ made in a terminal is picked up automatically when you return to Moguri. A
 Claude Agent chat is named on its first turn by the model it runs, its commands
 appear read-only in the Agent terminal, its token and USD estimates feed
 analytics, and a steer stops the turn and resumes with your message first.
+Its [models are the ones your Claude Code reports](setup.md#claude-agent), with exact
+versions. **Settings / Providers** says when Claude Code is outdated and runs its own
+update when you press the button, or by itself if you turn that on.
 A prompt like "work on" a GitHub, Linear or Jira item link links that item to
 the chat's Work item panel (Moguri asks when it is unsure). If a saved default
 model is retired, new chats use your latest chat's model and offer to make it
@@ -157,7 +160,16 @@ its explicit inspection/preparation gate instead of automatic root substitution.
 Closing or quitting the desktop app saves unsent drafts and open queued-prompt
 edits first. Chats a quit, restart or crash interrupted can be
 [continued](architecture/interrupted-sessions.md) one by one, all at once,
-or automatically after every restart.
+or automatically after every restart. [Review notes](setup.md#review-notes-and-the-review-agent) on the lines of a
+change reach the agent only when you send them, and an independent review agent
+that sees only the change and the work item can add its findings.
+[A pull request without a chat](setup.md#reviews-of-a-pull-request-without-a-chat) can be
+reviewed from the board or My Work too.
+[Claude Code sessions started outside Moguri](setup.md#claude-code-sessions-started-outside-moguri)
+can be listed, answered, steered and taken over. A chat a subscription limit stopped can
+[continue by itself when the limit resets](setup.md#chats-stopped-at-a-usage-limit). A profile can keep
+[several accounts of one agent](setup.md#several-accounts-of-one-agent), each with its own usage; at a
+limit the chat lists the other accounts and models, and you pick.
 
 A chat can wait for a pull request's or commit's checks, a workflow run, a
 release or a time. Moguri does the waiting, also across a restart, and resumes
@@ -367,8 +379,12 @@ A linked pull request opens as a full view: an editable description with reviewe
 agent **Tour**, review activity, GitHub Actions checks that open their workflow runs, and commits. Its Draft / Ready control works for
 you and for the agent ([D64](architecture/decisions.md#d64-pull-request-view-draft-state-and-guided-tours)).
 Diff lines take inline review comments that post to GitHub and show under Reviews. A session's pull requests stay linked once
-associated; switch between them with the PR tabs, and the sidebar mark is green, grey or purple for all of them together
-([D65](architecture/decisions.md#d65-inline-review-comments-fixed-pr-associations-and-one-session-pr-mark)).
+associated; switch between them with the PR tabs, and one sidebar mark covers all of them: open, draft, merged or closed, each with its own icon, a warning when the
+last read failed and a small CI icon (passing, failing or pending) when checks were read
+([D65](architecture/decisions.md#d65-inline-review-comments-fixed-pr-associations-and-one-session-pr-mark),
+[D98](architecture/decisions.md#d98-pull-request-marks-say-what-github-last-reported-and-the-pr-view-reads-only-when-needed)).
+The view keeps its last read and asks GitHub again only when that read is older than two minutes, on **Refresh**, after a change
+you make there or when new commits are observed.
 Its header merges the PR, deletes the merged remote branch on request and opens a revert pull request, each after a review
 ([D71](architecture/decisions.md#d71-merge-delete-the-merged-branch-and-revert-from-the-pr-view)).
 **Delete branch** appears only while that branch still exists on GitHub, so a branch GitHub already removed on merge offers nothing
@@ -633,7 +649,8 @@ status, time, tokens and USD with group totals, and a reviewed **Stop group**
 stops every chat in it, reporting each outcome (D84). Permanent session deletion also deletes its
 originating candidates and generation proposals; archiving alone preserves them.
 Fresh verification of an exact linked PR's merge also cleans up its candidates.
-Ordinary artifacts, applied code, worktrees and external PRs survive. See
+Every artifact the session saved is deleted with it: notes, plans and kept answers.
+Artifacts made without a chat, applied code, worktrees and external PRs survive. See
 [candidate retention](architecture/candidate-cleanup.md). A terminal is an explicit Local or pinned SSH
 user console, not an agent permission or a claimed sandbox.
 
@@ -762,6 +779,11 @@ with the same name, and Moguri asks you to rename such skills.
 
 [**Kupo**](architecture/automatic-kupo.md) is always in the model picker,
 pinned above the other models, which are grouped under collapsible provider headers.
+Star a model to keep it in a **Starred** group above the providers. A model that two providers offer appears once under
+each, so you choose model and provider together; Kupo settings choose the provider Kupo prefers.
+The latest version of each model family comes first; older versions are under **More models** in the same provider, and a search finds them. Claude Agent chats have an
+**Ultracode** switch in the same menu. Search in the picker, and in every other model dropdown, finds a model by name, ID, provider or AI lab with the words in any
+order ([model search](architecture/model-controls.md)).
 Its automatic policy uses configured models: none blocks inference, one runs
 directly in Single, and multiple models support task-based Single, gated
 Cascade, read-only Critique by a model from a different AI lab, or a Council of
