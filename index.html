@@ -53,6 +53,7 @@
         <details open data-profiles="default"><summary>{{ICON:folder}}moguri</summary><ul><li><a href="#what" data-open-session="start"><span class="dot" aria-hidden="true"></span><span><span class="session-name">What is Moguri?</span><small>Active</small></span><span class="pin" title="Pinned">{{ICON:pin}}</span></a></li><li><a href="#features" data-open-session="features"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Features</span><small>Active</small></span></a></li><li><a href="#install" data-open-session="downloads" class="attention"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Downloads</span><small>Needs approval</small></span></a></li><li><a href="#guide" data-open-session="guide"><span class="dot" aria-hidden="true"></span><span><span class="session-name">User guide</span><small>Active</small></span></a></li><li><a href="#build" data-open-session="developers"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Developer guide</span><small>Active</small></span></a></li><li><a href="#terminal" data-open-session="terminal"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Terminal</span><small>Active</small></span></a></li><li><a href="#mobile" data-open-session="mobile"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Mobile</span><small>Active</small></span></a></li><li><a href="#status" data-open-session="beta"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Beta</span><small>Active</small></span></a></li><li><a href="#warnings" data-open-session="warnings" class="attention"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Warnings</span><small>Needs attention</small></span></a></li></ul></details>
         <details open data-profiles="default"><summary>{{ICON:folder}}tidewater</summary><ul><li><button type="button" class="issue-link" data-open-issues>{{ICON:plan}}<span><span class="session-name">Kanban</span><small>3 issues</small></span></button></li><li><a href="#tides" data-open-session="tides" class="attention"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Fix tide times after clock change</span><small>Needs approval</small></span></a><ul><li><a href="#july" data-open-session="july"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Add a July test</span><small>Subsession</small></span></a></li></ul></li><li><a href="#notes" data-open-session="notes"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Draft the release notes</span><small>Waiting for CI</small></span></a></li></ul></details>
         <details open data-profiles="default"><summary>{{ICON:chat}}Chats</summary><ul><li><a href="#chat" data-open-session="chat"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Why clocks change</span><small>Active</small></span></a></li></ul></details>
+        <details open data-profiles="default"><summary>{{ICON:external}}External sessions</summary><ul><li><a href="#stations" data-open-session="stations"><span class="dot" aria-hidden="true"></span><img class="provider-logo" src="assets/claude.svg" width="18" height="18" alt=""><span><span class="session-name">Remove duplicate stations</span><small>Terminal session, idle</small></span></a></li></ul></details>
         <details open data-profiles="default" data-list="archived" hidden><summary>{{ICON:folder}}tidewater</summary><ul><li><a href="#station-search" data-open-session="station-search"><span class="dot" aria-hidden="true"></span><span><span class="session-name">Add station search</span><small>Archived</small></span></a></li></ul></details>
         <details open data-profiles="default" data-list="issues" hidden><summary>{{ICON:folder}}tidewater</summary><ul><li><button type="button" class="issue-link" data-issue="tides">{{ICON:issue}}<span><span class="session-name">Tide times are an hour off in summer</span><small data-issue-phase>In progress</small></span></button></li><li><button type="button" class="issue-link" data-issue="moon">{{ICON:issue}}<span><span class="session-name">Show moon phases next to the tides</span><small>Planned</small></span></button></li><li><button type="button" class="issue-link" data-issue="cache">{{ICON:issue}}<span><span class="session-name">Keep the station list offline</span><small>Backlog</small></span></button></li></ul></details>
         {{GUIDE_FOLDERS}}
@@ -118,6 +119,7 @@
               {{SCREENSHOT:conversation}}
               <ul class="interface-points">
               <li>Each project session gets its own Git worktree.</li>
+              <li>Follow the agent sessions you start in a terminal, as <a href="#stations">normal chats</a>.</li>
               <li>Queue the next prompt, steer the current one or stop it.</li>
               <li>Pick a theme, or set every color yourself.</li>
             </ul>
@@ -425,6 +427,31 @@ sdk.disconnect();</code></pre></div>
             </div>
           </section>
 
+          <section class="turn" id="stations" data-session="stations" aria-labelledby="stations-title" tabindex="-1" data-words="external outside elsewhere claude hook takeover adopt duplicate duplicates stations">
+            <div class="ask"><p class="speaker">You</p><h2 id="stations-title">Some stations are in the list twice. Remove the duplicates.</h2></div>
+            <ul class="activity" aria-label="Steps"><li><span class="step">{{ICON:file}}<span>Read</span> <span class="path">src/stations.ts</span></span></li><li><span class="step">{{ICON:pencil}}<span>Edit</span> <span class="path">src/stations.ts</span></span></li></ul>
+            <div class="answer">
+              <p class="speaker speaker-claude"><img class="provider-logo" src="assets/claude.svg" width="18" height="18" alt="">Claude</p>
+              <div class="demo" data-demo="allowed" data-external>
+                <div class="approval" data-when="pending">
+                  <p class="approval-title">{{ICON:shield}}<strong>Claude Code asks to use Bash</strong></p>
+                  <pre><code>npm run check:stations</code></pre>
+                  <p>Only you answer this. Moguri's approval rules, Autopilot and Kupo never do. Without an answer, Claude Code asks in its own terminal after 25 seconds.</p>
+                  <div class="approval-actions"><button type="button" class="button" data-demo-set="denied">Deny</button><button type="button" class="button button-primary" data-demo-set="allowed">Allow this call</button></div>
+                </div>
+                <p data-when="allowed">Done. Two stations were listed twice under different spellings. I kept one entry for each, and the station check passes.</p>
+                <p data-when="denied">I removed the two duplicates in <code>src/stations.ts</code>, but I didn't run the station check.</p>
+                <div class="answer-actions" data-when="done"><button type="button" class="button" data-demo-set="pending">Ask again</button></div>
+              </div>
+            </div>
+            <div class="answer">
+              <p class="speaker">Moguri</p>
+              <p>This Claude Code session was started in a terminal, not in Moguri. Read it here like any other chat, answer its permission requests, leave it a note, or take it over into a Moguri chat.</p>
+              <p>It's off until you turn it on in Settings. Moguri's budgets and approval rules don't apply to these sessions, because Claude Code runs them.</p>
+              <div class="answer-actions"><a class="button" href="docs/sessions#follow-claude-code-sessions-started-outside-moguri">How to turn it on</a></div>
+            </div>
+          </section>
+
           <section class="turn" id="station-search" data-session="station-search" aria-labelledby="station-search-title" tabindex="-1" data-words="archive archived restore unarchive delete">
             <div class="ask"><p class="speaker">You</p><h2 id="station-search-title">Add a search box for stations.</h2></div>
             <ul class="activity" aria-label="Steps"><li><span class="step">{{ICON:pencil}}<span>Edit file</span> <span class="path">src/search.ts</span></span></li><li><span class="step">{{ICON:terminal}}<span>Run command</span> <span class="path">npm test</span></span></li></ul>
@@ -472,6 +499,9 @@ sdk.disconnect();</code></pre></div>
       <section class="view" id="inbox" aria-labelledby="inbox-view-title" tabindex="-1">
         <h2 id="inbox-view-title">Inbox</h2>
         <p class="view-intro">Everything that waits for you, across projects. Reply and the next one opens, or snooze it for later. Unsent drafts and scheduled messages are here too. <a href="docs/sessions#skim-the-inbox">Inbox guide</a></p>
+        <div data-demo="allowed" data-external><ul class="rows" data-when="pending" aria-label="Claude Code is waiting for you">
+          <li><a href="#stations"><strong>Claude Code asks to use Bash</strong><small>Remove duplicate stations, external session</small></a><span class="tag tag-warning">Approval</span></li>
+        </ul></div>
         <div data-demo="allowed"><ul class="rows">
           <li data-when="pending"><a href="#tides"><strong>Allow <code>npm test</code></strong><small>Fix tide times after clock change</small></a><span class="tag tag-warning">Approval</span></li>
           <li data-when="allowed"><a href="#tides" data-open-panel-link="pr"><strong>Review the tide times pull request</strong><small>tidewater, checks passed</small></a><span class="tag">Pull request</span></li>

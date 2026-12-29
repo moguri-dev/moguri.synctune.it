@@ -19,4 +19,5 @@ npm test           # build and static checks
 
 [MIT](LICENSE.md). The bundled Geist Mono, Outfit and Work Sans fonts in
 `assets/fonts` stay under the SIL Open Font License 1.1; see
-[`assets/fonts/licenses`](assets/fonts/licenses).
+[`assets/fonts/licenses`](assets/fonts/licenses). The Claude mark in
+`assets/claude.svg` comes from Lobe Icons under the MIT License.

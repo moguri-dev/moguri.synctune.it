@@ -18,6 +18,7 @@ const iconPaths = {
   diff: "M12 4v8M8 8h8M8 18h8",
   browser: "M3 5h18v14H3ZM3 9h18",
   chart: "M4 4v16h16M8 16v-4M12 16V8M16 16v-6",
+  external: "M14 4h6v6M20 4l-9 9M18 13v7H4V6h7",
   env: "M4 11l8-7 8 7v9H4ZM10 20v-6h4v6",
   model: "M7 7h10v10H7ZM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16 16l5 5",

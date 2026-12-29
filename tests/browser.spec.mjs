@@ -17,6 +17,7 @@ const sessions = [
   ["Fix tide times after clock change", "Tide times are an hour off after the clocks change. Find out why and fix it."],
   ["Add a July test", "Add a test for a date in July, then report back."], ["Draft the release notes", "When CI is done on the pull request, draft the release notes."],
   ["Why clocks change", "Why do the clocks change twice a year?"],
+  ["Remove duplicate stations", "Some stations are in the list twice. Remove the duplicates."],
 ];
 const views = ["Dashboard", "Inbox", "Automations", "Capabilities", "Artifacts", "Settings"];
 const guideSessions = {
@@ -186,6 +187,25 @@ test("the sample project goes from an approval to a merged pull request", async 
   await expect(page.locator("#july")).toBeFocused();
 });
 
+test("an external Claude Code session shows as a chat and waits for an answer", async ({ page }) => {
+  await page.goto("/");
+  const link = sessionList(page).getByRole("link", { name: "Remove duplicate stations" });
+  await expect(sessionList(page).getByText("External sessions", { exact: true })).toBeVisible();
+  await expect(link).toContainText("Needs your answer");
+  await expect(link.locator('img[src="assets/claude.svg"]')).toBeVisible();
+  await page.getByRole("link", { name: "Inbox" }).first().click();
+  await page.getByRole("list", { name: "Claude Code is waiting for you" }).getByRole("link").click();
+  const chat = page.locator("#stations");
+  await chat.getByRole("button", { name: "Allow this call" }).click();
+  await expect(chat.getByText("the station check passes")).toBeVisible();
+  await expect(link).toContainText("Terminal session, idle");
+  await expect(sessionList(page).getByRole("link", { name: "Fix tide times" })).toContainText("Needs approval");
+  await chat.getByRole("button", { name: "Ask again" }).click();
+  await chat.getByRole("button", { name: "Deny" }).click();
+  await expect(chat.getByText("I didn't run the station check")).toBeVisible();
+  await expect(chat.getByRole("link", { name: "How to turn it on" })).toHaveAttribute("href", /^docs\/sessions#/);
+});
+
 test("Code change shows the merged pull request of the current minor release", async ({ page }) => {
   const { version, number } = releases.minorPullRequest;
   await page.goto("/#features");
@@ -339,6 +359,8 @@ for (const theme of ["dark", "light"]) {
     await audit("approval");
     await page.locator("#tides").getByRole("button", { name: "Allow once" }).click();
     await audit("pull request");
+    await openSession(page, "Remove duplicate stations");
+    await audit("external session");
     await page.getByRole("button", { name: "Autonomy level" }).click();
     await audit("menu");
     await page.keyboard.press("Escape");
@@ -387,8 +409,9 @@ test("sessions can be searched, filtered, ordered and saved as a filter", async 
   await page.keyboard.press("Escape");
   await expect(links).toHaveText([/^Draft the release notes/]);
   await page.getByRole("button", { name: "Saved filters" }).click();
+  await expect(page.getByRole("button", { name: "Waiting for me" })).toBeFocused();
   await page.getByLabel("Name for the current filter").fill("Still going");
-  await page.keyboard.press("Enter");
+  await page.getByLabel("Name for the current filter").press("Enter");
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(links).toHaveCount(sessions.length);
   await page.getByRole("button", { name: "Saved filters" }).click();

@@ -136,7 +136,7 @@ function startSession() {
     if (panelOpener?.checkVisibility()) panelOpener.focus();
   };
   // Code change shows the sample project's pull request, or the one that released the current minor version of Moguri.
-  const sampleSessions = ["tides", "july", "notes", "station-search"];
+  const sampleSessions = ["tides", "july", "notes", "stations", "station-search"];
   const prTabs = [...document.querySelectorAll("[data-pr-tab]")];
   const showPull = (name) => {
     for (const tab of prTabs) tab.setAttribute("aria-pressed", String(tab.dataset.prTab === name));
@@ -600,22 +600,28 @@ function startSession() {
   };
   prNext.addEventListener("click", () => setPr(find("[data-pr]").dataset.pr === "draft" ? "open" : "merged"));
 
-  const demos = document.querySelectorAll("[data-demo]");
+  const demos = document.querySelectorAll("[data-demo]:not([data-external])");
   const setDemo = (value) => {
     demos.forEach((demo) => { demo.dataset.demo = value; });
     status("tides", value === "pending" ? "Needs approval" : "Completed", value === "pending");
     find("[data-waiting]").textContent = value === "pending" ? "1" : "0";
     setPr("draft");
   };
+  // The sample Claude Code session has its own permission request, shown in the conversation and the Inbox.
+  const setExternal = (value) => {
+    document.querySelectorAll("[data-external]").forEach((demo) => { demo.dataset.demo = value; });
+    status("stations", value === "pending" ? "Needs your answer" : "Terminal session, idle", value === "pending");
+  };
   for (const button of document.querySelectorAll("[data-demo-set]")) {
     button.addEventListener("click", () => {
       const demo = button.closest("[data-demo]");
-      setDemo(button.dataset.demoSet);
+      (demo.hasAttribute("data-external") ? setExternal : setDemo)(button.dataset.demoSet);
       announce.textContent = { allowed: "Command allowed. The session completed.", denied: "Command denied.", pending: "Approval required." }[button.dataset.demoSet];
       [...demo.querySelectorAll("[data-demo-set]")].find((item) => item.checkVisibility())?.focus();
     });
   }
   setDemo("pending");
+  setExternal("pending");
 
   const accounts = document.querySelectorAll("[data-account-tab]");
   accounts.forEach((tab) => tab.addEventListener("click", () => {
@@ -633,11 +639,11 @@ function startSession() {
 
   const tabs = [...document.querySelectorAll("[data-settings-tab]")];
   const showTab = (tab) => {
-    find("[data-settings-link]").addEventListener("click", ({ currentTarget }) => tabs.find((tab) => tab.dataset.settingsTab === currentTarget.dataset.settingsLink).click());
-  tabs.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
+    tabs.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
     document.querySelectorAll("[data-settings-page]").forEach((section) => { section.hidden = section.dataset.settingsPage !== tab.dataset.settingsTab; });
   };
   tabs.forEach((tab) => tab.addEventListener("click", () => showTab(tab)));
+  find("[data-settings-link]").addEventListener("click", ({ currentTarget }) => tabs.find((tab) => tab.dataset.settingsTab === currentTarget.dataset.settingsLink).click());
   showTab(tabs[0]);
   find("[data-theme-mode]").addEventListener("change", (event) => { page.dataset.theme = event.target.value; });
   find("[data-theme-palette]").addEventListener("change", (event) => { page.dataset.palette = event.target.value; });
