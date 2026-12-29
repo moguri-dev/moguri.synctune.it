@@ -374,7 +374,7 @@ html:not(.js) .view { grid-row: auto; }
 .sessions a:hover, .new-session:hover, .menu-button:hover { background: var(--selected); text-decoration: none; }
 .sessions a[aria-current] { background: var(--selected); font-weight: 700; }
 .dot { flex-shrink: 0; width: 8px; height: 8px; border: 1px solid var(--control-line); border-radius: 50%; }
-.sessions a > span:nth-child(2) { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.5rem; }
+.sessions a > span:not(.dot, .pin) { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.5rem; }
 .sessions small { color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
 .opened .dot { background: var(--accent); border-color: var(--accent); }
 .attention .dot { background: var(--warning); border-color: var(--warning); }
@@ -396,6 +396,9 @@ html:not(.js) .view { grid-row: auto; }
 .ask { width: fit-content; max-width: min(100%, 36rem); margin-left: auto; padding: 0.7rem 1rem; background: var(--selected); border-radius: 0.6rem; }
 .ask h2 { font: 400 var(--text-base)/1.55 var(--font-body); letter-spacing: 0; overflow-wrap: anywhere; }
 .speaker { color: var(--muted); font-size: var(--text-xs); font-weight: 700; }
+.provider-logo { flex-shrink: 0; }
+.answer + .answer { margin-top: 1.5rem; }
+.speaker-claude { display: flex; align-items: center; gap: 0.5rem; }
 .ask .speaker { color: var(--accent); }
 .activity { margin-block: 1rem; padding: 0; list-style: none; font-size: var(--text-sm); }
 .activity a, .step { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 36px; color: var(--muted); text-decoration: none; }

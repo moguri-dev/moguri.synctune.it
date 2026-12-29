@@ -190,6 +190,9 @@ explain that it is a mock-up; the privacy page covers what happens to questions.
 - The `tidewater` folder is a sample project: a session, its subsession, a
   waiting session and a mock pull request in the Code change panel. The approval
   is the one in the TUI and phone simulations. All its data is made up.
+- **External sessions** holds one made-up Claude Code session. Its permission
+  request (`data-external`) is separate from the sample project's and is also in
+  the Inbox.
 - Dashboard, Inbox, Automations, Capabilities, Artifacts and Settings are
   `<section class="view">` elements that replace the conversation. A sidebar link
   opens one through `data-open-view`, and its `id` is its address.
@@ -268,4 +271,5 @@ wordmark in white. The site uses the desktop app's default dark colors.
 Typography: Outfit for headings, Work Sans for body text and Geist Mono for
 small technical labels. Fonts are self-hosted; keep the SIL Open Font License
 notices in `assets/fonts/licenses/`. Every product image is a real capture. The interface symbols
-are drawn in `scripts/site.mjs`.
+are drawn in `scripts/site.mjs`. The Claude mark in `assets/claude.svg` is the one
+the app uses, from Lobe Icons; keep the MIT notice inside the file.
