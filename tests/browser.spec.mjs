@@ -186,6 +186,20 @@ test("the sample project goes from an approval to a merged pull request", async 
   await expect(page.locator("#july")).toBeFocused();
 });
 
+test("Code change shows the merged pull request of the current minor release", async ({ page }) => {
+  const { version, number } = releases.minorPullRequest;
+  await page.goto("/#features");
+  await page.getByRole("group", { name: "Panels" }).getByRole("button", { name: "Code change" }).click();
+  const pull = page.getByRole("complementary", { name: "Code change" }), tabs = pull.getByRole("group", { name: "Pull requests" });
+  await expect(tabs.getByRole("button", { name: `PR #${number}` })).toHaveAttribute("aria-pressed", "true");
+  await expect(pull.getByRole("heading", { name: `Release ${version}` })).toBeVisible();
+  await expect(pull.getByText("Merged", { exact: true })).toBeVisible();
+  await expect(pull.getByRole("link", { name: "View on GitHub" })).toHaveAttribute("href", `https://github.com/${releases.repository}/pull/${number}`);
+  await tabs.getByRole("button", { name: "Tide times" }).click();
+  await expect(pull).toContainText("No pull request yet");
+  await expect(pull.getByRole("heading", { name: `Release ${version}` })).toBeHidden();
+});
+
 test("app pages open from the sidebar, by address and with the back button", async ({ page }) => {
   await page.goto("/");
   for (const name of views) {

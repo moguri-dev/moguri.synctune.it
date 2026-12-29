@@ -163,7 +163,14 @@ refuses release links for a private repository, invalid SemVer, a wrong
 prerelease flag or a missing date. Desktop asset names come from the release
 contract in `scripts/catalogue.mjs` (`releaseAssets`). Templates show a
 package's version with `{{PACKAGE:@moguri-dev/tui}}`, so install commands never
-hard-code one. With an empty `releases` array, the download page shows "No
+hard-code one.
+
+`minorPullRequest` is the merged pull request that released the current minor
+version, such as 0.37.0. The homepage's Code change panel shows it beside the
+sample project's. Patch releases keep it. When a new minor version is added to
+`releases`, the build fails until it describes that version's pull request.
+
+With an empty `releases` array, the download page shows "No
 public release yet" instead of download links.
 
 ## Homepage

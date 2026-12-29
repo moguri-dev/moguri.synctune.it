@@ -6,7 +6,7 @@ import { canonicalPages, guidePages, templatePages as templates } from "./catalo
 import { guideFolders, guideTurns } from "./guides.mjs";
 import { checkLocalLinks } from "./links.mjs";
 import { escapeHtml, renderMarkdown, routeHref } from "./markdown.mjs";
-import { canonicalUrl, cards, docsNavigation, fill, icon, packageVersion, releaseNumber, renderDownloads, renderReleaseFiles, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
+import { canonicalUrl, cards, docsNavigation, fill, icon, packageVersion, releaseNumber, renderDownloads, renderMinorPullRequest, renderReleaseFiles, renderPackages, renderSitemap, rootFor, screenshotFigure, siteFooter, siteHeader } from "./site.mjs";
 import { readVendor } from "./vendor.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -65,6 +65,8 @@ try {
       ICON: icon,
       DOWNLOADS: renderDownloads(releases),
       RELEASE_FILES: renderReleaseFiles(releases),
+      MINOR_PULL_REQUEST: () => renderMinorPullRequest(releases),
+      MINOR_PULL_NUMBER: () => String(releases.minorPullRequest.number),
       RELEASE: releases.releases.length ? releaseNumber(releases.repository, releases.releases[0].version) : "VERSION",
       GUIDE_FOLDERS: guideFolders,
       GUIDE_TURNS: () => guideTurns(pages, (name) => packageVersion(releases, name)),

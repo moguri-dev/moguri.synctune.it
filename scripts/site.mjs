@@ -208,6 +208,24 @@ function latestRelease(data) {
   return { latest, base, href: (name) => `${base}/download/v${latest.version}/${name}` };
 }
 
+// The merged pull request that released the current minor version, shown in the homepage's Code change panel.
+// A new minor release fails the build until minorPullRequest describes it. Patch releases keep it.
+export function renderMinorPullRequest(data) {
+  const { latest } = latestRelease(data), pull = data.minorPullRequest, minor = `${latest.version.split(".").slice(0, 2).join(".")}.0`;
+  if (pull?.version !== minor) throw new Error(`minorPullRequest in data/releases.json must describe the pull request that released ${minor}, not ${pull?.version}.`);
+  if (!semver.test(pull.from ?? "")) throw new Error("minorPullRequest needs the SemVer version it replaced in from.");
+  if (!Number.isInteger(pull.number) || pull.number < 1 || !Number.isInteger(pull.checks) || pull.checks < 1) throw new Error("minorPullRequest needs a pull request number and its count of passed checks.");
+  if (!pull.branch || !pull.description) throw new Error("minorPullRequest needs a branch and a description.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pull.merged ?? "")) throw new Error("minorPullRequest needs a YYYY-MM-DD merged date.");
+  return `<h3>Release ${pull.version} <small>#${pull.number}</small></h3>
+          <p><span class="tag tag-merged">${icon("pr")}Merged</span> <code>${escapeHtml(pull.branch)}</code> into <code>main</code></p>
+          <details open><summary>Description</summary><p>${escapeHtml(pull.description)}</p></details>
+          <details open><summary>Diff <small>package.json</small></summary><pre><del>- "version": "${pull.from}"</del>
+<ins>+ "version": "${pull.version}"</ins></pre></details>
+          <p>Merged on ${pull.merged}. ${pull.checks} checks passed.</p>
+          <p><a href="https://github.com/${data.repository}/pull/${pull.number}">View on GitHub ${external}</a></p>`;
+}
+
 // Every file of the latest release, with a link and what it is for.
 export function renderReleaseFiles(data) {
   if (!data.releases.length) return "<p>There are no release files yet.</p>";

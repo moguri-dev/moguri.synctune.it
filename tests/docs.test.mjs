@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Lexer } from "marked";
 import { guidePages, releaseAssets } from "../scripts/catalogue.mjs";
 import { createSlugger, renderMarkdown, routeHref } from "../scripts/markdown.mjs";
-import { fill, packageVersion, renderDownloads, renderPackages, renderReleaseFiles, renderSitemap } from "../scripts/site.mjs";
+import { fill, packageVersion, renderDownloads, renderMinorPullRequest, renderPackages, renderReleaseFiles, renderSitemap } from "../scripts/site.mjs";
 
 const routes = new Map([
   ["docs/usage/getting-started.md", "docs/getting-started.html"],
@@ -101,6 +101,21 @@ test("titles, images and template markers fail explicitly", () => {
   assert.throws(() => guide("# Getting started\n\n![Shot](shot.png)"), /image/);
   assert.equal(fill("{{A}} {{B:x}}", { A: "a", B: (value) => value.toUpperCase() }, "page"), "a X");
   assert.throws(() => fill("{{MISSING}}", {}, "page.html"), /page\.html.*MISSING/);
+});
+
+test("the merged release pull request follows the current minor version", () => {
+  const data = (version) => ({
+    repository: "example/moguri", releases: [{ version, date: "2026-01-02", prerelease: false }],
+    minorPullRequest: { version: "1.2.0", from: "1.1.9", number: 7, branch: "chore/1.2.0", merged: "2026-01-02", checks: 3, description: "Moves to <1.2.0>." },
+  });
+  for (const version of ["1.2.0", "1.2.5"]) {
+    const html = renderMinorPullRequest(data(version));
+    assert.match(html, /Release 1\.2\.0/);
+    assert.match(html, /href="https:\/\/github\.com\/example\/moguri\/pull\/7"/);
+    assert.match(html, /&lt;1\.2\.0&gt;/);
+  }
+  assert.throws(() => renderMinorPullRequest(data("1.3.0")), /released 1\.3\.0, not 1\.2\.0/);
+  assert.throws(() => renderMinorPullRequest({ ...data("1.2.0"), minorPullRequest: undefined }), /minorPullRequest/);
 });
 
 test("downloads render only real assets of a published release in a public repository", () => {
