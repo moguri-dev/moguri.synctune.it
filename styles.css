@@ -51,6 +51,7 @@
   --warning-bg: #30291d;
   --warning-line: #89713d;
   --removed: #ffb5a9;
+  --merged: #b794e8;
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -71,6 +72,7 @@
   --warning-bg: #fcf9f0;
   --warning-line: #d5be8d;
   --removed: #82071e;
+  --merged: #6f42c1;
 }
 :root[data-theme="light"] .brand-wordmark { filter: none; }
 :root[data-palette="amber"] { --accent: #ff9a52; --accent-hover: #ffb07a; --on-accent: #1f1105; }
@@ -506,6 +508,11 @@ html:not(.js) .view { grid-row: auto; }
 .demo > * + * { margin-top: 1rem; }
 .demo ul { margin-top: 0.75rem; }
 .pr { padding-top: 1rem; }
+.pr-tabs { display: flex; gap: 0.5rem; padding: 0.75rem 1.25rem 1rem; }
+.pr-tabs button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding-inline: 0.9rem; background: transparent; border: 1px solid var(--line); border-radius: 1.4rem; color: var(--muted); cursor: pointer; }
+.pr-tabs button[aria-pressed="true"] { border-color: var(--control-line); background: var(--selected); color: var(--text); }
+.pr-tabs button[data-pr-tab="release"] .icon, .tag-merged { color: var(--merged); }
+.tag-merged { display: inline-flex; align-items: center; vertical-align: middle; gap: 0.35rem; border-color: currentColor; }
 .pr h3 { font: 700 1.1rem/1.4 var(--font-body); letter-spacing: 0; }
 .pr p { margin-block: 0.75rem; }
 .pr summary { font-weight: 700; }

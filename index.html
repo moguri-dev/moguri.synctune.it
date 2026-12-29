@@ -622,7 +622,11 @@ Tide times for small harbours.</pre></details>
     </aside>
     <aside class="panel" id="panel-pr" aria-labelledby="pr-panel-title" hidden>
       <div class="panel-head"><h2 id="pr-panel-title">Code change</h2><button type="button" class="panel-close" data-close-panel>{{ICON:close}}<span class="visually-hidden">Close panel</span></button></div>
-      <div class="panel-body pr" data-demo="allowed" data-pr="draft">
+      <div class="pr-tabs" role="group" aria-label="Pull requests"><button type="button" data-pr-tab="release" aria-pressed="false">{{ICON:pr}}PR #{{MINOR_PULL_NUMBER}}</button><button type="button" data-pr-tab="sample" aria-pressed="true">{{ICON:pr}}Tide times</button></div>
+      <div class="panel-body pr" data-pr-view="release" hidden>
+          {{MINOR_PULL_REQUEST}}
+      </div>
+      <div class="panel-body pr" data-demo="allowed" data-pr="draft" data-pr-view="sample">
         <div data-when="pending"><p>No pull request yet. The session is waiting for permission to run <code>npm test</code>.</p><p><button type="button" class="button" data-demo-set="allowed">Allow once</button></p></div>
         <p data-when="denied">No pull request. The tests didn't run.</p>
         <div data-when="allowed">

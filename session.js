@@ -135,6 +135,14 @@ function startSession() {
     openPanel();
     if (panelOpener?.checkVisibility()) panelOpener.focus();
   };
+  // Code change shows the sample project's pull request, or the one that released the current minor version of Moguri.
+  const sampleSessions = ["tides", "july", "notes", "station-search"];
+  const prTabs = [...document.querySelectorAll("[data-pr-tab]")];
+  const showPull = (name) => {
+    for (const tab of prTabs) tab.setAttribute("aria-pressed", String(tab.dataset.prTab === name));
+    for (const view of document.querySelectorAll("[data-pr-view]")) view.hidden = view.dataset.prView !== name;
+  };
+  for (const tab of prTabs) tab.addEventListener("click", () => showPull(tab.dataset.prTab));
   const openPanelFrom = (name, opener) => {
     panelOpener = opener;
     openPanel(name);
@@ -149,7 +157,10 @@ function startSession() {
   document.querySelectorAll("[data-close-panel]").forEach((button) => button.addEventListener("click", closePanel));
   document.querySelectorAll("[data-open-panel]").forEach((button) => {
     button.hidden = false;
-    button.addEventListener("click", () => openPanelFrom(button.dataset.openPanel, button));
+    button.addEventListener("click", () => {
+      if (button.dataset.openPanel === "pr") showPull("sample");
+      openPanelFrom(button.dataset.openPanel, button);
+    });
   });
   wide.addEventListener("change", () => openPanel(wide.matches ? "insights" : undefined));
 
@@ -191,6 +202,7 @@ function startSession() {
 
   const openSession = (name) => {
     current = name;
+    showPull(sampleSessions.includes(name) ? "sample" : "release");
     if (name && !profilesOf(name).includes(profile)) setProfile(profilesOf(name)[0]);
     closeView();
     markCurrent(name && sessionLink(name));
