@@ -59,6 +59,8 @@ To create a PR:
 4. Confirm the exact publication.
 5. Inspect the returned canonical link and operation status.
 
+A chat with a pull request shows its state in the sidebar: open, draft, merged, or closed, the same as in **Code change**. With several pull requests, the icon is the latest one's and a number says how many there are.
+
 GitHub writes, reviews, releases, rebases, and merges keep their separate source, account, root, and head checks. An unknown write is not permission to create a second operation.
 
 Agents also get typed GitHub tools. `github_read` reads tags, the latest or a tagged release, check annotations, file contents, repository settings, rulesets, and branch rules. `github_write` covers comments, review replies, resolving threads, releases, and repository settings in the project's own repository, each behind a review. It opens draft pull requests only; merging, approving, and deleting stay with you.
