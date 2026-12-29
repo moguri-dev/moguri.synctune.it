@@ -231,12 +231,16 @@ Moguri must be running at the reset time. A limit without a reset time, a spend 
 
 ## Follow Claude Code sessions started outside Moguri
 
-Moguri can list the Claude Code sessions you run in a terminal, answer their permission requests, send them notes, and take one over. It is off by default.
+Moguri can list the Claude Code sessions you run in a terminal, show them as normal chats, answer their permission requests, write to them, and take one over. It is off by default.
 
-1. Turn on **Settings / Models / Providers / Claude Code sessions outside Moguri**. Sessions appear in the sidebar under **External sessions**.
+1. Turn on **Settings / Models / Providers / Claude Code sessions outside Moguri**. Sessions appear in the sidebar under **External sessions**, with the orange Claude logo. On the phone they are in the **External** tab.
 2. For live activity, approvals and notes, choose **Review and install the hook…**. It shows the exact change to your Claude Code settings before anything is written.
 
-A permission request shows the tool with **Allow this call** and **Deny**, in the session and at the top of the Inbox. Only you answer it. If you don't, Claude Code asks in its own terminal after 25 seconds. **Queue note** leaves a note Claude reads when it next stops or takes a prompt. **Take over** starts a new Moguri chat from a copy of the conversation; the original keeps its history.
+Open a session to read it like any other chat: prompts, formatted answers, thoughts, and tool calls with their results. The right sidebar has **Insights**, **Code change**, **Files** and **Plan**, all read-only. Terminal, Browser, Side chat and Work item need a Moguri chat, so take the session over to use them.
+
+The message box writes to the session. While Claude works, your text is left as a note that it reads when it next stops or takes a prompt. An idle background session gets it as a prompt.
+
+A permission request shows the tool with **Allow this call** and **Deny**, in the session and at the top of the Inbox. Only you answer it. If you don't, Claude Code asks in its own terminal after 25 seconds. **Take over** starts a new Moguri chat from a copy of the conversation; the original keeps its history.
 
 Moguri doesn't own these sessions, so its budgets and approval rules don't apply to them. Turning the switch off removes the hook first. In the terminal UI, use `/external`.
 

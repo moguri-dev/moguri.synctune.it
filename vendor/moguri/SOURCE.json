@@ -1,15 +1,15 @@
 {
   "repository": "moguri-dev/moguri",
   "ref": "main",
-  "commit": "c77316d7a557782b2e29f92091853d1d3097db73",
-  "version": "0.37.0",
+  "commit": "38172ff5d2b1b16a33c26c6fc4ed0ac11300ba76",
+  "version": "0.37.2",
   "documents": {
-    "docs/installation.md": "043d2477b4421a7c203baa86a671e369393362b6368776d33ed3fb22c87b7151",
+    "docs/installation.md": "c27e4b524b4705788b20eb0c7b15475fcba9bc14f3d12a192bd62bf2c5648c77",
     "docs/settings/README.md": "4bdf698e6455fbf6d91ae3682e11e229663b8182c967de52af6c094fe19f27df",
     "docs/features.md": "8990a68feac63caf0c7b8bab53fb885aef032ed3cc4431493be71353fcb68e9f",
     "docs/remaining-milestone-gaps.md": "b21179c17bc63fe683c24507314507128715c79ba0acd2567a86bbc8e9f255c7",
     "docs/vision.md": "3a3a7322ee79185f82d65e63e1e0e6e951bdddb2304fa94cddc945bbde6e4fa7",
-    "docs/settings/general.md": "5d9400a63383be28cda6b4edb772a7436b45872ada8dad5b23c0e517fca9b652",
+    "docs/settings/general.md": "ce858bdbe2c887cafb95ed18e4f4c7cd6e217fdce539a051b79cf1ae05c520f2",
     "docs/settings/ask-moguri.md": "eb363388b79ebde2a21da29932554406a6d545c937b9f625575e873c55a4cf55",
     "docs/settings/experimental.md": "383c5ca300d98be1abd4fc2783e726898d904f312acacbdad5305a614cbf13ed",
     "docs/settings/repositories.md": "24d003b6dbe27eb8a0588ed58d1eb171d9e9af3e95930ec32b076db051f12d17",
@@ -54,7 +54,7 @@
     "docs/sdk.md": "e6e006f93eb1bceed9575b0b430dfdfffc0d2ce50cccdcd6c3e02c73e441dc6e",
     "docs/implementation.md": "0dc229f989093e990f25b355dfd6b45ec7092fa88f472f94f9de5368ccc158f4",
     "docs/design.md": "f1d94e38e64235322e6c6b9b457208994538d9e6c1a5d33d92339085e981da2b",
-    "docs/releasing.md": "f0c7f07d5930759ee3d345275aa00fef588d93b2bff3553e0185da9c04bd9645",
+    "docs/releasing.md": "7ff7db3f671155fe4fad0e85e89713698ddac4ab417a47153cbbe7fff096eb8a",
     "docs/third-party.md": "06adf75b4200b9bdbac0728a3c388006f1f41dbb9e6a23df2343c139a41c3564",
     "SECURITY.md": "c93cacd7202d4587fe39d172e558f124db7acd7bf66f66dc93fa6ddc43037fa5",
     "CODE_OF_CONDUCT.md": "f40e660b03db7ed3411c50c9fd580dfef2c185a670c442de004d39e172ea2303",
@@ -64,57 +64,57 @@
   "screenshots": {
     "generator": "tests/e2e/website-captures.spec.ts",
     "fixtures": "generated",
-    "commit": "012e4fa2edb41b7d11989ffa2b67734b068bf765",
-    "version": "0.34.0",
+    "commit": "38172ff5d2b1b16a33c26c6fc4ed0ac11300ba76",
+    "version": "0.37.2",
     "files": {
       "assets/screenshots/moguri-approval.png": {
         "capture": "approval.png",
         "width": 2560,
         "height": 1600,
-        "sha256": "00b9de5e77b52dbed8efb485e892be6ed8362f5a0be972e6b0af8a520a4e62f1",
-        "webp": "99004085dad40f85b8376cde121be61cab272c04093c02389d1a10522bc61d80"
+        "sha256": "ef250b0ce3c184e2722da2fa0cc6affc0fcc7b9676b67903c64ea97470adf97e",
+        "webp": "276b8bff43efa7877bd80055970299525ef1c5b71b273656ffcbd444e55154c7"
       },
       "assets/screenshots/moguri-approval-narrow.png": {
         "capture": "approval-narrow.png",
         "width": 1120,
         "height": 1800,
-        "sha256": "6303c9bc54ff62f5a0fc293e2c73c541d0016eb89a76dc61a809561b7a4ba213",
-        "webp": "95ae1f35641494bee5eb2f9fa0cad775468f61a497c7b44219d49857f08a8832"
+        "sha256": "159ec8ef062e5b9d44513de44cb52dbba33df2c836040a72fe5ad97e1ee25b42",
+        "webp": "244ce817d7793ba0aadf1d1f971b779df3fab0b8876202668c3f4941f40d1c4e"
       },
       "assets/screenshots/moguri-conversation.png": {
         "capture": "conversation.png",
         "width": 2560,
         "height": 1600,
-        "sha256": "47bfce560678f126126dbe831515869208177084dcac01718d3dd5245ccc0174",
-        "webp": "97ff19ab9ab42e4abe2e926bc1b806d5eb848b2e05a89a4edeb4ca6325535a9a"
+        "sha256": "fb0b6473500ba66b2729a7f18fd51a4ba6d922d425e300d43f13dad17beed1c5",
+        "webp": "2d5520625ca59c9d45d5bb1e869f792cd460acfc033fb0e710753c9dd67a1005"
       },
       "assets/screenshots/moguri-terminal.png": {
         "capture": "terminal.png",
         "width": 2054,
         "height": 1424,
-        "sha256": "50913a825dea8d06aa378b26c0bcc4a117bb5766b1984b614b1f2c9d1de4a0cd",
-        "webp": "e5b952dde07fba7f36d47eb37a79bbcc942ff11087cc15086bfa80f1f80976d7"
+        "sha256": "be2c7f5491bb9f4cb96ff3040413a70a69cc2026f7e07c50add84eb5c575e187",
+        "webp": "bb4c7f91d369609fe3f48c77bd9d82ddcd403709e322396953789341e2892f3f"
       },
       "assets/screenshots/moguri-phone.png": {
         "capture": "phone-approval.png",
         "width": 1170,
         "height": 2532,
-        "sha256": "142d2055d307e17534e77ca9800989fff104d046a36cc15795832777bcc6b78f",
-        "webp": "8ae4bb54109445a909310922fbae7a32e2f3664f3841ff3111a8eb4685910d09"
+        "sha256": "614f9dfc797da4d3cfd1bad8a6feeabd79da58b112c2a9f7e6628ea57ace4d69",
+        "webp": "e530f238f6520274ac7104af8f1529ca8e7c64a0f0cda71114cdd41e5fb6aed1"
       },
       "assets/screenshots/moguri-autonomy.png": {
         "capture": "autonomy.png",
         "width": 2560,
         "height": 1600,
-        "sha256": "8fe8cd06fc3fe20562dac41a8fdc2c79ce0147b8326a49972b0f3be39a7f5e76",
-        "webp": "3245ec5d0964dec317b9b6f6ce0bafbe4af4ece578bb5cc774ca5198a037c59c"
+        "sha256": "1194947485fbcf3c9fe5425a2072351816d48d147e50f5815fdcc1423adda730",
+        "webp": "0c9355e4eb3f62ec2c75753dfce2f3b7f3e50d36605bfb01f88d9836dd31dce7"
       },
       "assets/screenshots/moguri-code-change.png": {
         "capture": "light.png",
         "width": 2560,
         "height": 1600,
-        "sha256": "1a5cef6f93035c4a111792979a4d83f322c2455cbfd0d8208a1331704e8ad41a",
-        "webp": "0bf508a62ff9ca3698866dbb79da32cd173b505155ff07816c17ad2a9409fa68"
+        "sha256": "eacdb72c49d889d4bcdd94d890359e572e99cc1fefd90357bbca8bd141f17f38",
+        "webp": "4b9b0a4c728ca51a8bfdfae77e8d1cefd7ac88cc701bd9a08b35faabfa1faf7f"
       },
       "assets/screenshots/moguri-waiting.png": {
         "capture": "waiting.png",
@@ -134,15 +134,15 @@
         "capture": "group-overview.png",
         "width": 1920,
         "height": 1200,
-        "sha256": "870cec1c366cc574260d8b58cdd05e292a71719806ada9f7195389cdf4d970e3",
-        "webp": "4ab3a0a782b17c1f6909a132ec5bcc5df21ced56ba47f5d37a353852b56b1639"
+        "sha256": "e2add6391ed64fc180b175d67f20438c9f7fdace3197b278f4e665559bbc3238",
+        "webp": "e8ad7c81e38fb3d95baea65724a07d59614d390e4024c6191509a631608cf329"
       },
       "assets/screenshots/moguri-live.png": {
         "capture": "live.png",
         "width": 1920,
         "height": 1200,
-        "sha256": "8958a1d34a81e7593b1628d95ff162fcc94dba674a65699847a14cf3cf6cebda",
-        "webp": "fb0bdfc7e2ace9ce512cd72ee1d0c6840e8b0090cb7d218e8c8c54e73fa89f5e"
+        "sha256": "27b455e240fc4c201e0ba646bad88c392ccf480a22de3d2ac183cb7fa7edaa34",
+        "webp": "8a6225ccce06574e2ee846cffe4ad883e1dc7ced45317c39ad99e2871e5b5ff5"
       }
     }
   }
