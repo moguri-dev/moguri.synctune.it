@@ -51,6 +51,26 @@ Use your shell's normal configuration process to make the PATH change persistent
 
 The installer refuses existing files, symlinks, and unsafe parent directories. Inspect a collision instead of overwriting it. Moving the app changes the launcher's target. Remove the unchanged managed command through the actual app, then install it again from the new location.
 
+## Take the guided tour
+
+The first time you open the desktop app, **Getting started** asks a few questions. The last one is how much you have worked with coding agents, and your answer picks the tour:
+
+| Your answer | What the tour shows |
+| --- | --- |
+| AI in my editor | The main parts of the app, one short step at a time. |
+| A coding agent in the terminal | Each part of the app next to what you already know, such as `/model`, `/help` or `git diff`. |
+| A desktop app for coding agents | What Moguri does differently, and where to find the features you expect. |
+
+Every tour ends with four steps you do yourself in the app: connect a model provider, start a free chat, add a project, and start a chat in that project. **Next** becomes available when the step is really done. The two chats send your prompt to the model you chose, so your provider's normal usage applies.
+
+The app stays usable during the tour. Choose **Leave tour** at any point, then **Settings / General / Tour and hints / Continue the tour** to go on where you stopped. You can change your answer there and take another tour whenever you like.
+
+After the tour, Moguri shows a short hint now and then, based on what you are doing. Each hint appears once, at most one every 10 minutes. To stop them, choose **Turn off hints** on any hint, or switch off **Show hints while I work** in the same place in Settings.
+
+If you ever have a doubt, choose the **Ask Moguri** button at the bottom of the sidebar and ask in your own words.
+
+The sections below cover the same steps in more detail, including the TUI and CLI.
+
 ## Connect GitHub Copilot
 
 In the desktop app, choose **Sign in** under **Settings / Models / Providers / GitHub Copilot**. In the TUI, press Ctrl+L or run `/connect`.
