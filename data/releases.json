@@ -1,6 +1,7 @@
 {
   "repository": "moguri-dev/moguri",
   "releases": [
+    { "version": "0.37.4", "date": "2026-12-30", "prerelease": false },
     { "version": "0.37.3", "date": "2026-12-29", "prerelease": false },
     { "version": "0.37.2", "date": "2026-12-29", "prerelease": false },
     { "version": "0.37.1", "date": "2026-12-29", "prerelease": false },
@@ -36,6 +37,6 @@
   "minorPullRequest": { "version": "0.37.0", "from": "0.36.12", "number": 215, "branch": "chore/0.37.0", "merged": "2026-12-28", "checks": 16, "description": "Moves the app to 0.37.0 on SDK, terminal and phone client 0.37.0, so all four share the same minor version." },
   "packages": [
     { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.37.2", "date": "2026-12-29", "prerelease": false },
-    { "name": "@moguri-dev/sdk", "repository": "moguri-dev/moguri-sdk", "version": "0.37.3", "date": "2026-12-29", "prerelease": false }
+    { "name": "@moguri-dev/sdk", "repository": "moguri-dev/moguri-sdk", "version": "0.37.4", "date": "2026-12-30", "prerelease": false }
   ]
 }
