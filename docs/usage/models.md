@@ -4,7 +4,9 @@ Model selection, execution environment, autonomy, and budget are separate contro
 
 ## Choose a model
 
-Sign in to Copilot or configure a model server, then open the composer Model control. Select one of the actual available entries.
+[Connect a provider](getting-started.md#connect-a-provider) or configure a model server, then open the composer Model control. Select one of the actual available entries.
+
+Signing in to GitHub Copilot can enable eligible model policies on your account, which Moguri tells you before you authorize it. Moguri is not an official GitHub client partnership.
 
 `moguri models list` shows selectable models. `moguri models catalogue` also includes disabled and unready offerings. Use their canonical IDs, not a display name you invent.
 

@@ -9,8 +9,8 @@ This guide starts after installation. To install Moguri, follow [Installation](.
 | What you want to use | Requirements |
 | --- | --- |
 | Desktop app, TUI, and CLI | A Mac with Apple silicon, Linux on x64 or arm64, or Windows 11 or Windows Server 2025 on x64, and a Moguri release. Linux needs an unlocked keyring; Windows needs [Git for Windows](https://gitforwindows.org) for Local sessions. Both need ripgrep (`rg`) for searching. There are no Intel Mac builds. |
-| GitHub Copilot models | A Copilot-entitled account, permission under its account policies, and network access. |
-| Other hosted providers | An OpenRouter key or sign-in, an Anthropic API key, an OpenAI API key, or a ChatGPT account. See [Providers](../../vendor/moguri/docs/settings/providers.md). |
+| Hosted models | An account or API key for at least one [supported provider](#connect-a-provider), and network access. |
+| A coding agent you already use | Its command-line tool, installed and signed in by you. See [Agent harnesses](../../vendor/moguri/docs/settings/providers.md#agent-harnesses). |
 | Your own model server | An explicitly configured OpenAI-compatible endpoint and accurate model capability declarations. See [Local models](../../vendor/moguri/docs/settings/local-models.md). |
 | Git and GitHub workflows | Git and, for authenticated GitHub operations, the GitHub CLI installed and signed in by you. |
 | Remote execution | A host you control with the matching Moguri build, an independently verified host key, and an explicit workspace mapping. See [Remote SSH](../../vendor/moguri/docs/settings/remote-ssh.md). |
@@ -71,17 +71,28 @@ If you ever have a doubt, choose the **Ask Moguri** button at the bottom of the 
 
 The sections below cover the same steps in more detail, including the TUI and CLI.
 
-## Connect GitHub Copilot
+## Connect a provider
 
-In the desktop app, choose **Sign in** under **Settings / Models / Providers / GitHub Copilot**. In the TUI, press Ctrl+L or run `/connect`.
+Moguri works with any provider below, and you can connect more than one. In the desktop app, open **Settings / Models / Providers** and use the provider's card.
 
-Open the displayed GitHub authorization URL yourself and enter the one-time code. The flow can enable eligible account model policies, which Moguri discloses before authorization. It does not use credentials from another editor, `gh`, or the Copilot CLI.
+| What you have | Providers | In the desktop app |
+| --- | --- | --- |
+| An account you sign in to | ChatGPT, GitHub Copilot, OpenRouter | Choose the sign-in button on the card and finish in your browser. |
+| An API key | Amazon Bedrock, Anthropic, Azure OpenAI, DeepSeek, Google Gemini, Groq, Mistral, OpenAI, OpenRouter, Vertex AI, xAI | Choose **Add API key** and paste it. Amazon Bedrock also asks for the AWS Region, and Azure OpenAI for the endpoint and deployments. |
+| A coding agent on your computer | Antigravity, Claude Code, Codex, Gemini CLI | Turn it on under **Agent harnesses**. It keeps its own sign-in. |
+| Your own model server | Any OpenAI-compatible endpoint | Add it under Local models. See [model setup](models.md#connect-an-openai-compatible-server). |
 
-Credentials stay in the OS keychain for the selected profile. A missing keychain is an error, not a plaintext fallback. New profiles start disconnected.
+In the TUI, the same steps are commands:
 
-After authorization, select a model explicitly. Login alone does not choose one. Available models depend on the account and provider adapter. Moguri is not an official GitHub client partnership.
+| To connect | Command |
+| --- | --- |
+| A provider with an API key | `/api-key PROVIDER`, such as `/api-key anthropic` |
+| ChatGPT or OpenRouter by signing in | `/connect chatgpt` or `/connect openrouter` |
+| GitHub Copilot | `/connect` |
 
-For local or hosted OpenAI-compatible endpoints, follow [model setup](models.md#connect-an-openai-compatible-server).
+Your provider's usage limits and prices apply. Moguri keeps keys and sign-in tokens in the OS keychain for the selected profile, and does not take credentials from your editor or other tools. A missing keychain is an error, not a plaintext fallback. New profiles start disconnected.
+
+Connecting a provider does not choose a model, so select one next. The models you see depend on your account. [Providers](../../vendor/moguri/docs/settings/providers.md) has the details for each one.
 
 ## Start your first project session
 
