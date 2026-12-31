@@ -61,11 +61,13 @@ The first time you open the desktop app, **Getting started** asks a few question
 | A coding agent in the terminal | Each part of the app next to what you already know, such as `/model`, `/help` or `git diff`. |
 | A desktop app for coding agents | What Moguri does differently, and where to find the features you expect. |
 
-Every tour ends with four steps you do yourself in the app: connect a model provider, start a free chat, add a project, and start a chat in that project. **Next** becomes available when the step is really done. The two chats send your prompt to the model you chose, so your provider's normal usage applies.
+Every tour ends with four steps you do yourself in the app: connect a model provider, start a free chat, add a project, and start a chat in that project. The tour moves on by itself when you finish a step. To pass one, choose **Skip this step**, or **I'll import one later** when it asks for a project.
+
+For your first chat, the tour writes "What can Moguri do?" in the message box and outlines the send button. Nothing is sent until you press it. A prompt you send goes to the model you chose, so your provider's normal usage applies.
 
 The app stays usable during the tour. Choose **Leave tour** at any point, then **Settings / General / Tour and hints / Continue the tour** to go on where you stopped. You can change your answer there and take another tour whenever you like.
 
-After the tour, Moguri shows a short hint now and then, based on what you are doing. Each hint appears once, at most one every 10 minutes. To stop them, choose **Turn off hints** on any hint, or switch off **Show hints while I work** in the same place in Settings.
+After the tour, Moguri shows a short hint now and then, based on what you are doing. Each hint appears once, at most one every 10 minutes. Close a hint with its **X**. To stop them all, choose **Turn off hints** on any hint, or switch off **Show hints while I work** in the same place in Settings.
 
 If you ever have a doubt, choose the **Ask Moguri** button at the bottom of the sidebar and ask in your own words.
 
@@ -82,13 +84,13 @@ Moguri works with any provider below, and you can connect more than one. In the 
 | A coding agent on your computer | Antigravity, Claude Code, Codex, Gemini CLI | Turn it on under **Agent harnesses**. It keeps its own sign-in. |
 | Your own model server | Any OpenAI-compatible endpoint | Add it under Local models. See [model setup](models.md#connect-an-openai-compatible-server). |
 
-In the TUI, the same steps are commands:
+In the TUI, press **Ctrl+L** or type `/connect` to pick from the list of providers. You can also go straight to one:
 
 | To connect | Command |
 | --- | --- |
 | A provider with an API key | `/api-key PROVIDER`, such as `/api-key anthropic` |
 | ChatGPT or OpenRouter by signing in | `/connect chatgpt` or `/connect openrouter` |
-| GitHub Copilot | `/connect` |
+| GitHub Copilot | `/connect copilot` |
 
 Your provider's usage limits and prices apply. Moguri keeps keys and sign-in tokens in the OS keychain for the selected profile, and does not take credentials from your editor or other tools. A missing keychain is an error, not a plaintext fallback. New profiles start disconnected.
 

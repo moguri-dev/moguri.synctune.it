@@ -275,7 +275,7 @@ Settings editors have their own Save behavior. A save shortcut is not a prompt s
 | Cmd/Ctrl+Enter | Hold active input or use the idle scheduling choice. |
 | Shift+Cmd/Ctrl+Enter | Send now; settings editors still use Ctrl+Enter to save. |
 | Ctrl+O / Ctrl+N / Ctrl+P | Open project / new session / select session. |
-| Ctrl+L / Ctrl+M | Copilot sign-in / model picker. |
+| Ctrl+L / Ctrl+M | Connect a provider / model picker. |
 | Ctrl+C | Stop active owned work without closing the TUI. |
 | Ctrl+Y / Ctrl+D | Approve the exact pending tool / deny. |
 | Ctrl+V | Focus full approval arguments. |
