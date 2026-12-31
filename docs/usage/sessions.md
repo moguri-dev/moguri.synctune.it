@@ -191,6 +191,31 @@ Nothing runs until you turn an automation on, and Moguri must be running. A miss
 
 Script steps run the exact scripts in the project's repository trust on this Mac, without a model call, and ask for approval unless the captured autonomy approves automatically. They need Local, never fall back to another Env, and get no extra permissions. After a restart, nothing is replayed. [Implemented capabilities](../../vendor/moguri/docs/features.md) lists exactly what this release covers.
 
+### Start an automation from an event
+
+In the editor, set **Repeat** to **When something happens**, then choose where the event comes from:
+
+- **GitHub:** a pull request, a failed check, a review, or an issue in one repository. You can limit it to a branch, label, or person.
+- **Linear:** an issue assigned to the account of your Linear key.
+- **A program on this computer (webhook):** a local address and a secret. Moguri shows the secret once and keeps no copy.
+
+Moguri reads GitHub and Linear every 5 minutes. Turning the automation on starts nothing for what is already there. The first prompt gets the event's details, and `{{url}}`, `{{number}}`, `{{repository}}`, `{{event}}`, and `{{sha}}` in it are filled in. You choose how many runs an hour are allowed; further events wait.
+
+`/automations triggers` lists these automations. In a workflow file, use `kind: event`:
+
+```yaml
+name: Fix CI on main
+schedule:
+  kind: event
+  source: { type: github, repository: owner/repository, events: [check_failed], branch: main }
+  maxPerHour: 6
+  timeZone: Europe/Rome
+steps:
+  - prompt: Find out why the checks of {{url}} fail and fix it.
+```
+
+For a webhook, `moguri automations webhook-secret` prints a new secret and the digest that belongs in the file.
+
 ## Wait for CI, a release, or a time
 
 Ask the agent to continue when CI is done, when a release is out, or "in 2 hours" or "tomorrow at 9". It registers a wait and ends its turn. Moguri then checks the actual source and resumes the chat with the result. You can also set a wait yourself:
@@ -228,6 +253,39 @@ When a subscription limit stops an agent's turn, the chat shows **Stopped at the
 - **New work at reset:** schedule a prompt in a blocked chat and choose **When the usage limit resets** as its time.
 
 Moguri must be running at the reset time. A limit without a reset time, a spend or credit limit, and a turn whose tool effects are unconfirmed always wait for you. GitHub Copilot and ChatGPT report no reset time, so they offer none of this.
+
+Before that happens, a chat shows **Usage limit is close** with the time of the reset. **Continue work when the limit resets** lets that chat go on by itself.
+
+## Hand a task to another agent
+
+**Hand off or ask for a second opinion**, above the conversation, opens one form for both:
+
+- **Hand off:** a new chat with the model or custom agent you choose continues in the same folder and branch. The first chat stays as it is.
+- **Second opinion:** the other agent reads the files and changes nothing. **Send advice to that chat** brings its answer back.
+
+You see and can edit everything the other agent is told. It gets that note and the files, not the conversation. With a paired computer, **Where** continues the task there from the pushed branch, so commit and push first. `/handoff` does the same in the desktop app and the TUI.
+
+## Work on another computer
+
+Run Moguri on a computer that stays on, and work with it from your laptop. Both need Tailscale, or an SSH tunnel, and the same Moguri version.
+
+1. On the other computer, run `moguri serve --pair`. It prints an address and a code that works once, for five minutes. If the desktop app runs there, turn on **Let paired computers use Moguri here** and choose **Create a pairing code** instead.
+2. Publish it on your tailnet with `tailscale serve --bg --https=8446 http://127.0.0.1:47841`. Never use Tailscale Funnel for this.
+3. On your laptop, open **Settings / Integrations / Other computers** and enter the address and the code.
+
+The sidebar then lists that computer's chats, those that need you first. Choose one to work there. **Back to this computer** returns. In the TUI, `/computers` lists every computer and its chats, and `/computers here` comes back.
+
+Agents, files, accounts, and keys stay on the computer they belong to. A paired computer can start agents and commands there as you, so pair only your own. **Remove** and **End access** close that access at once. See the [full reference](../../vendor/moguri/docs/settings/other-computers.md).
+
+## Use one chat for everything
+
+**Settings / Experimental / One chat** replaces the window with one box. Write what you want; Moguri picks the project, starts the work, and shows a card for each task with the agent's own reply. It asks when it is not sure which project you mean. **Wrong project** stops a task so you can correct it.
+
+This is experimental and off by default. While it is on, Moguri may start work in any imported project without asking first. Approvals, budgets, and merge rules stay as they are. The box takes no attachments or slash commands yet. **Standard view** turns it off, and every task stays as an ordinary chat. See the [full reference](../../vendor/moguri/docs/settings/one-chat.md).
+
+## Keep ideas for later
+
+**Ideas**, in the sidebar, holds things you don't want to start yet. Write one and mention a project with `@` to assign it. **Start work** opens a chat with it. Nothing runs until then.
 
 ## Follow Claude Code sessions started outside Moguri
 
