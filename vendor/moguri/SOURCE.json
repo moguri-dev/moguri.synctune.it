@@ -1,8 +1,8 @@
 {
   "repository": "moguri-dev/moguri",
   "ref": "main",
-  "commit": "821fb1c05bd29c31b1c7f8762dba47db512d8ce7",
-  "version": "0.37.5",
+  "commit": "f28500c9988afa94277422c27b5722b0ab2373f6",
+  "version": "0.37.6",
   "documents": {
     "docs/installation.md": "7d63f946fcd1056c0d57d56317073265737164ebf621cdc437234ad2a042f017",
     "docs/settings/README.md": "4bdf698e6455fbf6d91ae3682e11e229663b8182c967de52af6c094fe19f27df",

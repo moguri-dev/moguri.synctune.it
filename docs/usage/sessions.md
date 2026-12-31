@@ -238,7 +238,7 @@ Moguri can list the Claude Code sessions you run in a terminal, show them as nor
 
 Open a session to read it like any other chat: prompts, formatted answers, thoughts, and tool calls with their results. The right sidebar has **Insights**, **Code change**, **Files** and **Plan**, all read-only. Terminal, Browser, Side chat and Work item need a Moguri chat, so take the session over to use them.
 
-The message box writes to the session, and says what will happen when you send:
+The message box writes to the session, and says what will happen when you send. It works the same on the phone:
 
 | Session | What your message does |
 | --- | --- |
