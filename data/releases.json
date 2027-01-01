@@ -1,6 +1,7 @@
 {
   "repository": "moguri-dev/moguri",
   "releases": [
+    { "version": "0.38.2", "date": "2027-01-01", "prerelease": false },
     { "version": "0.38.1", "date": "2027-01-01", "prerelease": false },
     { "version": "0.38.0", "date": "2027-01-01", "prerelease": false },
     { "version": "0.37.7", "date": "2026-12-31", "prerelease": false },
@@ -41,7 +42,7 @@
   ],
   "minorPullRequest": { "version": "0.38.0", "from": "0.37.7", "number": 232, "branch": "feat/038-desktop", "merged": "2027-01-01", "checks": 16, "description": "Release 0.38.0, on SDK, terminal and phone client 0.38.0." },
   "packages": [
-    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.38.0", "date": "2026-12-31", "prerelease": false },
-    { "name": "@moguri-dev/sdk", "repository": "moguri-dev/moguri-sdk", "version": "0.38.0", "date": "2026-12-31", "prerelease": false }
+    { "name": "@moguri-dev/tui", "repository": "moguri-dev/moguri-tui", "version": "0.38.2", "date": "2027-01-01", "prerelease": false },
+    { "name": "@moguri-dev/sdk", "repository": "moguri-dev/moguri-sdk", "version": "0.38.2", "date": "2027-01-01", "prerelease": false }
   ]
 }
