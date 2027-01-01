@@ -281,7 +281,11 @@ Agents, files, accounts, and keys stay on the computer they belong to. A paired 
 
 **Settings / Experimental / One chat** replaces the window with one box. Write what you want; Moguri picks the project, starts the work, and shows a card for each task with the agent's own reply. It asks when it is not sure which project you mean. **Wrong project** stops a task so you can correct it.
 
-This is experimental and off by default. While it is on, Moguri may start work in any imported project without asking first. Approvals, budgets, and merge rules stay as they are. The box takes no attachments or slash commands yet. **Standard view** turns it off, and every task stays as an ordinary chat. See the [full reference](../../vendor/moguri/docs/settings/one-chat.md).
+**Attach** adds files, folders, GitHub items, or another session, and you can paste images. Every task the message starts gets them. Type `/` for the slash commands that work here, such as `/review` or `/fix-ci`: the task runs them. `/stop` stops Moguri from picking a project.
+
+The same chat is on your phone and in the terminal, where `/one-chat` opens it. You turn the mode on from the computer, not from the phone.
+
+This is experimental and off by default. While it is on, Moguri may start work in any imported project without asking first. Approvals, budgets, and merge rules stay as they are. **Standard view** turns it off, and every task stays as an ordinary chat. See the [full reference](../../vendor/moguri/docs/settings/one-chat.md).
 
 ## Keep ideas for later
 

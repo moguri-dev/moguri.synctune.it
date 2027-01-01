@@ -1,6 +1,7 @@
 {
   "repository": "moguri-dev/moguri",
   "releases": [
+    { "version": "0.38.1", "date": "2027-01-01", "prerelease": false },
     { "version": "0.38.0", "date": "2027-01-01", "prerelease": false },
     { "version": "0.37.7", "date": "2026-12-31", "prerelease": false },
     { "version": "0.37.6", "date": "2026-12-31", "prerelease": false },
