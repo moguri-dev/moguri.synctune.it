@@ -295,4 +295,6 @@ Settings editors have their own Save behavior. A save shortcut is not a prompt s
 
 Tab focuses navigation. Up/Down chooses a target and Enter opens it. Left/Right operate the sidebar only in navigation focus; composer arrows edit normally.
 
+`/one-chat` opens [one chat for every project](sessions.md#use-one-chat-for-everything) in the terminal. `/one-chat tasks` lists its tasks, where you can reply, open one, or say it went to the wrong project. `/one-chat projects` and `/one-chat github` list your projects and their open pull requests and alerts. `/one-chat on` and `/one-chat off` change the mode, which is experimental and off by default.
+
 There is no need to leave a terminal command running just to show a view. Commands and UI actions have retained outcomes, explicit ownership, and their existing policy boundaries.
