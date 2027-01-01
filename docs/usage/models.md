@@ -36,7 +36,7 @@ Harnesses are off by default. Turn one on under **Settings / Models / Providers*
 
 ### Claude Code models, updates and Ultracode
 
-When Claude Code needs a sign-in, a banner in the desktop app says why. **Sign in to Claude Code** runs Claude Code's own sign-in: your browser opens Anthropic's page, you sign in there, and the models are read again. Moguri never sees your credentials. If a chat stopped because of the sign-in, choose **Retry** afterwards.
+When Claude Code needs a sign-in, a banner in the desktop app says why. **Sign in to Claude Code** runs Claude Code's own sign-in: your browser opens Anthropic's page, you sign in there, and the models are read again. Moguri never sees your credentials. If a chat stopped because of the sign-in, choose **Retry last model request** afterwards.
 
 The Claude Agent models are the ones your installed Claude Code reports, with exact versions. If the version a chat uses is no longer offered, the chat says so and waits for you to choose another.
 
