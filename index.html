@@ -121,6 +121,8 @@
               <li>Each project session gets its own Git worktree.</li>
               <li>Follow the agent sessions you start in a terminal, as <a href="#stations">normal chats</a>.</li>
               <li>Queue the next prompt, steer the current one or stop it.</li>
+              <li>Hand a task to another agent, or ask one for a second opinion.</li>
+              <li>Leave work running on <a href="docs/sessions#work-on-another-computer">another computer</a> and follow it from this one.</li>
               <li>Pick a theme, or set every color yourself.</li>
             </ul>
               <div class="showcase">
@@ -135,7 +137,7 @@
           <div class="showcase-item">
             <div class="showcase-copy">
               <h3>Let it wait for CI</h3>
-              <p>Say "when CI is done, post the notes" or "check again in two hours". The session ends its turn, uses no tokens while it waits, and picks up with the result. Recurring automations run a prompt on a schedule.</p>
+              <p>Say "when CI is done, post the notes" or "check again in two hours". The session ends its turn, uses no tokens while it waits, and picks up with the result. Automations run a prompt on a schedule, or when a check fails or an issue is assigned.</p>
               <a class="text-link" href="docs/sessions#wait-for-ci-a-release-or-a-time">Waits and automations <span aria-hidden="true">&rarr;</span></a>
             </div>
             {{SCREENSHOT:waiting}}
@@ -345,6 +347,7 @@ sdk.disconnect();</code></pre></div>
               <ul class="interface-points">
               <li>The gateway listens only on your computer. You publish it with Tailscale Serve.</li>
               <li>A pairing code works once, for five minutes. Unpair at any time.</li>
+              <li>While the computer sleeps, the phone shows the chats as you last saw them.</li>
               <li>Use the browser, or the <a href="https://github.com/moguri-dev/moguri-android#readme">Android app</a>.</li>
             </ul>
               <div class="answer-actions"><button type="button" class="button" data-open-panel="browser" hidden>Try the phone in the Browser panel</button></div>
@@ -512,7 +515,7 @@ sdk.disconnect();</code></pre></div>
 
       <section class="view" id="automations" aria-labelledby="automations-view-title" tabindex="-1">
         <h2 id="automations-view-title">Automations</h2>
-        <p class="view-intro">Run a prompt, or a workflow of up to 10 steps, on a schedule. Each run starts a new session.</p>
+        <p class="view-intro">Run a prompt, or a workflow of up to 10 steps, on a schedule or when something happens on GitHub or Linear. Each run starts a new session.</p>
         <h3>Recurring</h3>
         <div class="settings-list"><label class="setting"><span><strong>Dependency check</strong><small>Mondays at 09:00, tidewater</small></span><input type="checkbox" role="switch" checked></label><label class="setting"><span><strong>Summarize open issues</strong><small>Weekdays at 08:30, tidewater</small></span><input type="checkbox" role="switch"></label></div>
         <h3>Waiting</h3>

@@ -182,6 +182,9 @@ Artifacts support create, update, promote, archive, restore, confirmed delete, e
 | `terminal` | Existing console list/read/reconcile/close, explicit session open, stdin input, owner inspection, and acknowledgement. |
 | `firewall` | Exact Local website allowances. Not an OS firewall for approved shell commands. |
 | `tools`, `tool`, `tool-result` | Scoped typed discovery, an exact approved tool job, and original-result pages. |
+| `serve` | Runs Moguri without a window for paired computers. `--pair` prints a one-time code; `--port` chooses the port. |
+| `hosts` | Lists, pairs, renames, and removes other computers. `hosts access` controls who may work with this one. |
+| `decisions` | Status, records, and stop. `decisions providers` shows who can give advice and why one is not ready. |
 | `watch`, `state`, `coordinate` | Original owned jobs, canonical service-backed views, and explicit parent/child coordination. |
 | `agent-terminal` | Approved agent command history, not private User-console access. |
 

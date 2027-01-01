@@ -36,9 +36,9 @@ export const guidePages = [
 }));
 
 const settingsGroups = [
-  ["General", ["general", "ask-moguri", "experimental", "repositories", "project"]],
+  ["General", ["general", "ask-moguri", "experimental", "one-chat", "repositories", "project"]],
   ["Models", ["providers", "local-models", "kupo-routing", "decision-providers"]],
-  ["Integrations", ["github-workflows", "linear-workflows", "mcp-gateway", "phone", "sql-not-so-lite", "stainless", "plugins"]],
+  ["Integrations", ["github-workflows", "linear-workflows", "mcp-gateway", "other-computers", "phone", "sql-not-so-lite", "stainless", "plugins"]],
   ["Execution and permissions", ["guardrails", "sandbox", "remote-ssh", "subagents", "scripts", "lifecycle-hooks", "dependency-cache"]],
   ["Sessions", ["startup-defaults", "confirmations", "retention", "context-compaction", "budgets", "artifacts", "candidates"]],
   ["Instructions", ["user-guidance", "system-prompt", "skills", "knowledge-tiers", "repository-memory"]],

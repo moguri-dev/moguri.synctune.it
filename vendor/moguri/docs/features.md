@@ -588,8 +588,8 @@ tools. One desktop **Start** chooser offers a new chat, an existing project,
 local-folder import or explicit repository clone. General conversations live
 under **Chats**. `/suggestions` previews scoped prior prompts before model analysis;
 **ask Moguri** opens a chat about Moguri itself, working in a private copy of
-the docs and code bundled with the app (no project folder, any harness); the
-desktop also opens a new one when no non-Kanban chat is left to select. It reads
+the docs and code bundled with the app (no project folder, any harness). The desktop never
+opens one by itself: with no chat left it shows an empty state. It reads
 redacted diagnostics to find what isn't working and drafts a bug report you edit
 and open on GitHub yourself. It knows every setting: its answers link to the
 exact one, and the link opens Settings there with the setting marked. Ask it to
@@ -882,8 +882,8 @@ period and GitHub's rate limit; see [GitHub updates](settings/general.md#github-
 
 Settings has one rail entry per page: General, Models, Integrations, Execution
 & permissions, Sessions, Instructions, Interface, Experimental and About.
-**Experimental** lists early features as switches that start off; none ships
-in this version, so it shows an empty state. Each page shows all of its
+**Experimental** lists early features as switches that start off, such as
+[one chat](settings/one-chat.md). Each page shows all of its
 sections on one scrolling page instead of separate entries or tabs; search
 narrows the rail to the pages with a match. See
 [Settings rail structure](design.md#settings-rail-structure).
@@ -892,3 +892,19 @@ The phone gateway (SDK D86) lets a paired phone on your tailnet send prompts,
 approvals, answers and stop, and show a chat's panes, through the bundled mobile web app, published by
 Tailscale Serve. Configure it in **Settings / Integrations / Phone** or with
 `/phone`; see [Phone gateway](setup.md#phone-gateway).
+
+Since 0.38 (protocol 150, [D113](architecture/decisions.md#d113-other-computers-ideas-handoff-event-triggers-and-one-chat)):
+
+- **[Other computers](settings/other-computers.md).** Pair Moguri on another
+  computer, see its chats in the sidebar and work on it from here.
+- **[One chat](settings/one-chat.md)** (experimental). One box for everything; Moguri picks
+  the project and the chat.
+- **Ideas.** Keep something for later and start a chat on it when you want to.
+- **Event triggers.** An automation can start from GitHub, Linear or a local webhook.
+- **Handoff.** Give a task to another agent, or ask one for a second opinion.
+- **[Decision advice](settings/decision-providers.md)** from a provider you choose, with the
+  reason when one is not ready.
+- **Usage limit banner.** The chat says when a plan limit is close and can continue
+  by itself at the reset.
+- **Consoles** that are free of the agent, GitHub cards on hover, and pull requests of
+  chats without a project.
