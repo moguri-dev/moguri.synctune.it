@@ -205,6 +205,8 @@ Scripts you write in **Customize / Tools** aren't tied to a project: they work i
 
 **Settings / Instructions / Skills / Skill gateway** accepts a local folder, a public GitHub repository, or a direct HTTPS ZIP source. Find skills, inspect exact bytes, then choose the skill you want.
 
+Every Local session can read the files in your skill folders without asking, so a skill can use the files it refers to. Changing a skill always asks you first, also in Autopilot. If the folder is in Git, the agent is told to propose the change as a draft pull request.
+
 ```sh
 moguri skills sources
 moguri skills find review

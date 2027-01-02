@@ -293,10 +293,12 @@ This is experimental and off by default. While it is on, Moguri may start work i
 
 ## Follow Claude Code sessions started outside Moguri
 
-Moguri can list the Claude Code sessions you run in a terminal, show them as normal chats, answer their permission requests, write to them, and take one over. It is off by default.
+Moguri can list the Claude Code sessions you run in a terminal, show them as normal chats, answer their permission requests and questions, write to them, notify your phone about them, and take one over. It is off by default.
 
 1. Turn on **Settings / Models / Providers / Claude Code sessions outside Moguri**. Sessions appear in the sidebar under **External sessions**, with the orange Claude logo. On the phone they are in the **External** tab.
 2. For live activity, approvals and messages, choose **Review and install the hook…**. It shows the exact change to your Claude Code settings before anything is written.
+
+The list shows working, waiting and idle sessions. **Show all** adds finished, failed and stopped ones. Search by name, folder or provider, filter by provider, status or last update, and change the order with the buttons above the list.
 
 Open a session to read it like any other chat: prompts, formatted answers, thoughts, and tool calls with their results. The right sidebar has **Insights**, **Code change**, **Files** and **Plan**, all read-only. Terminal, Browser, Side chat and Work item need a Moguri chat, so take the session over to use them.
 
@@ -312,7 +314,11 @@ A message Claude hasn't read yet is listed under **Waiting messages**, where you
 
 If you installed the hook before Moguri 0.37.5, choose **Review and update the hook…** once. A session can be woken after it has stopped at least once with the new hook. Sessions idle for more than 24 hours, and sessions on Windows, don't wake up: the message waits for their next prompt.
 
-A permission request shows the tool with **Allow this call** and **Deny**, in the session and at the top of the Inbox. Only you answer it. If you don't, Claude Code asks in its own terminal after 25 seconds. **Take over** starts a new Moguri chat from a copy of the conversation; the original keeps its history.
+A permission request shows the tool with **Allow this call** and **Deny**, in the session and at the top of the Inbox. Only you answer it. If you don't, Claude Code asks in its own terminal after 25 seconds. When Claude asks you something, a question box shows the offered answers as buttons, with a field for your own words. Several questions are sent together with **Send answers**. **Don't answer** tells Claude that you decline. Questions are in the Inbox too.
+
+To get a notification on your paired phone when a session needs you, finishes or fails, open it and choose **Follow**. For every session, turn on **Notify my phone about all Claude Code sessions** in the same settings as the watch switch. Both are off by default, and your choice for one session wins. Since Moguri 0.38.3, a session you don't follow doesn't notify your phone, not even about a permission request.
+
+**Take over** starts a new Moguri chat from a copy of the conversation; the original keeps its history.
 
 Moguri doesn't own these sessions, so its budgets and approval rules don't apply to them. Turning the switch off removes the hook first. In the terminal UI, use `/external`.
 

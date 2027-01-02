@@ -1,12 +1,12 @@
 {
   "repository": "moguri-dev/moguri",
   "ref": "main",
-  "commit": "1951f915634a085603917fef7b44af3d435d1c0f",
-  "version": "0.38.2",
+  "commit": "9575dde06729e59f88fde96299beb9af5800445f",
+  "version": "0.38.4",
   "documents": {
     "docs/installation.md": "ac4fcfc02b621c2b47c4a5aaa1968fe08543550e72dc770c6a1b80e27f4dd1e8",
     "docs/settings/README.md": "4ac147fe32d607f2fecc868c8badd9e7ef0e78a0e92614287ddff3a0461bee16",
-    "docs/features.md": "7f5cb1dc7720214ac9e48a7784a5cc08858e531aa6ab7d50661ff4fd351af870",
+    "docs/features.md": "faf2f075fedaf454258e6df3dde6202b6c9c9dd28d665617d4f56176b9345566",
     "docs/remaining-milestone-gaps.md": "36d456304c9f91000a4c0b28510b6741d79a5b131ae007d43adbeba612715d92",
     "docs/vision.md": "3a3a7322ee79185f82d65e63e1e0e6e951bdddb2304fa94cddc945bbde6e4fa7",
     "docs/settings/general.md": "3974f6e6e9cf4940bbc4d6bb8119044a01bc783e771e18809aa8825801f5a027",
