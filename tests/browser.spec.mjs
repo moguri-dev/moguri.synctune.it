@@ -18,8 +18,9 @@ const sessions = [
   ["Add a July test", "Add a test for a date in July, then report back."], ["Draft the release notes", "When CI is done on the pull request, draft the release notes."],
   ["Why clocks change", "Why do the clocks change twice a year?"],
   ["Remove duplicate stations", "Some stations are in the list twice. Remove the duplicates."],
+  ["Import the new tide tables", "Import the new tide tables and check them for gaps."],
 ];
-const views = ["Dashboard", "Inbox", "Automations", "Capabilities", "Artifacts", "Settings"];
+const views = ["Dashboard", "Inbox", "Automations", "Capabilities", "Artifacts", "Ideas", "Settings"];
 const guideSessions = {
   "User guide": ["Installation", "Getting started", "Projects and sessions", "Models and budgets", "Permissions and execution", "Tools and integrations", "CLI and shortcuts", "Troubleshooting"],
   Developers: ["Development setup", "Contributing", "Architecture", "SDK quickstart", "SDK and CLI reference", "Client design", "Releasing", "Security"],
@@ -194,16 +195,118 @@ test("an external Claude Code session shows as a chat and waits for an answer", 
   await expect(link).toContainText("Needs your answer");
   await expect(link.locator('img[src="assets/claude.svg"]')).toBeVisible();
   await page.getByRole("link", { name: "Inbox" }).first().click();
-  await page.getByRole("list", { name: "Claude Code is waiting for you" }).getByRole("link").click();
+  await page.getByRole("list", { name: "Unread" }).getByRole("link", { name: "Claude Code asks which name to keep" }).click();
   const chat = page.locator("#stations");
+  await expect(chat.getByRole("button", { name: "Allow this call" })).toBeHidden();
+  await chat.getByRole("button", { name: "The shorter name" }).click();
+  await expect(chat.getByText("Which name should I keep? The shorter name")).toBeVisible();
+  await expect(chat.getByRole("button", { name: "Allow this call" })).toBeFocused();
   await chat.getByRole("button", { name: "Allow this call" }).click();
   await expect(chat.getByText("the station check passes")).toBeVisible();
   await expect(link).toContainText("Terminal session, idle");
   await expect(sessionList(page).getByRole("link", { name: "Fix tide times" })).toContainText("Needs approval");
   await chat.getByRole("button", { name: "Ask again" }).click();
+  await chat.getByLabel("Your own answer").fill("<b>Both</b>");
+  await chat.getByRole("button", { name: "Send answer" }).click();
+  await expect(chat.getByText("Which name should I keep? <b>Both</b>")).toBeVisible();
   await chat.getByRole("button", { name: "Deny" }).click();
   await expect(chat.getByText("I didn't run the station check")).toBeVisible();
   await expect(chat.getByRole("link", { name: "How to turn it on" })).toHaveAttribute("href", /^docs\/sessions#/);
+});
+
+test("Follow tells the simulated phone about the external session, and its own choice wins", async ({ page }) => {
+  await page.goto("/#tides");
+  const follow = page.locator("[data-follow]");
+  await expect(follow).toBeHidden();
+  await openSession(page, "Remove duplicate stations");
+  await expect(follow).toHaveText("Follow");
+  await follow.click();
+  await expect(follow).toHaveText("Following");
+  await page.getByRole("group", { name: "Panels" }).getByRole("button", { name: "Browser" }).click();
+  const notice = page.locator("[data-phone-notice]");
+  await expect(notice).toHaveText("Remove duplicate stations: needs your answer");
+  await page.locator("#stations").getByRole("button", { name: "Don't answer" }).click();
+  await page.locator("#stations").getByRole("button", { name: "Allow this call" }).click();
+  await expect(notice).toHaveText("Remove duplicate stations: finished");
+  await follow.click();
+  await expect(notice).toBeHidden();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.locator("#settings").getByRole("button", { name: "Models" }).click();
+  await page.getByLabel("Notify my phone about all external sessions").check();
+  await openSession(page, "Remove duplicate stations");
+  await expect(follow).toHaveText("Follow");
+});
+
+test("the Inbox reads, snoozes and brings back entries, and keeps drafts and scheduled messages", async ({ page }) => {
+  await page.goto("/#inbox");
+  const inbox = page.locator("#inbox"), group = (name) => inbox.getByRole("list", { name, exact: true });
+  await expect(group("Unread").getByRole("listitem")).toHaveCount(4);
+  await inbox.getByRole("button", { name: "Mark read: Read before you install" }).click();
+  await expect(group("Read").getByRole("listitem")).toHaveCount(1);
+  await inbox.getByRole("button", { name: "Mark unread: Read before you install" }).click();
+  await expect(group("Read")).toBeHidden();
+  await inbox.getByRole("button", { name: "Snooze: Allow npm test" }).click();
+  await page.getByRole("dialog", { name: "Snooze until" }).getByRole("button", { name: "Tomorrow" }).click();
+  await expect(group("Snoozed")).toContainText("Returns tomorrow at 09:00");
+  await inbox.getByRole("button", { name: "Bring back now: Allow npm test" }).click();
+  await expect(group("Unread").getByRole("listitem")).toHaveCount(4);
+  await group("Unread").getByRole("link", { name: "Allow npm test" }).click();
+  await page.locator("#tides").getByRole("button", { name: "Allow once" }).click();
+  await page.getByRole("link", { name: "Inbox" }).first().click();
+  await expect(group("Unread").getByRole("link", { name: "Merge the tide times pull request" })).toBeVisible();
+  await expect(inbox.getByRole("link", { name: "Allow npm test" })).toHaveCount(0);
+  const folders = inbox.getByRole("group", { name: "Inbox folders" });
+  await folders.getByRole("button", { name: "Drafts 1" }).click();
+  await inbox.getByRole("button", { name: "Send later" }).click();
+  await expect(folders.getByRole("button", { name: "Scheduled 1" })).toBeFocused();
+  await expect(group("Scheduled")).toContainText("sends tomorrow at 09:00");
+  await inbox.getByRole("button", { name: "Back to drafts" }).click();
+  await inbox.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(inbox.getByText("No drafts.")).toBeVisible();
+});
+
+test("Ask Moguri changes a setting only after Apply change, and can undo it", async ({ page }) => {
+  await page.goto("/#features");
+  await page.getByRole("button", { name: "Ask Moguri", exact: true }).click();
+  await page.getByRole("button", { name: "Use the light theme" }).click();
+  const proposal = page.getByRole("group", { name: "Proposed change to Theme" });
+  await expect(proposal).toContainText("Dark");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+  await proposal.getByRole("button", { name: "Apply change" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await proposal.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await proposal.getByRole("link", { name: "Open in Settings" }).click();
+  await expect(page.locator("[data-theme-mode]")).toBeVisible();
+});
+
+test("ideas, a second opinion, the usage limit and starred models work", async ({ page }) => {
+  await page.goto("/#ideas");
+  await page.getByLabel("New idea").fill("Why do the clocks change?");
+  await page.getByRole("button", { name: "Save idea" }).click();
+  await expect(page.getByRole("list", { name: "Ideas" }).getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("button", { name: "Delete idea: Explain in the help page" }).click();
+  await page.getByRole("button", { name: "Start work" }).click();
+  await expect(page.getByLabel("Ask about Moguri")).toHaveValue("Why do the clocks change?");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#chat")).toBeVisible();
+  await openSession(page, "Fix tide times after clock change");
+  await page.getByRole("button", { name: "Hand off" }).click();
+  await page.getByRole("dialog", { name: "Hand off" }).getByRole("button", { name: "Second opinion" }).click();
+  await expect(page.getByText("one hour happens twice")).toBeFocused();
+  await openSession(page, "Draft the release notes");
+  await page.getByLabel("Continue work when the limit resets").uncheck();
+  await expect(page.getByText("This session stops at the limit")).toBeVisible();
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByRole("group", { name: "Usage limit is close" })).toBeHidden();
+  await page.getByRole("button", { name: "Model: Kupo" }).click();
+  const menu = page.getByRole("dialog", { name: "Model" });
+  await menu.getByRole("button", { name: "Star Your own server" }).click();
+  await expect(menu.locator("[data-choice]").first()).toContainText("Your own server");
+  await menu.getByRole("button", { name: /^Hosted/ }).click();
+  await expect(menu.getByLabel("Ultracode")).toBeVisible();
+  await menu.getByRole("button", { name: "Star Your own server" }).click();
+  await expect(menu.locator("[data-choice]").first()).toContainText("Kupo");
 });
 
 test("Code change shows the merged pull request of the current minor release", async ({ page }) => {
@@ -229,7 +332,7 @@ test("app pages open from the sidebar, by address and with the back button", asy
     await expect(page.locator(".transcript")).toBeHidden();
   }
   await page.goBack();
-  await expect(page.locator("#artifacts")).toBeVisible();
+  await expect(page.locator("#ideas")).toBeVisible();
   await openSession(page, "Features");
   await expect(page.locator("#features")).toBeVisible();
   await expect(page.locator(".view.active")).toHaveCount(0);
@@ -259,7 +362,7 @@ test("the model menu explains Kupo and lists the providers", async ({ page }) =>
   await page.getByRole("button", { name: "Model: Kupo" }).click();
   const menu = page.getByRole("dialog", { name: "Model" });
   await expect(menu).toContainText("Kupo is Moguri's router");
-  await menu.getByRole("button", { name: "Hosted" }).click();
+  await menu.getByRole("button", { name: /^Hosted/ }).click();
   await expect(menu.getByRole("list", { name: "Your subscriptions" })).toContainText("Claude CodeCodex");
   await expect(menu.getByRole("list", { name: "API accounts" }).getByRole("listitem")).toHaveCount(11);
   await expect(page.getByRole("complementary", { name: "Insights" })).toContainText("Hosted");
@@ -361,11 +464,21 @@ for (const theme of ["dark", "light"]) {
     await audit("pull request");
     await openSession(page, "Remove duplicate stations");
     await audit("external session");
+    await page.locator("#stations").getByRole("button", { name: "The official name" }).click();
+    await page.locator("[data-follow]").click();
+    await audit("followed session");
+    await openSession(page, "Draft the release notes");
+    await audit("usage limit");
+    await page.getByRole("link", { name: "Inbox" }).first().click();
+    await page.locator("#inbox").getByRole("button", { name: /^Snooze: Read before/ }).click();
+    await audit("snooze");
+    await page.keyboard.press("Escape");
+    await openSession(page, "Draft the release notes");
     await page.getByRole("button", { name: "Autonomy level" }).click();
     await audit("menu");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Model:" }).click();
-    await page.getByRole("dialog", { name: "Model" }).getByRole("button", { name: "Hosted" }).click();
+    await page.getByRole("dialog", { name: "Model" }).getByRole("button", { name: /^Hosted/ }).click();
     await audit("providers");
   });
 }
@@ -472,7 +585,7 @@ test("the sidebar bar has plan usage, Ask Moguri and settings, and About keeps t
   await expect(page.getByRole("dialog", { name: "Plan usage" }).getByRole("meter")).toHaveCount(4);
   await page.getByRole("dialog", { name: "Plan usage" }).getByRole("button", { name: "Codex" }).click();
   await expect(page.getByRole("dialog", { name: "Plan usage" }).getByRole("meter")).toHaveCount(2);
-  await expect(page.locator('[data-menu="plan"]')).toHaveAccessibleName("Plan usage: 44% left");
+  await expect(page.locator('[data-menu="plan"]')).toHaveAccessibleName("Plan usage: 10% left");
   await page.getByRole("dialog", { name: "Plan usage" }).getByRole("button", { name: "Work API" }).click();
   await expect(page.getByRole("region", { name: "Work API" })).toContainText("Estimated cost");
   await expect(page.locator('[data-menu="plan"]')).toHaveAccessibleName("Plan usage: No plan limit");

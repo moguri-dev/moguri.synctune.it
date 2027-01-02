@@ -190,10 +190,17 @@ explain that it is a mock-up; the privacy page covers what happens to questions.
 - The `tidewater` folder is a sample project: a session, its subsession, a
   waiting session and a mock pull request in the Code change panel. The approval
   is the one in the TUI and phone simulations. All its data is made up.
-- **External sessions** holds one made-up Claude Code session. Its permission
-  request (`data-external`) is separate from the sample project's and is also in
-  the Inbox.
-- Dashboard, Inbox, Automations, Capabilities, Artifacts and Settings are
+- **External sessions** holds one made-up Claude Code session. It asks a question
+  (`data-question`), then for permission (`data-external`). Both are separate from
+  the sample project's approval and are also in the Inbox. **Follow** puts a notice
+  on the simulated phone.
+- The Inbox lists `data-mail` rows. `mailWaits` in `session.js` says when each one
+  waits. Reading or snoozing a row moves it. One made-up draft can be sent or
+  scheduled.
+- **On studio-mac** is a session on another paired computer.
+- Ask Moguri proposes a theme change (`#setting-turn`) that works on the page.
+- The usage limit in "Draft the release notes" must match the numbers in plan usage.
+- Dashboard, Inbox, Automations, Capabilities, Artifacts, Ideas and Settings are
   `<section class="view">` elements that replace the conversation. A sidebar link
   opens one through `data-open-view`, and its `id` is its address.
 - Settings lists the app's nine pages with a few options each and links to the
@@ -222,7 +229,7 @@ The homepage, the download page and their metadata don't name other coding
 agents. Describe what Moguri does and link to the provider and harness lists in
 the docs, which name the integrations people need to set up. The only
 exceptions are the model menu, which must match `docs/settings/providers.md`,
-and the accounts in plan usage. The session
+the accounts in plan usage and the sample external session. The session
 controls section must match `docs/usage/execution.md`.
 
 ## Writing guides

@@ -89,9 +89,9 @@ test("every product page states the beta status and current version, and none st
 
 test("the homepage and download page describe Moguri without naming other coding agents", async () => {
   for (const page of ["index.html", "download/index.html"]) {
-    // The model menu and plan usage name the accounts people can connect. The sample external session names the agent it comes from.
+    // The model menu and plan usage name the accounts people can connect. The sample external session, also in the Inbox, names the agent it comes from.
     const html = (await read(page)).replace(/id="menu-plan".*?\n/, "").replace(/id="menu-model".*?id="menu-autonomy"/, "")
-      .replace(/<summary>[^\n]*External sessions<\/summary>.*?\n/, "").replace(/<div data-demo="allowed" data-external>.*?<\/div>/s, "").replace(/<section class="turn" id="stations".*?<\/section>/s, "");
+      .replace(/<summary>[^\n]*External sessions<\/summary>.*?\n/, "").replace(/<li data-mail="(?:question|call)".*?<\/li>/g, "").replace(/<section class="turn" id="stations".*?<\/section>/s, "");
     assert.doesNotMatch(html, /\b(?:Claude|Codex|Copilot|Cursor|Gemini|Antigravity|Windsurf|Aider|OpenCode)\b/i, page);
   }
 });

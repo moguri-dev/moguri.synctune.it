@@ -110,10 +110,21 @@ function startSession() {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const small = window.matchMedia("(max-width: 63.99rem)");
   let current;
+  let blankTitle = "New session";
+  const demoState = { sample: "pending", external: "pending", question: "pending", pull: "draft" };
   let questionCount = 0;
   let working;
   let intro;
 
+  // A menu opens on the side of its button with more room.
+  const place = (popover, trigger) => {
+    const box = trigger.getBoundingClientRect();
+    const width = Math.min(320, innerWidth - 16);
+    const below = box.bottom < innerHeight / 2;
+    popover.style.top = below ? `${box.bottom + 4}px` : "auto";
+    popover.style.bottom = below ? "auto" : `${innerHeight - box.top + 8}px`;
+    popover.style.left = `${Math.max(8, Math.min(box.left, innerWidth - width - 8))}px`;
+  };
   const scrollTo = (turn, smooth = true) => {
     transcript.scrollTo({ top: turn.offsetTop, behavior: smooth && !calm.matches ? "smooth" : "instant" });
   };
@@ -200,8 +211,130 @@ function startSession() {
     showState();
   };
 
+  // Follow: this session's own choice wins over the switch in Settings. Following puts a notice on the simulated phone.
+  const follow = find("[data-follow]");
+  const followAll = find("[data-follow-all]");
+  let followed;
+  const following = () => followed ?? followAll.checked;
+  const showFollow = () => {
+    const on = following();
+    follow.hidden = current !== "stations";
+    follow.setAttribute("aria-pressed", String(on));
+    find("span", follow).textContent = on ? "Following" : "Follow";
+    follow.title = on ? "Your phone is told when this session needs you, finishes or fails. Press to stop." : "Tells your paired phone when this session needs you, finishes or fails.";
+    const notice = find("[data-phone-notice]");
+    notice.hidden = !on;
+    notice.textContent = on ? `${sessionName("stations")}: ${find("small", sessionLink("stations")).textContent.startsWith("Needs") ? "needs your answer" : "finished"}` : "";
+  };
+  follow.addEventListener("click", () => {
+    followed = !following();
+    showFollow();
+    announce.textContent = followed ? "Your phone is told about this session." : "Your phone is no longer told about this session.";
+  });
+  followAll.addEventListener("change", () => showFollow());
+
+  // The Inbox shows what still waits. Reading or snoozing an entry moves it, and an entry that was dealt with leaves.
+  const mails = [...document.querySelectorAll("[data-mail]")];
+  const mailState = new Map(mails.map((mail) => [mail, { place: "unread", note: "" }]));
+  const mailNote = new Map(mails.map((mail) => [mail, find("small", mail).textContent]));
+  const downloads = () => /^Needs/.test(find("small", sessionLink("downloads")).textContent);
+  const mailWaits = {
+    question: () => demoState.question === "pending",
+    call: () => demoState.question !== "pending" && demoState.external === "pending",
+    test: () => demoState.sample === "pending",
+    pull: () => demoState.sample === "allowed" && demoState.pull !== "merged",
+    install: downloads,
+    warnings: () => true,
+  };
+  const showInbox = () => {
+    for (const mail of mails) {
+      const waits = mailWaits[mail.dataset.mail]();
+      // An entry that comes back is new again.
+      if (!waits) mailState.set(mail, { place: "unread", note: "" });
+      const { place, note } = mailState.get(mail);
+      mail.hidden = !waits;
+      find(`[data-mail-list="${place}"]`).append(mail);
+      find("small", mail).textContent = note || mailNote.get(mail);
+      const name = find("strong", mail).textContent;
+      const read = find("[data-mail-read]", mail);
+      read.title = place === "unread" ? "Mark read" : place === "read" ? "Mark unread" : "Bring back now";
+      read.setAttribute("aria-label", `${read.title}: ${name}`);
+      read.dataset.place = place;
+      const snooze = find("[data-mail-snooze]", mail);
+      snooze.hidden = place === "snoozed";
+      snooze.setAttribute("aria-label", `Snooze: ${name}`);
+    }
+    const shown = (place) => mails.filter((mail) => !mail.hidden && mailState.get(mail).place === place).length;
+    for (const group of document.querySelectorAll("[data-mail-group]")) group.hidden = !shown(group.dataset.mailGroup);
+    find("[data-mail-empty]").hidden = shown("unread") > 0;
+    find('[data-folder-count="inbox"]').textContent = shown("unread") || "";
+    find(".app-nav .unread").hidden = !shown("unread");
+  };
+  const moveMail = (mail, place, note = "") => {
+    mailState.set(mail, { place, note });
+    showInbox();
+  };
+  let snoozing;
+  const snoozeMenu = find("#menu-snooze");
+  for (const mail of mails) {
+    find("a", mail).addEventListener("click", () => moveMail(mail, "read"));
+    find("[data-mail-read]", mail).addEventListener("click", ({ currentTarget }) => {
+      moveMail(mail, mailState.get(mail).place === "unread" ? "read" : "unread");
+      currentTarget.focus();
+    });
+    find("[data-mail-snooze]", mail).addEventListener("click", ({ currentTarget }) => {
+      snoozing = mail;
+      place(snoozeMenu, currentTarget);
+      snoozeMenu.showPopover();
+    });
+  }
+  snoozeMenu.addEventListener("toggle", ({ newState }) => {
+    find("[data-mail-snooze]", snoozing).setAttribute("aria-expanded", String(newState === "open"));
+    if (newState === "open") find("button", snoozeMenu).focus();
+  });
+  snoozeMenu.querySelectorAll("[data-snooze]").forEach((option) => option.addEventListener("click", () => {
+    snoozeMenu.hidePopover();
+    moveMail(snoozing, "snoozed", option.dataset.snooze);
+    find("[data-mail-read]", snoozing).focus();
+    announce.textContent = option.dataset.snooze;
+  }));
+
+  const folderPages = [...document.querySelectorAll("[data-folder-page]")];
+  const draft = find("[data-draft]");
+  const showFolder = (name) => {
+    document.querySelectorAll("[data-folder]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.folder === name)));
+    for (const folder of folderPages) {
+      folder.hidden = folder.dataset.folderPage !== name;
+      if (folder.dataset.folderPage === "inbox") continue;
+      const count = folder.querySelectorAll("li").length;
+      find("[data-folder-empty]", folder).hidden = count > 0;
+      find(`[data-folder-count="${folder.dataset.folderPage}"]`).textContent = count || "";
+    }
+  };
+  document.querySelectorAll("[data-folder]").forEach((tab) => tab.addEventListener("click", () => showFolder(tab.dataset.folder)));
+  draft.querySelectorAll("[data-draft-to]").forEach((button) => button.addEventListener("click", () => {
+    const { draftTo } = button.dataset;
+    if (draftTo === "sent") {
+      draft.remove();
+      announce.textContent = "Sent.";
+      showFolder("drafts");
+    } else {
+      const later = draftTo === "scheduled";
+      find(`[data-folder-page="${draftTo}"] ul`).append(draft);
+      find("[data-draft-note]", draft).textContent = `Fix tide times after clock change${later ? ", sends tomorrow at 09:00" : ""}`;
+      button.textContent = later ? "Back to drafts" : "Send later";
+      button.dataset.draftTo = later ? "drafts" : "scheduled";
+      announce.textContent = later ? "Scheduled for tomorrow at 09:00." : "Back in Drafts.";
+      showFolder(draftTo);
+    }
+    find(`[data-folder="${draftTo === "sent" ? "drafts" : draftTo}"]`).focus();
+  }));
+  showFolder("inbox");
+
   const openSession = (name) => {
     current = name;
+    find("[data-starters]").hidden = true;
+    showFollow();
     showPull(sampleSessions.includes(name) ? "sample" : "release");
     if (name && !profilesOf(name).includes(profile)) setProfile(profilesOf(name)[0]);
     closeView();
@@ -214,7 +347,7 @@ function startSession() {
       showList();
       if (name === "warnings") status(name, "Read");
     }
-    heading.textContent = name ? sessionName(name) : "New session";
+    heading.textContent = name ? sessionName(name) : blankTitle;
     list.querySelectorAll(".turn").forEach((turn) => turn.classList.toggle("elsewhere", turn.dataset.session !== (name ?? "")));
     main.classList.toggle("empty", !name && !list.querySelector(".turn:not(.elsewhere)"));
     suggest();
@@ -302,13 +435,41 @@ function startSession() {
     ask(byId.get("what"), { focus: false });
   };
 
+  // Ask Moguri can change a setting: it shows the value before and after, and waits for Apply change.
+  const proposeTheme = (text, value) => {
+    const turn = find("#setting-turn").content.firstElementChild.cloneNode(true);
+    const select = find("[data-theme-mode]");
+    const before = select.value;
+    const label = (name) => find(`option[value="${name}"]`, select).textContent;
+    const note = find("[data-setting-note]", turn);
+    const apply = find("[data-setting-apply]", turn);
+    title(turn).textContent = text;
+    find("[data-setting-before]", turn).textContent = label(before);
+    find("[data-setting-after]", turn).textContent = label(value);
+    if (before === value) {
+      note.textContent = `Theme is already set to ${label(value)}. Nothing to change.`;
+      apply.hidden = true;
+    }
+    find('a[href="#settings"]', turn).addEventListener("click", () => find('[data-settings-tab="interface"]').click());
+    apply.addEventListener("click", () => {
+      const undo = apply.textContent === "Undo";
+      select.value = undo ? before : value;
+      select.dispatchEvent(new Event("change"));
+      note.textContent = `${undo ? "Undone" : "Applied"}. Theme is ${label(select.value)}.`;
+      apply.textContent = undo ? "Apply change" : "Undo";
+    });
+    return turn;
+  };
   const submit = () => {
     const text = prompt.value.trim();
     if (!text) return;
     prompt.value = "";
     attachments.replaceChildren();
+    const theme = /\b(light|dark)\s+(?:theme|mode)\b/i.exec(text)?.[1].toLowerCase();
     const known = match(text);
-    if (known) {
+    if (theme) {
+      ask(proposeTheme(text, theme), { text, focus: false });
+    } else if (known) {
       ask(known, { text, focus: false });
     } else {
       const turn = unknown.content.firstElementChild.cloneNode(true);
@@ -379,15 +540,22 @@ function startSession() {
     questionCount = 0;
     count.textContent = "0";
     history.replaceState(null, "", location.pathname);
+    blankTitle = name;
     openSession();
-    heading.textContent = name;
     find(".blank-title").textContent = welcome;
     setMenu(false);
     announce.textContent = name;
     prompt.focus();
   };
   fresh.addEventListener("click", () => startSession("New session", greeting));
-  find(".ask-moguri").addEventListener("click", () => startSession("Ask Moguri", "Ask Moguri anything"));
+  find(".ask-moguri").addEventListener("click", () => {
+    startSession("Ask Moguri", "Ask Moguri anything");
+    find("[data-starters]").hidden = false;
+  });
+  document.querySelectorAll("[data-starter]").forEach((starter) => starter.addEventListener("click", () => {
+    prompt.value = starter.dataset.starter;
+    submit();
+  }));
   for (const option of sidebar.querySelectorAll("button[data-profile]")) {
     option.addEventListener("click", () => {
       find("#menu-profile").hidePopover();
@@ -470,17 +638,12 @@ function startSession() {
     answer.focus();
   }));
 
-  // Menus open next to their button, on the side with more room, and close after a choice.
+  // Menus open next to their button and close after a choice.
   for (const trigger of document.querySelectorAll("[data-menu]")) {
     const popover = find(`#${trigger.getAttribute("popovertarget")}`);
     popover.addEventListener("beforetoggle", (event) => {
       if (event.newState !== "open") return;
-      const box = trigger.getBoundingClientRect();
-      const width = Math.min(320, innerWidth - 16);
-      const below = box.bottom < innerHeight / 2;
-      popover.style.top = below ? `${box.bottom + 4}px` : "auto";
-      popover.style.bottom = below ? "auto" : `${innerHeight - box.top + 8}px`;
-      popover.style.left = `${Math.max(8, Math.min(box.left, innerWidth - width - 8))}px`;
+      place(popover, trigger);
     });
     popover.addEventListener("toggle", (event) => {
       const open = event.newState === "open";
@@ -535,7 +698,7 @@ function startSession() {
     const label = find(".choice-name", option).textContent;
     document.querySelectorAll(`[data-choice^="${name}:"]`).forEach((item) => item.setAttribute("aria-pressed", String(item === option)));
     const trigger = find(`[data-menu="${name}"]`);
-    const text = `${find(".menu-title", option.parentElement).textContent}: ${label}`;
+    const text = `${find(".menu-title", option.closest(".menu")).textContent}: ${label}`;
     trigger.setAttribute("aria-label", text);
     trigger.title = text;
     if (name === "model") {
@@ -574,12 +737,13 @@ function startSession() {
       await navigator.clipboard.writeText(find("code", approval).textContent);
       result.textContent = "Copied. Paste it into your terminal.";
       status("downloads", "Approved");
+      showInbox();
     } catch (error) {
       console.error("The install command could not be copied.", error);
       result.textContent = "Your browser didn't allow copying. Select the command and copy it.";
     }
   });
-  deny.addEventListener("click", () => { result.textContent = "Denied. Nothing ran."; status("downloads", "Denied"); });
+  deny.addEventListener("click", () => { result.textContent = "Denied. Nothing ran."; status("downloads", "Denied"); showInbox(); });
 
   // One simulated session, shown in the conversation, the TUI, the phone and the pull request. Answering in one updates all.
   const prSteps = {
@@ -590,6 +754,7 @@ function startSession() {
   const prNext = find("[data-pr-next]");
   const setPr = (step) => {
     find("[data-pr]").dataset.pr = step;
+    demoState.pull = step;
     find("[data-pr-state]").textContent = prSteps[step].label;
     find("[data-pr-note]").textContent = prSteps[step].note;
     prNext.hidden = !prSteps[step].next;
@@ -597,31 +762,122 @@ function startSession() {
     if (step === "merged") status("tides", "Merged");
     const phase = step === "merged" ? "Done" : find("[data-pr]").dataset.demo === "allowed" ? "In review" : "In progress";
     document.querySelectorAll("[data-issue-phase]").forEach((item) => { item.textContent = phase; });
+    showInbox();
   };
   prNext.addEventListener("click", () => setPr(find("[data-pr]").dataset.pr === "draft" ? "open" : "merged"));
 
   const demos = document.querySelectorAll("[data-demo]:not([data-external])");
   const setDemo = (value) => {
+    demoState.sample = value;
     demos.forEach((demo) => { demo.dataset.demo = value; });
     status("tides", value === "pending" ? "Needs approval" : "Completed", value === "pending");
     find("[data-waiting]").textContent = value === "pending" ? "1" : "0";
     setPr("draft");
   };
-  // The sample Claude Code session has its own permission request, shown in the conversation and the Inbox.
-  const setExternal = (value) => {
-    document.querySelectorAll("[data-external]").forEach((demo) => { demo.dataset.demo = value; });
-    status("stations", value === "pending" ? "Needs your answer" : "Terminal session, idle", value === "pending");
+  // The sample Claude Code session asks a question first, then for permission. Both are in the conversation and the Inbox.
+  const question = find("[data-question]");
+  const ownAnswer = find("[data-question-own]");
+  const sendAnswer = find("[data-question-send]");
+  const showExternal = () => {
+    const { question: asked, external } = demoState;
+    question.dataset.question = asked;
+    const demo = find("[data-external]");
+    demo.dataset.demo = external;
+    demo.hidden = asked === "pending";
+    const waiting = asked === "pending" || external === "pending";
+    status("stations", waiting ? "Needs your answer" : "Terminal session, idle", waiting);
+    showInbox();
+    showFollow();
   };
+  const setExternal = (value) => {
+    demoState.external = value;
+    if (value === "pending") demoState.question = "pending";
+    showExternal();
+  };
+  const answerQuestion = (text) => {
+    find("[data-question-answer]").textContent = text;
+    demoState.question = "answered";
+    ownAnswer.value = "";
+    sendAnswer.hidden = true;
+    showExternal();
+    announce.textContent = "Answer sent. Claude Code asks for permission to run a command.";
+    find('[data-external] [data-demo-set="allowed"]').focus();
+  };
+  question.querySelectorAll("[data-question-option]").forEach((option) => option.addEventListener("click", () => answerQuestion(option.dataset.questionOption)));
+  find("[data-question-skip]").addEventListener("click", () => answerQuestion("You didn't answer, so Claude decides."));
+  ownAnswer.addEventListener("input", () => { sendAnswer.hidden = !ownAnswer.value.trim(); });
+  find("form", question).addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (ownAnswer.value.trim()) answerQuestion(ownAnswer.value.trim());
+  });
   for (const button of document.querySelectorAll("[data-demo-set]")) {
     button.addEventListener("click", () => {
       const demo = button.closest("[data-demo]");
       (demo.hasAttribute("data-external") ? setExternal : setDemo)(button.dataset.demoSet);
       announce.textContent = { allowed: "Command allowed. The session completed.", denied: "Command denied.", pending: "Approval required." }[button.dataset.demoSet];
-      [...demo.querySelectorAll("[data-demo-set]")].find((item) => item.checkVisibility())?.focus();
+      const next = demo.hasAttribute("data-external") && demoState.question === "pending" ? question : demo;
+      [...next.querySelectorAll("button")].find((item) => item.checkVisibility())?.focus();
     });
   }
   setDemo("pending");
   setExternal("pending");
+
+  // A starred model moves to the top of the menu. The others keep their order.
+  const models = [...document.querySelectorAll(".model-choice")];
+  document.querySelectorAll("[data-star]").forEach((star) => star.addEventListener("click", () => {
+    star.setAttribute("aria-pressed", String(star.getAttribute("aria-pressed") !== "true"));
+    const starred = models.filter((model) => find("[data-star]", model).getAttribute("aria-pressed") === "true");
+    find("[data-starred]").append(...starred);
+    find("[data-starred]").hidden = !starred.length;
+    find("[data-models]").append(...models.filter((model) => !starred.includes(model)));
+    star.focus();
+  }));
+
+  const limitDismiss = find("[data-limit-dismiss]");
+  limitDismiss.hidden = false;
+  limitDismiss.addEventListener("click", () => {
+    find("[data-limit]").hidden = true;
+    find("#notes").focus({ preventScroll: true });
+  });
+  find("[data-limit-continue]").addEventListener("change", (event) => {
+    find("[data-limit-note]").textContent = event.target.checked ? "This session goes on by itself at 20:30" : "This session stops at the limit until you continue it";
+  });
+
+  find('[data-menu="handoff"]').hidden = false;
+  document.querySelectorAll("[data-handoff]").forEach((option) => option.addEventListener("click", () => {
+    option.closest(".menu").hidePopover();
+    document.querySelectorAll("[data-handoff-result]").forEach((result) => { result.hidden = result.dataset.handoffResult !== option.dataset.handoff; });
+    find(`[data-handoff-result="${option.dataset.handoff}"]`).focus();
+  }));
+
+  const ideas = find("[data-ideas]");
+  const ideaRow = find("li", ideas).cloneNode(true);
+  const wireIdea = (row) => {
+    const text = find(".idea-text", row).textContent;
+    find("[data-idea-delete]", row).setAttribute("aria-label", `Delete idea: ${text}`);
+    find("[data-idea-delete]", row).addEventListener("click", () => {
+      row.remove();
+      announce.textContent = "Idea deleted.";
+      find("[data-idea-form] input").focus();
+    });
+    find("[data-idea-start]", row).addEventListener("click", () => {
+      row.remove();
+      startSession("New session", greeting);
+      prompt.value = text;
+    });
+  };
+  wireIdea(find("li", ideas));
+  find("[data-idea-form]").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = find("input", event.target);
+    if (!input.value.trim()) return;
+    const row = ideaRow.cloneNode(true);
+    find(".idea-text", row).textContent = input.value.trim();
+    wireIdea(row);
+    ideas.prepend(row);
+    input.value = "";
+    announce.textContent = "Idea saved.";
+  });
 
   const accounts = document.querySelectorAll("[data-account-tab]");
   accounts.forEach((tab) => tab.addEventListener("click", () => {
