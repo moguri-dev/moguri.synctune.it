@@ -131,8 +131,8 @@ test("the download page links the latest release's assets and every install chan
   for (const asset of releaseAssets(latest.version)) {
     assert.ok(html.includes(`href="https://github.com/${repository}/releases/download/v${latest.version}/${asset.file}"`), asset.file);
   }
-  assert.match(html, /brew install --cask mbianchidev\/tap\/moguri</);
-  assert.match(html, /brew install mbianchidev\/tap\/moguri-tui\n/);
+  assert.match(html, /brew install --cask synctune-io\/tap\/moguri</);
+  assert.match(html, /brew install synctune-io\/tap\/moguri-tui\n/);
   for (const entry of packages) assert.ok(html.includes(`${entry.name}@${entry.version}`), entry.name);
   assert.match(html, /shasum -a 256 --check --ignore-missing SHA256SUMS/);
   assert.match(html, /System Settings &gt; Privacy &amp; Security/);
