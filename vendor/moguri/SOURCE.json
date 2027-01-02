@@ -1,10 +1,10 @@
 {
   "repository": "moguri-dev/moguri",
   "ref": "main",
-  "commit": "9575dde06729e59f88fde96299beb9af5800445f",
+  "commit": "6575262faafe91d5c5ba853c0427e867842ed248",
   "version": "0.38.4",
   "documents": {
-    "docs/installation.md": "ac4fcfc02b621c2b47c4a5aaa1968fe08543550e72dc770c6a1b80e27f4dd1e8",
+    "docs/installation.md": "c302533d8bc85b59d5754e09804f8fb32ed6a6995f080ada87676afbcfc98b96",
     "docs/settings/README.md": "4ac147fe32d607f2fecc868c8badd9e7ef0e78a0e92614287ddff3a0461bee16",
     "docs/features.md": "faf2f075fedaf454258e6df3dde6202b6c9c9dd28d665617d4f56176b9345566",
     "docs/remaining-milestone-gaps.md": "36d456304c9f91000a4c0b28510b6741d79a5b131ae007d43adbeba612715d92",
@@ -56,7 +56,7 @@
     "docs/sdk.md": "e6e006f93eb1bceed9575b0b430dfdfffc0d2ce50cccdcd6c3e02c73e441dc6e",
     "docs/implementation.md": "0dc229f989093e990f25b355dfd6b45ec7092fa88f472f94f9de5368ccc158f4",
     "docs/design.md": "ee1738b3de08cb0c959e8765f8bccb8df721023e40bc42cf056b205606f39c09",
-    "docs/releasing.md": "7ff7db3f671155fe4fad0e85e89713698ddac4ab417a47153cbbe7fff096eb8a",
+    "docs/releasing.md": "9c243c8c4c16a171672c6c2a28c27b3018ad6888917dc06da0e5ddf713037d8f",
     "docs/third-party.md": "06adf75b4200b9bdbac0728a3c388006f1f41dbb9e6a23df2343c139a41c3564",
     "SECURITY.md": "c93cacd7202d4587fe39d172e558f124db7acd7bf66f66dc93fa6ddc43037fa5",
     "CODE_OF_CONDUCT.md": "f40e660b03db7ed3411c50c9fd580dfef2c185a670c442de004d39e172ea2303",
