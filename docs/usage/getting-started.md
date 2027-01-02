@@ -135,7 +135,7 @@ A Local project-free chat captures its Home boundary for approved tools. It does
 
 When you mention a repository of one of your projects in a project-free chat, as a web address or as `owner/repository#12`, the chat moves to that project before the prompt runs. If more than one project matches, it stays where it is.
 
-**Ask Moguri** starts a project-free chat about Moguri itself. It works in a private copy of the documentation and code bundled with the app and runs with any model or agent harness. Use it to ask how a feature works or where a setting lives. `/meta` opens the settings chat instead, where every proposed configuration change waits for your review.
+**Ask Moguri** starts a project-free chat about Moguri itself. It works in a private copy of the documentation and code bundled with the app and runs with any model or agent harness. Use it to ask how a feature works or where a setting lives. It looks things up in the docs and code, and can read Moguri's public GitHub page for releases, issues and pull requests. To change a setting, it shows a card, and **Apply change** saves it. `/meta` opens the settings chat instead, where every proposed configuration change waits for your review.
 
 Do not assume project-free means tool-free. Check [permissions and execution](execution.md), and use read-only mode when you want an answer without writes or execution.
 
