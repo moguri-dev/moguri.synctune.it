@@ -61,8 +61,9 @@
         <h2 id="macos">Install on macOS</h2>
         <h3 id="homebrew">With Homebrew</h3>
         <p>The Moguri cask installs the latest release DMG after checking its checksum, and links the <code>moguri</code> command. It needs macOS 13 Ventura or newer.</p>
-        <div class="docs-content"><pre><code>brew install --cask mbianchidev/tap/moguri</code></pre></div>
-        <p>The cask keeps macOS quarantine, so the <a href="#first-launch">first launch</a> still needs <strong>Open Anyway</strong>. Moguri then <a href="#updates">updates itself</a>, like the DMG. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md">Moguri guide</a> covers upgrades and removal.</p>
+        <div class="docs-content"><pre><code>brew install --cask synctune-io/tap/moguri</code></pre></div>
+        <p>The cask keeps macOS quarantine, so the <a href="#first-launch">first launch</a> still needs <strong>Open Anyway</strong>. Moguri then <a href="#updates">updates itself</a>, like the DMG. The tap's <a href="https://github.com/synctune-io/homebrew-tap/blob/main/docs/moguri.md">Moguri guide</a> covers upgrades and removal.</p>
+        <p>Installed Moguri or its terminal UI from <code>mbianchidev/tap</code>? That tap is closing. <a href="https://github.com/synctune-io/homebrew-tap/blob/main/docs/migrating-from-mbianchidev-tap.md">Move to the new one</a>, and don't skip the <code>brew trust</code> step: without it, Homebrew stops updating the app and refuses to load the <code>moguri-tui</code> formula.</p>
         <h3 id="verify">With the DMG</h3>
         <p>Download the DMG and <code>SHA256SUMS</code> from the same release. In the folder that contains both files, run:</p>
         <div class="docs-content"><pre><code>shasum -a 256 --check --ignore-missing SHA256SUMS</code></pre></div>
@@ -87,7 +88,7 @@ sudo apt install ./Moguri-{{RELEASE}}-linux-x64.deb</code></pre></div>
 chmod +x Moguri-{{RELEASE}}-linux-x64.AppImage
 ./Moguri-{{RELEASE}}-linux-x64.AppImage</code></pre></div>
         <p>On Ubuntu, use the <code>.deb</code>: version 23.10 and newer block the AppImage's sandbox.</p>
-        <p>If you use Homebrew on Linux, <code>brew install --cask mbianchidev/tap/moguri</code> checks and installs the same AppImage and adds a menu entry. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri.md#linux">Moguri guide</a> lists what it needs.</p>
+        <p>If you use Homebrew on Linux, <code>brew install --cask synctune-io/tap/moguri</code> checks and installs the same AppImage and adds a menu entry. The tap's <a href="https://github.com/synctune-io/homebrew-tap/blob/main/docs/moguri.md#linux">Moguri guide</a> lists what it needs.</p>
         <div class="docs-callout">Moguri keeps your keys in the desktop's keyring, so it needs GNOME Keyring, KWallet or KeePassXC, unlocked. It has no plain-text fallback. Sessions also need <code>git</code> and <code>rg</code> (ripgrep), which the <code>.deb</code> recommends to apt. The <a href="../docs/installation#linux-requirements">Linux requirements</a> list the other packages it uses.</div>
       </section>
 
@@ -136,9 +137,9 @@ chmod +x Moguri-{{RELEASE}}-linux-x64.AppImage
         <div class="docs-content"><pre><code>npm install --save-exact @moguri-dev/sdk@{{PACKAGE:@moguri-dev/sdk}}</code></pre></div>
         <h3>Terminal UI without the app</h3>
         <p>On a Mac, install the Homebrew formula. It runs on Homebrew's Node.js, needs no token and takes about 550 MB:</p>
-        <div class="docs-content"><pre><code>brew install mbianchidev/tap/moguri-tui
+        <div class="docs-content"><pre><code>brew install synctune-io/tap/moguri-tui
 moguri tui --project /absolute/path/to/project</code></pre></div>
-        <div class="docs-callout">The cask and the formula both install the <code>moguri</code> command, so install only one of them. The tap's <a href="https://github.com/mbianchidev/homebrew-tap/blob/main/docs/moguri-tui.md">Moguri TUI guide</a> covers upgrades and removal.</div>
+        <div class="docs-callout">The cask and the formula both install the <code>moguri</code> command, so install only one of them. The tap's <a href="https://github.com/synctune-io/homebrew-tap/blob/main/docs/moguri-tui.md">Moguri TUI guide</a> covers upgrades and removal.</div>
         <p>On any system, you can install it from the GitHub Packages npm registry with Node.js 26. That registry needs a classic token with <code>read:packages</code> even for public packages: put it in your user <code>~/.npmrc</code> as <code>//npm.pkg.github.com/:_authToken=...</code>, never in a committed file.</p>
         <div class="docs-content"><pre><code>npm install -g @moguri-dev/tui@{{PACKAGE:@moguri-dev/tui}} --@moguri-dev:registry=https://npm.pkg.github.com</code></pre></div>
       </section>

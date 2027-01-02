@@ -682,7 +682,7 @@ test("the download page offers the latest release and is honest about first laun
     await expect(page.getByRole("link", { name: `Download for ${system}` })).toHaveAttribute("href", `https://github.com/${releases.repository}/releases/download/v${latest.version}/Moguri-${latest.version}-${file}`);
   }
   for (const name of ["Install on macOS", "Install on Linux"]) {
-    await expect(page.getByRole("region", { name }).getByText("brew install --cask mbianchidev/tap/moguri", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name }).getByText("brew install --cask synctune-io/tap/moguri", { exact: true })).toBeVisible();
   }
   await expect(page.getByText("shasum -a 256 --check --ignore-missing SHA256SUMS")).toBeVisible();
   await expect(page.getByRole("link", { name: "Apple's guidance for opening apps that aren't notarized" })).toHaveAttribute("href", "https://support.apple.com/en-us/102445");
@@ -854,7 +854,7 @@ test("approving the install command copies it", async ({ page, context }) => {
   await expect(approval.getByRole("status")).toHaveText("Denied. Nothing ran.");
   await approval.getByRole("button", { name: "Allow once" }).click();
   await expect(approval.getByRole("status")).toContainText("Copied");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("brew install --cask mbianchidev/tap/moguri");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("brew install --cask synctune-io/tap/moguri");
   await choose(page, "Autonomy level", "Autonomous");
   await expect(approval).toContainText("allowed without asking");
 });
